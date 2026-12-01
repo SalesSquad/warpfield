@@ -10,7 +10,7 @@ mod flight;
 mod replay;
 mod types;
 
-pub use flight::{Flight, Session};
+pub use flight::{Flight, Session, predict_pose};
 pub use replay::Replay;
 pub use types::{
     ACCELERATION_LIMIT, ANGLE_DELTA_LIMIT, ANGLE_UNITS_PER_TURN, Error, FlightCommand,

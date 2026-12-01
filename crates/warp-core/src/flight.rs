@@ -13,6 +13,16 @@ pub struct Flight {
     ship: Entity,
 }
 
+/// Shared exact numerical transition for speculative single-ship rollouts.
+/// Does not mutate an ECS world, create a receipt, or grant execution.
+pub fn predict_pose(before: Pose, command: FlightCommand) -> Result<Pose, Error> {
+    if command.expected_tick != before.tick {
+        return Err(Error::StaleTick { expected: command.expected_tick, actual: before.tick });
+    }
+    validate_command(command)?;
+    integrate(before, command)
+}
+
 impl Flight {
     pub fn new() -> Result<Self, Error> {
         Self::with_state(InitialState::default())
@@ -89,15 +99,8 @@ impl Flight {
 
     pub fn apply(&mut self, command: FlightCommand) -> Result<TransitionReceipt, Error> {
         let before = self.pose()?;
-        if command.expected_tick != before.tick {
-            return Err(Error::StaleTick {
-                expected: command.expected_tick,
-                actual: before.tick,
-            });
-        }
-        validate_command(command)?;
+        let next = predict_pose(before, command)?;
         let before_digest = self.digest();
-        let next = integrate(before, command)?;
         let updates = [
             WorldCommand::Set(self.ship, POSITION_COMPONENT, encode_i64x3(next.position)),
             WorldCommand::Set(self.ship, VELOCITY_COMPONENT, encode_i64x3(next.velocity)),

@@ -1,6 +1,8 @@
 //! Scalar WASM ABI for the source-pinned Rust flight authority. No raw pointers.
 //! All externally visible physical state comes from accepted Flight receipts.
 use std::cell::RefCell;
+mod counterfactual;
+pub use counterfactual::*;
 use warp_core::{
     ACCELERATION_LIMIT, ANGLE_UNITS_PER_TURN, Flight, FlightCommand, PITCH_LIMIT, Pose,
 };
