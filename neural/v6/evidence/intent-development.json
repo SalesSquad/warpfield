@@ -1,0 +1,41 @@
+{
+  "schema": "warpfield.v6.intent-eval.v1",
+  "provenance": "synthetic-development",
+  "fixtureSha256": "c012e464a661f10fa4144adbb0330097e1fa603aea4394e61b7cfc9cba72ded7",
+  "modelSha256": "ec32e7509df36fe236228dfcd81549000b10a94cf8cf7a1f9bbfcc128404a79f",
+  "wasmSha256": "14f639d69efbd23e26990d462d6e9dd6f76bd4f1261f6dab0a3dcd9e92679402",
+  "calibration": null,
+  "results": {
+    "subword": {
+      "threshold": 0,
+      "wrongClearance": 0,
+      "mustAbstain": 42,
+      "executable": 157,
+      "coverage": 1,
+      "exactAccepted": 0.6178343949044586,
+      "executed": 157,
+      "verified": 157,
+      "physicalIntentAttained": 97,
+      "physicalIntentRate": 0.6178343949044586,
+      "potentialWrongMotionIfConfirmed": 60,
+      "previewAndParseP95Ms": 1.8314579999999978,
+      "confirmationRequiredForEveryPreview": true
+    },
+    "v51": {
+      "threshold": 0,
+      "wrongClearance": 0,
+      "mustAbstain": 42,
+      "executable": 157,
+      "coverage": 1,
+      "exactAccepted": 0.6114649681528662,
+      "executed": 157,
+      "verified": 157,
+      "physicalIntentAttained": 96,
+      "physicalIntentRate": 0.6114649681528662,
+      "potentialWrongMotionIfConfirmed": 61,
+      "previewAndParseP95Ms": 5.571292000000085,
+      "confirmationRequiredForEveryPreview": true
+    }
+  },
+  "qualification": "Isolated simulated execution, not actual user confirmation; annotated command outcome tolerance, not human-intent guarantee. Unsupported languages count as nonexecution. Human provenance attested by external custodian, not independently established by this script."
+}

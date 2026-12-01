@@ -18,6 +18,12 @@ import {
   WebGLRenderer,
 } from "three";
 import { FlightAuthority, type AuthorityPose } from "../../lib/authority/runtime";
+import { MissionController } from "../../lib/authority/mission";
+import type {
+  PreviewSpec,
+  PreviewTicket,
+  ExactMissionReceipt,
+} from "../../lib/authority/preview-types";
 import { clamp, clamp01, integrate, shapeAxis } from "./motion";
 import { AutopilotController, type AutopilotHandle, type AutopilotReceipt } from "./autopilot";
 
@@ -366,6 +372,7 @@ export class WarpEngine {
   private mood = 0;
   private moodTarget = 0;
   private readonly authority: FlightAuthority;
+  private readonly missions: MissionController;
   private readonly onError?: (message: string) => void;
   private authoritativePose: AuthorityPose;
   private readonly autopilot = new AutopilotController(64, () => this.authoritativePose);
@@ -383,6 +390,7 @@ export class WarpEngine {
 
   constructor(canvas: HTMLCanvasElement, opts: WarpOptions) {
     this.authority = opts.authority;
+    this.missions = new MissionController(this.authority);
     this.onError = opts.onError;
     this.authoritativePose = opts.authority.pose();
     this.canvas = canvas;
@@ -603,11 +611,31 @@ export class WarpEngine {
   }
 
   /** Yields as soon as the pilot steers and resolves with a final motion receipt. */
+  setPlanPaused(on: boolean): void {
+    this.missions.pause(on);
+    this.fixedAccumulator = 0;
+    this.setInputPaused(on);
+  }
+
+  previewPlan(spec: PreviewSpec): PreviewTicket {
+    return this.missions.preview(spec);
+  }
+
+  confirmPlan(id: string): Promise<ExactMissionReceipt> {
+    const result = this.missions.commit(id);
+    this.inputPaused = false;
+    this.fixedAccumulator = 0;
+    return result;
+  }
+
   setAutopilot(x: number, y: number, seconds: number): AutopilotHandle {
+    if (this.missions.paused) throw Error("A local preview is awaiting approval");
+    this.missions.interrupt("Autopilot superseded the exact mission");
     return this.autopilot.schedule(x, y, seconds, this.simulationSeconds());
   }
 
   releaseAutopilot(): AutopilotReceipt | null {
+    this.missions.interrupt("Released");
     return this.autopilot.release(this.simulationSeconds());
   }
 
@@ -618,6 +646,7 @@ export class WarpEngine {
   setInputPaused(on: boolean): void {
     this.inputPaused = on;
     if (!on) return;
+    this.missions.interrupt("Flight input paused");
     this.pointerX = 0;
     this.pointerY = 0;
     this.keyX = 0;
@@ -630,6 +659,7 @@ export class WarpEngine {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.missions.interrupt("Disposed");
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
     this.autopilot.dispose(this.simulationSeconds());
@@ -736,7 +766,7 @@ export class WarpEngine {
     if (dt > 0.05) dt = 0.05;
     if (dt <= 0) return;
     const a = performance.now();
-    this.fixedAccumulator += dt;
+    this.fixedAccumulator = this.missions.paused ? 0 : this.fixedAccumulator + dt;
     try {
       while (this.fixedAccumulator >= 1 / 60) {
         this.step(1 / 60);
@@ -761,6 +791,8 @@ export class WarpEngine {
     const user =
       Math.abs(this.pointerX) + Math.abs(this.pointerY) + Math.abs(this.keyX) + Math.abs(this.keyY);
     const elapsed = this.simulationSeconds();
+    if (user >= 0.08 || this.forced || this.pointerHold || this.keyBoost)
+      this.missions.interrupt("Pilot input");
     if (user >= 0.08 || this.forced) this.autopilot.interrupt(elapsed);
     const automatic = !this.forced && user < 0.08 ? this.autopilot.sample(elapsed) : null;
     if (automatic) {
@@ -777,7 +809,13 @@ export class WarpEngine {
     this.steerX += (tx - this.steerX) * steerK;
     this.steerY += (ty - this.steerY) * steerK;
 
-    const boostTarget = this.pointerHold || this.keyBoost || this.latched ? 1 : 0;
+    const exactLeg = this.missions.currentLeg();
+    if (exactLeg) this.setMood(exactLeg.mood);
+    const boostTarget = exactLeg
+      ? Number(exactLeg.boost)
+      : this.pointerHold || this.keyBoost || this.latched
+        ? 1
+        : 0;
     const boostK = 1 - Math.exp(-dt * (boostTarget > this.boostAmt ? 6 : 2.8));
     this.boostAmt += (boostTarget - this.boostAmt) * boostK;
 
@@ -792,12 +830,14 @@ export class WarpEngine {
     const worldSpeed = 16 + shaped * 155 * (1 + boost * 2.65);
     const turn = (0.4 + cruise * 0.62) * (1 + boost * 0.28);
     const before = this.authoritativePose;
-    const after = this.authority.step(
-      this.steerX * turn * dt,
-      this.steerY * turn * 0.82 * dt,
-      worldSpeed,
-      boostTarget === 1,
-    );
+    const after =
+      this.missions.advance() ??
+      this.authority.step(
+        this.steerX * turn * dt,
+        this.steerY * turn * 0.82 * dt,
+        worldSpeed,
+        boostTarget === 1,
+      );
     this.authoritativePose = after;
     const yaw = Math.atan2(
       Math.sin(after.heading - before.heading),
@@ -1046,6 +1086,7 @@ export class WarpEngine {
   private onVis = (): void => {
     if (document.hidden) {
       this.autopilot.interrupt(this.simulationSeconds(), "The page was hidden.");
+      this.missions.interrupt("The page was hidden.");
       this.onBlur();
     } else {
       this.needsClear = true;

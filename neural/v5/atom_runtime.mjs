@@ -35,7 +35,10 @@ export class AtomPlanner {
   this.p=Object.fromEntries(Object.entries(shapes).map(([k,s])=>[k,tensor(a.params[k],s)]));
  }
  classify(text){const p=this.p,z=dense(dense(dense(features(text),p["encoder.e1.weight"],p["encoder.e1.bias"],true),p["encoder.e2.weight"],p["encoder.e2.bias"],true),p["classifier.weight"],p["classifier.bias"],false);let i=0;for(let j=1;j<z.length;j++)if(z[j]>z[i])i=j;const confidence=1/z.reduce((s,v)=>s+Math.exp(v-z[i]),0);return {id:confidence<this.threshold?CLASSES.length-1:i,confidence}}
- predict(prompt){
+ predict(prompt){return composeTyped(prompt,text=>this.classify(text))}
+}
+
+export function composeTyped(prompt,classify){
   const input=parse(prompt);if(input.kind==="log")return {schema:"warpfield.v5.plan.v1",kind:"log",actions:[280+input.count],count:input.count,backend:"grounded-copy"};
   const text=prompt.match(/^(NAV|MISSION) (en|fi|sv) state=([0-3](?:,[0-3]){5}) (.*)$/u)[4];
   const parts=input.kind==="mission"?text.split(";"):[text];
@@ -43,10 +46,9 @@ export class AtomPlanner {
   const actions=input.kind==="mission"?[291]:[],confidence=[];
   for(const part of parts){
    const [mode,phrases]=scopes(part);let vals=[1,1,...input.prior.slice(2)],abstain=mode==="abstain";
-   if(!abstain)for(const text of phrases){const c=this.classify(text);confidence.push(c.confidence);const [axis,value]=CLASSES[c.id];if(axis===6){if(value===2){abstain=true;break}vals=input.prior.slice();if(value===1)vals[0]=2-vals[0]}else vals[axis]=value}
+   if(!abstain)for(const text of phrases){const c=classify(text);confidence.push(c.confidence);const [axis,value]=CLASSES[c.id];if(axis===6){if(value===2){abstain=true;break}vals=input.prior.slice();if(value===1)vals[0]=2-vals[0]}else vals[axis]=value}
    if(abstain)vals=[1,1,...input.prior.slice(2)];
    actions.push(260+Number(abstain),...vals.map((v,i)=>OFF[i]+v));
   }
   return {schema:"warpfield.v5.plan.v1",kind:input.kind,actions,confidence,backend:"own-neural-composition"};
- }
 }

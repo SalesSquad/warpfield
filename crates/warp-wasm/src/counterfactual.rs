@@ -368,6 +368,37 @@ pub extern "C" fn wf_goal_step(x: i64, y: i64, z: i64, index: i32) -> i32 {
     };
     super::wf_step(c.yaw, c.pitch, c.speed, i32::from(c.boost))
 }
+/// Sample a goal path in a full cloned ECS world; no live changes.
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_fork_goal_n(x: i64, y: i64, z: i64, index: i32, n: i32) -> i32 {
+    let target = [x, y, z];
+    if target
+        .iter()
+        .any(|v| !(-POSITION_LIMIT..=POSITION_LIMIT).contains(v))
+        || !(1..=CAP).contains(&n)
+        || !(0..VARIANTS).contains(&index)
+    {
+        return 0;
+    }
+    FORK.with(|r| {
+        let Some(mut f) = r.borrow().clone() else {
+            return 0;
+        };
+        for _ in 0..n {
+            let Ok(p) = f.pose() else { return 0 };
+            let Some(c) = goal_control(p, target, index) else {
+                return 0;
+            };
+            if f.apply(input_command(p, c.yaw, c.pitch, c.speed, c.boost))
+                .is_err()
+            {
+                return 0;
+            }
+        }
+        *r.borrow_mut() = Some(f);
+        1
+    })
+}
 #[cfg(test)]
 mod tests {
     use super::*;

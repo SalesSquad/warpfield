@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import { Volume2, VolumeX, Zap } from "lucide-react";
 import { FlightAuthority, type AuthorityPose } from "@/lib/authority/runtime";
 import authorityUrl from "@/lib/authority/warp_core.wasm?url";
@@ -16,6 +23,12 @@ import {
   type AgentResult,
 } from "@/agent/protocol";
 import { AgentSheet } from "./AgentSheet";
+import { PlanSheet } from "./PlanSheet";
+import type {
+  PreviewSpec,
+  PreviewTicket,
+  ExactMissionReceipt,
+} from "@/lib/authority/preview-types";
 import { ChartSheet } from "./ChartSheet";
 import { FlightRecorder, type Mood } from "./chart";
 import { starCount } from "./motion";
@@ -47,6 +60,9 @@ type Engine = {
   setInputPaused: (on: boolean) => void;
   getPose: () => { yaw: number; pitch: number; warp: number };
   getAuthority: () => AuthorityPose;
+  setPlanPaused: (on: boolean) => void;
+  previewPlan: (spec: PreviewSpec) => PreviewTicket;
+  confirmPlan: (id: string) => Promise<ExactMissionReceipt>;
   getHeading: () => number;
   getWarp: () => number;
   unlockAudio: () => void;
@@ -140,16 +156,22 @@ export function Warpfield() {
   const [txOn, setTxOn] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planPrior, setPlanPrior] = useState([1, 1, 0, 1, 0, 2]);
+  const closePlan = useCallback(() => {
+    engineRef.current?.setPlanPaused(false);
+    setPlanOpen(false);
+  }, []);
   const [chartRev, setChartRev] = useState(0);
   const [ready, setReady] = useState(false);
   const [logError, setLogError] = useState("");
 
   useEffect(() => {
-    engineRef.current?.setInputPaused(chartOpen || agentOpen);
-  }, [chartOpen, agentOpen]);
+    engineRef.current?.setInputPaused(chartOpen || agentOpen || planOpen);
+  }, [chartOpen, agentOpen, planOpen]);
 
   chartOpenRef.current = chartOpen;
-  overlayRef.current = chartOpen || agentOpen;
+  overlayRef.current = chartOpen || agentOpen || planOpen;
   latchedRef.current = latched;
   settingsRef.current = { speed, density, muted };
   busyRef.current = busy;
@@ -618,6 +640,32 @@ export function Warpfield() {
             <button
               type="button"
               className="text-btn"
+              disabled={!ready}
+              aria-expanded={planOpen}
+              onClick={() => {
+                const engine = engineRef.current;
+                if (!engine) return;
+                setChartOpen(false);
+                setAgentOpen(false);
+                setComposer(false);
+                setHintOn(false);
+                setPlanPrior([
+                  1,
+                  1,
+                  ["amber", "ice", "violet"].indexOf(engine.getMood()),
+                  speed < 0.34 ? 0 : speed > 0.67 ? 2 : 1,
+                  Number(latched),
+                  2,
+                ]);
+                engine.setPlanPaused(true);
+                setPlanOpen(true);
+              }}
+            >
+              Plan
+            </button>
+            <button
+              type="button"
+              className="text-btn"
               aria-expanded={agentOpen}
               onClick={() => {
                 setChartOpen(false);
@@ -737,6 +785,43 @@ export function Warpfield() {
             setLine("");
             setTxOn(false);
             setChartRev((n) => n + 1);
+          }}
+        />
+      ) : null}
+      {planOpen ? (
+        <PlanSheet
+          prior={planPrior}
+          pose={() => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            return engine.getAuthority();
+          }}
+          onPreview={(spec) => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            return engine.previewPlan(spec);
+          }}
+          onClose={closePlan}
+          onConfirm={(id) => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            const done = engine.confirmPlan(id);
+            setPlanOpen(false);
+            setSector("Confirmed flight");
+            setLine("Executing the approved exact plan.");
+            setTxOn(true);
+            void done.then((receipt) => {
+              setSector(
+                receipt.status === "completed" ? "Flight verified" : "Flight " + receipt.status,
+              );
+              setLine(
+                receipt.status === "completed"
+                  ? "Exact end digest " + receipt.actualDigest
+                  : (receipt.reason ?? "The approved flight did not match its preview."),
+              );
+              setTxOn(true);
+              setChartRev((n) => n + 1);
+            });
           }}
         />
       ) : null}
