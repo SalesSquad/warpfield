@@ -3,11 +3,13 @@
 use std::cell::RefCell;
 mod counterfactual;
 mod macros;
+mod world_program;
 pub use counterfactual::*;
 pub use macros::{compile_repeat, scalar_repeat};
 use warp_core::{
     ACCELERATION_LIMIT, ANGLE_UNITS_PER_TURN, Flight, FlightCommand, PITCH_LIMIT, Pose,
 };
+pub use world_program::*;
 const SCALE: f64 = 1024.0;
 const TAU: f64 = std::f64::consts::TAU;
 const MAX_TURN: i32 = 4096;
@@ -45,6 +47,7 @@ pub fn input_command(p: Pose, yaw: i32, pitch: i32, speed: i32, boost: bool) -> 
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_init() -> i32 {
+    world_program::world_reset();
     wf_clear_branches();
     FLIGHT.with(|cell| match Flight::new() {
         Ok(flight) => {
@@ -67,10 +70,14 @@ pub extern "C" fn wf_step(yaw: i32, pitch: i32, speed: i32, boost: i32) -> i32 {
         let mut f = cell.borrow_mut();
         let Some(f) = f.as_mut() else { return 0 };
         let Ok(p) = f.pose() else { return 0 };
-        i32::from(
-            f.apply(input_command(p, yaw, pitch, speed, boost != 0))
-                .is_ok(),
-        )
+        let command = input_command(p, yaw, pitch, speed, boost != 0);
+        let Ok(next) = warp_core::predict_pose(p, command) else {
+            return 0;
+        };
+        if !world_program::permit(p, next) {
+            return 0;
+        }
+        i32::from(f.apply(command).is_ok())
     })
 }
 #[unsafe(no_mangle)]

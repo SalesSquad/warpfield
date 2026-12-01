@@ -21,7 +21,11 @@ pub fn scalar_repeat(mut p: Pose, c: Control, n: u32) -> Option<Pose> {
 }
 
 pub fn compile_repeat(p: Pose, c: Control, n: u32) -> Option<Compiled> {
-    if n == 0 || n > 60_000 || p.tick.checked_add(u64::from(n)).is_none() {
+    if Control::new(c.yaw, c.pitch, c.speed, i32::from(c.boost)).is_none()
+        || n == 0
+        || n > 60_000
+        || p.tick.checked_add(u64::from(n)).is_none()
+    {
         return None;
     }
     // Validate source and first command through the same authority transition.

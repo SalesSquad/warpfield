@@ -140,9 +140,11 @@ pub extern "C" fn wf_fork_step_n(yaw: i32, pitch: i32, speed: i32, boost: i32, n
         };
         for _ in 0..n {
             let Ok(p) = f.pose() else { return 0 };
-            if f.apply(input_command(p, c.yaw, c.pitch, c.speed, c.boost))
-                .is_err()
-            {
+            let command = input_command(p, c.yaw, c.pitch, c.speed, c.boost);
+            let Ok(q) = predict_pose(p, command) else {
+                return 0;
+            };
+            if !crate::world_program::permit_fork(p, q) || f.apply(command).is_err() {
                 return 0;
             }
         }
@@ -423,9 +425,11 @@ pub extern "C" fn wf_fork_goal_n(x: i64, y: i64, z: i64, index: i32, n: i32) -> 
             let Some(c) = goal_control(p, target, index) else {
                 return 0;
             };
-            if f.apply(input_command(p, c.yaw, c.pitch, c.speed, c.boost))
-                .is_err()
-            {
+            let command = input_command(p, c.yaw, c.pitch, c.speed, c.boost);
+            let Ok(q) = predict_pose(p, command) else {
+                return 0;
+            };
+            if !crate::world_program::permit_fork(p, q) || f.apply(command).is_err() {
                 return 0;
             }
         }
