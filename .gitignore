@@ -1,0 +1,10 @@
+node_modules
+.vercel
+dist
+.grok
+screenshots
+artifacts
+.env
+.env.*
+*.log
+.output
