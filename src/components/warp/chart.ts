@@ -11,6 +11,17 @@ export type Place = {
   y: number;
 };
 
+export function buildChartExport(samples: Sample[], places: Place[], entry: string) {
+  return {
+    schema: "warpfield.flight-chart/v1",
+    samples: samples.filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))
+      .map(({ x, y, mood }) => ({ x, y, mood })),
+    places: places.filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))
+      .map(({ sector, line, mood, x, y }) => ({ sector, line, mood, x, y })),
+    entry,
+  };
+}
+
 export type LogBrief = {
   places: { sector: string; mood: Mood; line: string }[];
   course: string;
