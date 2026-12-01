@@ -13,7 +13,7 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content: "Steer a warp-speed starfield. Ask Grok for a spoken clearance.",
+        content: "Steer a warp-speed starfield. The flight writes a chart. Ask Grok to name a sector, then read the log.",
       },
       { name: "theme-color", content: "#07091a" },
     ],

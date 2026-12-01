@@ -1,21 +1,41 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Volume2, VolumeX, Zap } from "lucide-react";
-import { requestClearance } from "@/lib/clearance";
+import { requestClearance, writeFlightLog } from "@/lib/clearance";
+import { ChartSheet } from "./ChartSheet";
+import { FlightRecorder, type Mood } from "./chart";
 import { starCount } from "./motion";
 
 const KEY = "warpfield-settings-v1";
 
 type Settings = { speed: number; density: number; muted: boolean };
+
 const DEFAULTS: Settings = { speed: 0.62, density: 0.5, muted: false };
+
+type Engine = {
+  setCruise: (v: number) => void;
+  setDensity: (n: number) => void;
+  setLatchedBoost: (on: boolean) => void;
+  setMuted: (on: boolean) => void;
+  setMood: (mood: Mood) => void;
+  setAutopilot: (x: number, y: number, seconds: number) => void;
+  setInputPaused: (on: boolean) => void;
+  getPose: () => { yaw: number; pitch: number; warp: number };
+  getHeading: () => number;
+  getWarp: () => number;
+  unlockAudio: () => void;
+  dispose: () => void;
+};
 
 function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULTS;
     const parsed = JSON.parse(raw) as Partial<Settings>;
+    const speed = typeof parsed.speed === "number" ? parsed.speed : DEFAULTS.speed;
+    const density = typeof parsed.density === "number" ? parsed.density : DEFAULTS.density;
     return {
-      speed: Math.min(1, Math.max(0, Number(parsed.speed ?? DEFAULTS.speed))),
-      density: Math.min(1, Math.max(0, Number(parsed.density ?? DEFAULTS.density))),
+      speed: Math.min(1, Math.max(0, speed)),
+      density: Math.min(1, Math.max(0, density)),
       muted: Boolean(parsed.muted),
     };
   } catch {
@@ -31,72 +51,128 @@ function persist(next: Settings): void {
   }
 }
 
-type Engine = {
-  setCruise: (v: number) => void;
-  setDensity: (n: number) => void;
-  setLatchedBoost: (on: boolean) => void;
-  setMuted: (on: boolean) => void;
-  setAutopilot: (x: number, y: number, seconds: number) => void;
-  setMood: (mood: "amber" | "ice" | "violet") => void;
-  getWarp: () => number;
-  getHeading: () => number;
-  unlockAudio: () => void;
-  dispose: () => void;
-};
+function playMp3(b64: string, holder: { current: HTMLAudioElement | null }): void {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+  holder.current?.pause();
+  const audio = new Audio(url);
+  holder.current = audio;
+  audio.onended = () => URL.revokeObjectURL(url);
+  void audio.play().catch(() => URL.revokeObjectURL(url));
+}
 
 export function Warpfield() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readoutRef = useRef<HTMLSpanElement>(null);
   const engineRef = useRef<Engine | null>(null);
+  const recorderRef = useRef<FlightRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const chartOpenRef = useRef(false);
 
   const [speed, setSpeed] = useState(DEFAULTS.speed);
   const [density, setDensity] = useState(DEFAULTS.density);
   const [muted, setMuted] = useState(DEFAULTS.muted);
   const [latched, setLatched] = useState(false);
   const [hintOn, setHintOn] = useState(true);
+  const [glError, setGlError] = useState<string | null>(null);
   const [composer, setComposer] = useState(false);
   const [wish, setWish] = useState("");
   const [busy, setBusy] = useState(false);
   const [sector, setSector] = useState("");
   const [line, setLine] = useState("");
   const [txOn, setTxOn] = useState(false);
+  const [chartOpen, setChartOpen] = useState(false);
+  const [chartRev, setChartRev] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [logError, setLogError] = useState("");
+
+  useEffect(() => {
+    chartOpenRef.current = chartOpen;
+    engineRef.current?.setInputPaused(chartOpen);
+  }, [chartOpen]);
 
   useEffect(() => {
     const saved = loadSettings();
     setSpeed(saved.speed);
     setDensity(saved.density);
     setMuted(saved.muted);
+    const recorder = FlightRecorder.load();
+    recorderRef.current = recorder;
+    setReady(true);
+
     const stage = stageRef.current;
     const canvas = canvasRef.current;
     const readout = readoutRef.current;
     if (!stage || !canvas || !readout) return;
+
     let dead = false;
+    let raf = 0;
+    let last = performance.now();
+    let saveAt = 0;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hintTimer = window.setTimeout(() => setHintOn(false), 6800);
+
+    const track = (now: number) => {
+      if (dead) return;
+      raf = requestAnimationFrame(track);
+      const engine = engineRef.current;
+      const book = recorderRef.current;
+      if (!engine || !book) return;
+      let dt = (now - last) / 1000;
+      last = now;
+      if (dt > 0.05) dt = 0.05;
+      if (dt <= 0) return;
+      const pose = engine.getPose();
+      const grew = book.step(dt, pose.yaw, pose.pitch, pose.warp);
+      if (grew && chartOpenRef.current) setChartRev((n) => n + 1);
+      if (book.dirty && now - saveAt > 2500) {
+        saveAt = now;
+        book.save();
+      }
+    };
+
     void (async () => {
       const { WarpEngine } = await import("./engine");
       if (dead) return;
-      const engine = new WarpEngine(canvas, {
-        stage,
-        readout,
-        cruise: saved.speed,
-        density: starCount(saved.density),
-        muted: saved.muted,
-        reduced,
-      });
-      engineRef.current = engine;
-      engine.start();
+      try {
+        const engine = new WarpEngine(canvas, {
+          stage,
+          readout,
+          cruise: saved.speed,
+          density: starCount(saved.density),
+          muted: saved.muted,
+          reduced,
+          onError: (message) => setGlError(message),
+        });
+        engineRef.current = engine;
+        engine.setInputPaused(chartOpenRef.current);
+        engine.start();
+        raf = requestAnimationFrame(track);
+      } catch (err) {
+        if (!dead) setGlError(err instanceof Error ? err.message : "WebGL unavailable");
+      }
     })();
+
     return () => {
       dead = true;
       window.clearTimeout(hintTimer);
+      cancelAnimationFrame(raf);
       audioRef.current?.pause();
+      recorderRef.current?.save();
       engineRef.current?.dispose();
       engineRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!chartOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setChartOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chartOpen]);
 
   useEffect(() => {
     engineRef.current?.setCruise(speed);
@@ -111,11 +187,16 @@ export function Warpfield() {
     engineRef.current?.setMuted(muted);
   }, [muted]);
 
+  function commit(next: Settings) {
+    persist(next);
+  }
+
   async function ask(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
     const engine = engineRef.current;
-    if (!engine) return;
+    const book = recorderRef.current;
+    if (!engine || !book) return;
     setBusy(true);
     setHintOn(false);
     engine.unlockAudio();
@@ -123,9 +204,9 @@ export function Warpfield() {
       const result = await requestClearance({
         data: { wish, warp: engine.getWarp(), heading: engine.getHeading() },
       });
-      if (!result.ok) {
+      if (!result.ok || !("sector" in result)) {
         setSector("No clearance");
-        setLine(result.error);
+        setLine(result.ok ? "Grok answered in a form I could not fly." : result.error);
         setTxOn(true);
         return;
       }
@@ -133,16 +214,11 @@ export function Warpfield() {
       setLine(result.line);
       setTxOn(true);
       engine.setMood(result.mood);
+      book.setMood(result.mood);
+      book.dropPlace(result.sector, result.line, result.mood);
       engine.setAutopilot(result.steerX, result.steerY, 8);
-      if (result.audioBase64 && !muted) {
-        const bytes = Uint8Array.from(atob(result.audioBase64), (c) => c.charCodeAt(0));
-        const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-        audioRef.current?.pause();
-        const audio = new Audio(url);
-        audioRef.current = audio;
-        audio.onended = () => URL.revokeObjectURL(url);
-        void audio.play().catch(() => URL.revokeObjectURL(url));
-      }
+      setChartRev((n) => n + 1);
+      if (result.audioBase64 && !muted) playMp3(result.audioBase64, audioRef);
     } catch {
       setSector("No clearance");
       setLine("The channel dropped.");
@@ -152,6 +228,31 @@ export function Warpfield() {
     }
   }
 
+  async function writeLog() {
+    const book = recorderRef.current;
+    const engine = engineRef.current;
+    if (!book || busy) return;
+    setBusy(true);
+    setLogError("");
+    engine?.unlockAudio();
+    try {
+      const result = await writeFlightLog({ data: book.brief() });
+      if (!result.ok || !("entry" in result)) {
+        setLogError(result.ok ? "Grok answered in a form I could not keep." : result.error);
+        return;
+      }
+      book.setEntry(result.entry);
+      setChartRev((n) => n + 1);
+      if (result.audioBase64 && !muted) playMp3(result.audioBase64, audioRef);
+    } catch {
+      setLogError("The channel dropped.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const book = recorderRef.current;
+
   return (
     <div className="stage" ref={stageRef}>
       <canvas ref={canvasRef} aria-hidden="true" />
@@ -160,44 +261,76 @@ export function Warpfield() {
         <span />
       </div>
       <header className="topbar">
-        <h1 className="brand">Warpfield</h1>
+        <div className="mast">
+          <h1 className="brand">Warpfield</h1>
+          <div className="top-actions" data-ui>
+            <button
+              type="button"
+              className="text-btn"
+              aria-expanded={composer}
+              onClick={() => {
+                setComposer((on) => !on);
+                setHintOn(false);
+              }}
+            >
+              Grok
+            </button>
+            <button
+              type="button"
+              className="text-btn"
+              aria-expanded={chartOpen}
+              onClick={() => {
+                setChartOpen((on) => !on);
+                setHintOn(false);
+                setChartRev((n) => n + 1);
+              }}
+            >
+              Chart
+            </button>
+          </div>
+        </div>
         <p className="readout">
           <span ref={readoutRef}>0.55</span>
           <span className="unit">c</span>
         </p>
       </header>
-      <p className={txOn ? "transmission" : "transmission is-gone"} role="status">
+      {composer ? (
+        <form className="composer" data-ui onSubmit={ask}>
+          <input
+            className="wish"
+            value={wish}
+            maxLength={140}
+            placeholder="Somewhere quiet"
+            aria-label="Where should Grok send you"
+            onChange={(event) => setWish(event.target.value)}
+          />
+          <button type="submit" className="send-btn" disabled={busy}>
+            {busy ? "Listening" : "Send"}
+          </button>
+        </form>
+      ) : null}
+      <p className={txOn && !chartOpen ? "transmission" : "transmission is-gone"} role="status">
         <span className="sector">{sector}</span>
         <span className="tx-line">{line}</span>
       </p>
-      <p className={hintOn && !txOn ? "hint" : "hint is-gone"}>
+      <p className={hintOn && !txOn && !chartOpen ? "hint" : "hint is-gone"}>
         <span className="hint-main">Steer with your pointer</span>
-        <span className="hint-sub">Hold to boost · Ask Grok for a course</span>
+        <span className="hint-sub">Hold to boost · Ask Grok for a sector</span>
       </p>
+      {glError ? (
+        <p className="gl-error" role="alert">
+          This view needs WebGL. {glError}
+        </p>
+      ) : null}
       <div className="dock-wrap">
         <div className="dock" data-ui>
-          {composer ? (
-            <form className="composer" onSubmit={ask}>
-              <input
-                className="wish"
-                value={wish}
-                maxLength={140}
-                placeholder="Somewhere quiet"
-                aria-label="Where should Grok send you"
-                onChange={(e) => setWish(e.target.value)}
-              />
-              <button type="submit" className="send-btn" disabled={busy}>
-                {busy ? "Listening" : "Send"}
-              </button>
-            </form>
-          ) : null}
           <Slider
             label="Speed"
             value={speed}
             valueText={`${Math.round(speed * 100)} percent cruise`}
             onChange={(value) => {
               setSpeed(value);
-              persist({ speed: value, density, muted });
+              commit({ speed: value, density, muted });
               setHintOn(false);
             }}
           />
@@ -207,7 +340,7 @@ export function Warpfield() {
             valueText={`${starCount(density)} stars`}
             onChange={(value) => {
               setDensity(value);
-              persist({ speed, density: value, muted });
+              commit({ speed, density: value, muted });
               setHintOn(false);
             }}
           />
@@ -226,24 +359,13 @@ export function Warpfield() {
             </button>
             <button
               type="button"
-              className="grok-btn"
-              aria-expanded={composer}
-              onClick={() => {
-                setComposer((on) => !on);
-                setHintOn(false);
-              }}
-            >
-              Grok
-            </button>
-            <button
-              type="button"
               className="icon-btn"
               aria-pressed={muted}
               aria-label={muted ? "Unmute hum" : "Mute hum"}
               onClick={() => {
                 const next = !muted;
                 setMuted(next);
-                persist({ speed, density, muted: next });
+                commit({ speed, density, muted: next });
               }}
             >
               {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
@@ -251,6 +373,27 @@ export function Warpfield() {
           </div>
         </div>
       </div>
+      {chartOpen && ready && book ? (
+        <ChartSheet
+          tick={chartRev}
+          samples={book.samples}
+          places={book.places}
+          entry={book.entry}
+          busy={busy}
+          error={logError}
+          onClose={() => setChartOpen(false)}
+          onWrite={() => void writeLog()}
+          onClear={() => {
+            book.clear();
+            engineRef.current?.setMood("amber");
+            setLogError("");
+            setSector("");
+            setLine("");
+            setTxOn(false);
+            setChartRev((n) => n + 1);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
