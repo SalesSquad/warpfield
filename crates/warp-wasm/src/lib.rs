@@ -2,7 +2,9 @@
 //! All externally visible physical state comes from accepted Flight receipts.
 use std::cell::RefCell;
 mod counterfactual;
+mod macros;
 pub use counterfactual::*;
+pub use macros::{compile_repeat, scalar_repeat};
 use warp_core::{
     ACCELERATION_LIMIT, ANGLE_UNITS_PER_TURN, Flight, FlightCommand, PITCH_LIMIT, Pose,
 };
@@ -11,19 +13,23 @@ const TAU: f64 = std::f64::consts::TAU;
 const MAX_TURN: i32 = 4096;
 const MAX_TARGET: i32 = 8_192;
 thread_local! { static FLIGHT: RefCell<Option<Flight>> = const { RefCell::new(None) }; }
-pub fn input_command(p: Pose, yaw: i32, pitch: i32, speed: i32, boost: bool) -> FlightCommand {
-    let h = (p.heading + yaw).rem_euclid(ANGLE_UNITS_PER_TURN);
-    let v = (p.pitch + pitch).clamp(-PITCH_LIMIT, PITCH_LIMIT);
-    let h = f64::from(h) * TAU / f64::from(ANGLE_UNITS_PER_TURN);
-    let v = f64::from(v) * TAU / f64::from(ANGLE_UNITS_PER_TURN);
+pub(crate) fn desired_velocity(heading: i32, pitch: i32, speed: i32) -> [i64; 3] {
+    let h = f64::from(heading) * TAU / f64::from(ANGLE_UNITS_PER_TURN);
+    let v = f64::from(pitch) * TAU / f64::from(ANGLE_UNITS_PER_TURN);
     let speed = f64::from(speed);
-    let desired = [
+    [
         h.sin() * v.cos() * speed,
         v.sin() * speed,
         -h.cos() * v.cos() * speed,
-    ];
+    ]
+    .map(|x| x.round() as i64)
+}
+pub fn input_command(p: Pose, yaw: i32, pitch: i32, speed: i32, boost: bool) -> FlightCommand {
+    let h = (p.heading + yaw).rem_euclid(ANGLE_UNITS_PER_TURN);
+    let v = (p.pitch + pitch).clamp(-PITCH_LIMIT, PITCH_LIMIT);
+    let desired = desired_velocity(h, v, speed);
     let acceleration = std::array::from_fn(|i| {
-        (desired[i].round() as i64 - p.velocity[i]).clamp(
+        (desired[i] - p.velocity[i]).clamp(
             -i64::from(ACCELERATION_LIMIT),
             i64::from(ACCELERATION_LIMIT),
         ) as i32

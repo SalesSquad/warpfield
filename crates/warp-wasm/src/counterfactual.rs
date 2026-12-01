@@ -13,7 +13,7 @@ pub struct Control {
     pub boost: bool,
 }
 impl Control {
-    fn new(yaw: i32, pitch: i32, speed: i32, boost: i32) -> Option<Self> {
+    pub(crate) fn new(yaw: i32, pitch: i32, speed: i32, boost: i32) -> Option<Self> {
         if !(-MAX_TURN..=MAX_TURN).contains(&yaw)
             || !(-MAX_TURN..=MAX_TURN).contains(&pitch)
             || !(0..=MAX_TARGET).contains(&speed)
@@ -28,7 +28,7 @@ impl Control {
             boost: boost != 0,
         })
     }
-    fn advance(self, p: Pose) -> Option<Pose> {
+    pub(crate) fn advance(self, p: Pose) -> Option<Pose> {
         predict_pose(
             p,
             input_command(p, self.yaw, self.pitch, self.speed, self.boost),
@@ -38,13 +38,14 @@ impl Control {
 }
 thread_local! {
     static PREVIEW: RefCell<Option<Pose>> = const {RefCell::new(None)};
+    static MACRO_STATS: RefCell<[u64;2]> = const {RefCell::new([0;2])};
     static FORK: RefCell<Option<Flight>> = const {RefCell::new(None)};
     static PLAN: RefCell<Option<GoalPlan>> = const {RefCell::new(None)};
 }
-fn live_pose() -> Option<Pose> {
+pub(crate) fn live_pose() -> Option<Pose> {
     FLIGHT.with(|f| f.borrow().as_ref()?.pose().ok())
 }
-fn field(p: Pose, f: i32) -> i64 {
+pub(crate) fn field(p: Pose, f: i32) -> i64 {
     match f {
         0 => p.tick as i64,
         1..=3 => p.position[(f - 1) as usize],
@@ -57,6 +58,7 @@ fn field(p: Pose, f: i32) -> i64 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_preview_begin() -> i32 {
+    MACRO_STATS.with(|r| *r.borrow_mut() = [0; 2]);
     PREVIEW.with(|r| {
         *r.borrow_mut() = live_pose();
         i32::from(r.borrow().is_some())
@@ -71,15 +73,47 @@ pub extern "C" fn wf_preview_step_n(yaw: i32, pitch: i32, speed: i32, boost: i32
         return 0;
     }
     PREVIEW.with(|r| {
-        let Some(mut p) = *r.borrow() else { return 0 };
-        for _ in 0..n {
-            let Some(q) = c.advance(p) else { return 0 };
-            p = q;
-        }
-        *r.borrow_mut() = Some(p);
+        let Some(p) = *r.borrow() else { return 0 };
+        let Some(compiled) = crate::compile_repeat(p, c, n as u32) else {
+            return 0;
+        };
+        *r.borrow_mut() = Some(compiled.end);
+        MACRO_STATS.with(|v| {
+            let mut v = v.borrow_mut();
+            v[0] += u64::from(compiled.compiled_ticks);
+            v[1] += u64::from(compiled.scalar_steps);
+        });
         1
     })
 }
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_preview_scalar_step_n(
+    yaw: i32,
+    pitch: i32,
+    speed: i32,
+    boost: i32,
+    n: i32,
+) -> i32 {
+    let Some(c) = Control::new(yaw, pitch, speed, boost) else {
+        return 0;
+    };
+    if !(1..=CAP).contains(&n) {
+        return 0;
+    }
+    PREVIEW.with(|r| {
+        let Some(p) = *r.borrow() else { return 0 };
+        let Some(end) = crate::scalar_repeat(p, c, n as u32) else {
+            return 0;
+        };
+        *r.borrow_mut() = Some(end);
+        1
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_macro_stat(field: i32) -> i64 {
+    MACRO_STATS.with(|r| r.borrow().get(field as usize).map_or(-1, |v| *v as i64))
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_preview_get(f: i32) -> i64 {
     PREVIEW.with(|r| r.borrow().map_or(-1, |p| field(p, f)))
@@ -143,7 +177,7 @@ fn delta(p: Pose, t: [i64; 3]) -> [f64; 3] {
 fn dist(p: Pose, t: [i64; 3]) -> f64 {
     norm(delta(p, t))
 }
-fn reached(p: Pose, t: [i64; 3]) -> bool {
+pub(crate) fn reached(p: Pose, t: [i64; 3]) -> bool {
     dist(p, t) < 2500. && norm(p.velocity.map(|x| x as f64)) < 300.
 }
 fn angle(a: f64) -> f64 {
