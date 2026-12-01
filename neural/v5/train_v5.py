@@ -34,8 +34,8 @@ class Planner(nn.Module):
 def tensors(d):
  return {k:torch.from_numpy(v) for k,v in d.items()}
 def model_inputs(d,ids):
- idx=d["idx"][ids].long();mask=idx>=0
- return d["bank"][idx.clamp_min(0)]*mask[:,:,None],d["meta"][ids],d["state"][ids],mask
+ idx=d["idx"][ids].long();n=int((idx>=0).sum(1).max());idx=idx[:,:n];mask=idx>=0
+ return d["bank"][idx.clamp_min(0)]*mask[:,:,None],d["meta"][ids,:n],d["state"][ids],mask
 def decode(row,logits):
  p=parse(row["prompt"]);kind=p["kind"]
  if kind=="log":return [cv.COUNT+p["count"]]
@@ -72,7 +72,7 @@ def pretrain(model,axes,teacher_path,seed,steps=400):
   ids=torch.from_numpy(rng.integers(0,len(x),size=128));h=model.encoder(x[ids]);loss=F.cross_entropy(atom(h),y[ids])
   if teacher is not None:loss=loss+1.5*(1-(F.normalize(projection(h),dim=-1)*teacher[ids]).sum(-1)).mean()
   opt.zero_grad();loss.backward();opt.step()
-  if (i+1)%100==0:history.append(float(loss));print(json.dumps({"event":"pretrain","step":i+1,"loss":float(loss),"distillation":teacher is not None}),flush=True)
+  if (i+1)%100==0:history.append(float(loss.detach()));print(json.dumps({"event":"pretrain","step":i+1,"loss":float(loss),"distillation":teacher is not None}),flush=True)
  return {"atomRows":len(bank),"steps":steps,"teacherUsed":teacher is not None,"losses":history}
 def artifact(model):
  params={}
@@ -103,6 +103,10 @@ def fit(args,axes,train_rows,val_rows,teacher,seed):
   # Selection uses only training-family lexical validation, not dev/challenge.
   objective=(m["exactTypedPlan"]+m["missionExactPlan"])/2-.5*(1-m["abstainRecall"])
   if best is None or objective>best[0]:best=(objective,{k:v.detach().clone() for k,v in model.state_dict().items()},epoch+1)
+  root=Path(args.out);root.mkdir(parents=True,exist_ok=True)
+  tmp=root/("training-"+str(bool(teacher))+".tmp");dest=tmp.with_suffix(".pt")
+  torch.save({"schema":"warpfield.v5.epoch.v1","sourceSha":args.source_sha,"seed":seed,"epoch":epoch+1,"step":step,"model":model.state_dict(),"optimizer":opt.state_dict(),"best":best,"rng":rng.bit_generator.state,"history":history,"trainSha256":digest(train_rows),"valSha256":digest(val_rows)},tmp)
+  os.replace(tmp,dest)
  model.load_state_dict(best[1])
  return model,{"pretraining":p,"epochs":args.epochs,"optimizerSteps":step,"rows":len(d["idx"]),"bestEpoch":best[2],"history":history}
 def conventional(axes,teacher,sets):
