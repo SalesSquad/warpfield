@@ -1,0 +1,195 @@
+{
+  "schema": "warpfield.v3.campaign-receipt.v1",
+  "observedAt": "2026-12-01T20:58:39Z",
+  "languageSource": "fea3f0ee28a56461cf0188694fc7863363b57fec",
+  "spatialSource": "7fbf8ba31c579be8b8c22e6d7a72e939f5bac456",
+  "storage": {
+    "bucket": "claude-fleet-data",
+    "prefix": "warpfield/neural-campaign-20261201/",
+    "crossHostReadbackSha256": "8cf951eddef28e2e7dd9bcd73014200f57e84a7d4f49b1981fc4609b3767ddc8",
+    "qualification": "Actual readback verified using original MBP and cloud credentials; no secret transfer."
+  },
+  "lanes": [
+    {
+      "lane": "large-apple",
+      "backend": "mlx-gpu",
+      "precision": "bf16",
+      "host": "MacBook Pro",
+      "pid": 30165,
+      "log": "/tmp/warpfield-v3-long-l0NeRq/large.log",
+      "parameters": 31762944,
+      "config": {
+        "width": 512,
+        "layers": 10,
+        "heads": 8,
+        "ff": 2048,
+        "context": 256
+      },
+      "batch": 24,
+      "seed": 20261201,
+      "lr": 0.0003,
+      "targetSteps": 24000,
+      "maxSeconds": 21600,
+      "status": "running_at_observation",
+      "observedStep": 800,
+      "inputTokens": 2641483,
+      "lastLoss": 0.18947675824165344,
+      "checkpoint": {
+        "step": 750,
+        "key": "warpfield/neural-campaign-20261201/large-apple/checkpoint-0000750-6bc108e66f9ab40a37c7b495541c91cf55eaec034ec52ec0c1bb8d1c287c41df.npz",
+        "sha256": "6bc108e66f9ab40a37c7b495541c91cf55eaec034ec52ec0c1bb8d1c287c41df",
+        "bytes": 381203096,
+        "readbackVerified": true
+      },
+      "evaluation": {
+        "step": 500,
+        "rows": 32,
+        "exactTypedPlan": 0.15,
+        "nonAbstainAxisMood": 0.125,
+        "abstainRecall": 0.75,
+        "logCountAccuracy": 0.5,
+        "missionExactPlan": 0,
+        "teacherForcedTokenAccuracy": 0.9005087620124365
+      }
+    },
+    {
+      "lane": "medium-cloud",
+      "backend": "torch-cpu",
+      "precision": "fp32",
+      "host": "existing UpCloud claude-fleet-index",
+      "pid": 14468,
+      "log": "~/warpfield-v3-20261201/final-source/medium.log",
+      "parameters": 4869376,
+      "config": {
+        "width": 256,
+        "layers": 6,
+        "heads": 4,
+        "ff": 1024,
+        "context": 256
+      },
+      "batch": 16,
+      "seed": 20261207,
+      "lr": 0.0003,
+      "targetSteps": 24000,
+      "maxSeconds": 21600,
+      "status": "running_at_observation",
+      "observedStep": 925,
+      "inputTokens": 2030412,
+      "lastLoss": 0.28890565037727356,
+      "checkpoint": {
+        "step": 500,
+        "key": "warpfield/neural-campaign-20261201/medium-cloud/checkpoint-0000500-cc2e3a60b39dc4757a9051e8b3dd41d6e3078afbd1239444f34950889e9252f4.npz",
+        "sha256": "cc2e3a60b39dc4757a9051e8b3dd41d6e3078afbd1239444f34950889e9252f4",
+        "bytes": 58462447,
+        "readbackVerified": true
+      },
+      "evaluation": {
+        "step": 500,
+        "rows": 32,
+        "exactTypedPlan": 0,
+        "nonAbstainAxisMood": 0.0625,
+        "abstainRecall": 0.5,
+        "logCountAccuracy": 0.75,
+        "missionExactPlan": 0,
+        "teacherForcedTokenAccuracy": 0.7942340305257207
+      },
+      "qualification": "Existing shared worker may be stopped by owner index lifecycle; checkpoint retained. No new VM, no guarantee of six uninterrupted hours."
+    },
+    {
+      "lane": "spatial-mini",
+      "backend": "numpy-cpu + actual Rust/WASM data",
+      "parameters": 141321,
+      "host": "Mac Mini",
+      "pid": 80925,
+      "targetSteps": 32768,
+      "observedStep": 32768,
+      "rows": 8388608,
+      "status": "completed",
+      "seconds": 362.4826384168118,
+      "checkpoint": {
+        "branch": "warpfield/spatial-v3-campaign",
+        "commit": "65e808b8197aab3be4ab8f327bc59a4fee11a755",
+        "blob": "e64a51d6d3cbab547c7a573dab126ed065b843e5",
+        "sha256": "90f0f77485f67e59428413bd2ef1b7bb228854fd6a94f98bcaf9d9408444bff3",
+        "readbackVerified": true
+      },
+      "development": {
+        "episodes": 16,
+        "teacherSuccess": 16,
+        "learnedSuccess": 16,
+        "teacherMeanSteps": 132.5,
+        "learnedMeanSteps": 137,
+        "learnedDynamicsRMSE": 0.00875545819864742
+      }
+    },
+    {
+      "lane": "air-small",
+      "backend": "mlx-gpu",
+      "host": "MacBook Air",
+      "parameters": 467584,
+      "observedStep": 200,
+      "targetSteps": 200,
+      "inputTokens": 221641,
+      "status": "completed",
+      "checkpoint": {
+        "branch": "warpfield/v3-air-candidate",
+        "commit": "92b14a180dfa8da2f9c53e12de1a3041350f732a",
+        "blob": "b0bfaae06bda245686235eddac7d32c47f8dec6a",
+        "sha256": "cf421c45ffe57ff9b12c5cd00403d0cf94746bdbd1ebb509a49b778e5f5b1202",
+        "readbackVerified": true
+      },
+      "receiptCommit": "7377f5c1e14ec9385b3c23a1a2db5959585180d6",
+      "qualification": "Finite battery-safe candidate, not matched-compute baseline or quality promotion."
+    }
+  ],
+  "crossHostResume": [
+    {
+      "checkpointSha256": "2dc5c90ff463c48c8052c16b3411b49f5245408d8e0005150ec8de2d43f0d327",
+      "originalBackend": "mlx-gpu",
+      "verificationBackend": "torch-cpu",
+      "parameterCount": 31762944,
+      "checkpointStep": 20,
+      "actualNextOptimizerStep": 21,
+      "loss": 2.493649959564209,
+      "gradientNorm": 4.868034839630127,
+      "inputRows": 24,
+      "seconds": 34.20246181099901,
+      "candidateStored": false
+    },
+    {
+      "checkpointSha256": "cc2e3a60b39dc4757a9051e8b3dd41d6e3078afbd1239444f34950889e9252f4",
+      "originalBackend": "torch-cpu",
+      "verificationBackend": "mlx-cpu",
+      "parameterCount": 4869376,
+      "checkpointStep": 500,
+      "actualNextOptimizerStep": 501,
+      "loss": 0.5247006416320801,
+      "gradientNorm": 2.014674425125122,
+      "inputRows": 16,
+      "seconds": 8.598916540999198,
+      "candidateStored": false
+    }
+  ],
+  "independentSpatial": {
+    "checkpointStep": 28000,
+    "checkpointCommit": "1ae0cce74fc530b9bcdb08e0ce188ffb2cb7c0cf",
+    "checkpointSha256": "b6c74965be54880751c181831065b4132bc3e17aaf9fc1a5dfe97f7262fdcd1b",
+    "episodes": 128,
+    "seed": 20261212,
+    "teacherSuccess": 128,
+    "learnedSuccess": 128,
+    "teacherMeanSteps": 119.984375,
+    "learnedMeanSteps": 129.2578125,
+    "teacherMeanPathDistance": 159067.96938994143,
+    "learnedMeanPathDistance": 161219.00515208562,
+    "teacherDynamicsRMSE": 0.0109785857303008,
+    "learnedDynamicsRMSE": 0.010579947932388804
+  },
+  "limitations": [
+    "Language holdout synthetic and only 32 rows in periodic evaluation; not general natural-language qualification.",
+    "Existing deterministic teacher remains stronger on time-to-goal; no promotion.",
+    "Cross-host restore executes one step, not bit-identical distributed optimization.",
+    "Existing cloud worker lifecycle may interrupt; restore original checkpoint only after confirming previous process stopped.",
+    "No live CUDA worker; no new paid provisioning."
+  ]
+}
