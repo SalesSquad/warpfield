@@ -2,9 +2,9 @@
 
 A warp-speed starfield you steer with the pointer. Hold to boost. Ask Grok for a sector and the ship noses that way until you take the stick back.
 
-The flight writes a chart: the path you flew, the sectors you were actually cleared into, and one spoken log from that trace. It stays in the browser.
+The flight writes a chart: the path you flew, sectors whose clearance motion actually completed, and one optional spoken log from that trace. It stays in the browser.
 
-Agents fly the same ship. Protocol `warpfield.agent.v1` is in [AGENT.md](AGENT.md) and `/agent.json`. On the flight page, `window.warpfield.execute({ op })`.
+Agents fly the same ship through receipt protocol `warpfield.agent.v2`; v1 remains for compatibility. V2 adds request idempotency, rolling spend budgets and final autopilot outcomes. See [AGENT.md](AGENT.md) and `/agent.json`.
 
 Speed, density, and mute are saved too.
 

@@ -1,9 +1,48 @@
 {
-  "protocol": "warpfield.agent.v1",
+  "protocols": ["warpfield.agent.v2", "warpfield.agent.v1"],
+  "preferred": "warpfield.agent.v2",
   "entry": "/",
-  "call": "window.warpfield.execute(command)",
-  "message": { "type": "warpfield.agent", "id": "optional", "command": {} },
-  "steer": "Positive x turns right. Positive y pitches up. Both are -1 to 1.",
-  "ops": ["pose", "steer", "release", "cruise", "boost", "mute", "chart", "clear-chart", "clearance", "log"],
-  "spend": ["clearance", "log"]
+  "direct": {
+    "ready": "window.warpfield.ready()",
+    "receipt": "window.warpfield.executeV2(envelope)",
+    "legacy": "window.warpfield.execute(command)"
+  },
+  "message": {
+    "type": "warpfield.agent.v2",
+    "payload": {
+      "envelope": {
+        "protocol": "warpfield.agent.v2",
+        "requestId": "required, 1-80 URL-safe characters",
+        "command": {}
+      }
+    },
+    "reply": "warpfield.agent.v2.result"
+  },
+  "steer": "Positive x turns right. Positive y pitches up. Both are -1 to 1. wait=true resolves with the final motion status.",
+  "ops": [
+    "pose",
+    "steer",
+    "release",
+    "cruise",
+    "boost",
+    "mute",
+    "chart",
+    "clear-chart",
+    "clearance",
+    "log"
+  ],
+  "spend": {
+    "windowMs": 60000,
+    "limitPerOrigin": 4,
+    "serverProcessLimit": 8,
+    "clearance": { "generation": 1, "speechWhenRequested": 1 },
+    "log": { "generation": 1, "speechWhenRequested": 1 }
+  },
+  "idempotency": {
+    "scope": "caller origin plus requestId",
+    "ttlMs": 300000,
+    "conflict": "same requestId with different command is rejected"
+  },
+  "arrival": "A clearance sector is added to the chart only after its autopilot motion completes.",
+  "authority": "Browser execution receipts are not Rust-authoritative universe receipts; the verified Rust core is not yet wired to this renderer."
 }

@@ -18,6 +18,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { clamp, clamp01, integrate, shapeAxis } from "./motion";
+import { AutopilotController, type AutopilotHandle, type AutopilotReceipt } from "./autopilot";
 
 const MAX = 8000;
 const FAR = 220;
@@ -362,9 +363,7 @@ export class WarpEngine {
   private displayC = 0.55;
   private mood = 0;
   private moodTarget = 0;
-  private autoX = 0;
-  private autoY = 0;
-  private autoUntil = 0;
+  private readonly autopilot = new AutopilotController();
   private inputPaused = false;
   private hot = false;
   private needsClear = true;
@@ -586,11 +585,17 @@ export class WarpEngine {
     return this.displayC;
   }
 
-  /** Yields as soon as the pilot steers. */
-  setAutopilot(x: number, y: number, seconds: number): void {
-    this.autoX = clamp(x, -1, 1);
-    this.autoY = clamp(y, -1, 1);
-    this.autoUntil = this.timer.getElapsed() + seconds;
+  /** Yields as soon as the pilot steers and resolves with a final motion receipt. */
+  setAutopilot(x: number, y: number, seconds: number): AutopilotHandle {
+    return this.autopilot.schedule(x, y, seconds, this.timer.getElapsed());
+  }
+
+  releaseAutopilot(): AutopilotReceipt | null {
+    return this.autopilot.release(this.timer.getElapsed());
+  }
+
+  getAutopilotReceipt(id: string): AutopilotReceipt | null {
+    return this.autopilot.receipt(id);
   }
 
   setInputPaused(on: boolean): void {
@@ -602,7 +607,7 @@ export class WarpEngine {
     this.keyY = 0;
     this.pointerHold = false;
     this.keyBoost = false;
-    this.autoUntil = 0;
+    this.autopilot.release(this.timer.getElapsed(), "An overlay paused flight input.");
   }
 
   dispose(): void {
@@ -610,6 +615,7 @@ export class WarpEngine {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
+    this.autopilot.dispose(this.timer.getElapsed());
     this.timer.dispose();
     window.removeEventListener("pointermove", this.onPointerMove);
     window.removeEventListener("pointerdown", this.onPointerDown);
@@ -726,11 +732,12 @@ export class WarpEngine {
     let ty = this.pointerY + this.keyY;
     const user =
       Math.abs(this.pointerX) + Math.abs(this.pointerY) + Math.abs(this.keyX) + Math.abs(this.keyY);
-    if (user > 0.18) this.autoUntil = 0;
     const elapsed = this.timer.getElapsed();
-    if (!this.forced && elapsed < this.autoUntil && user < 0.08) {
-      tx = this.autoX;
-      ty = this.autoY;
+    if (user > 0.18) this.autopilot.interrupt(elapsed);
+    const automatic = !this.forced && user < 0.08 ? this.autopilot.sample(elapsed) : null;
+    if (automatic) {
+      tx = automatic.x;
+      ty = automatic.y;
     }
     if (this.forced) {
       tx = this.forceX;
@@ -987,6 +994,7 @@ export class WarpEngine {
 
   private onVis = (): void => {
     if (document.hidden) {
+      this.autopilot.interrupt(this.timer.getElapsed(), "The page was hidden.");
       this.onBlur();
     } else {
       this.needsClear = true;

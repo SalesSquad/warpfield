@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PROTOCOL } from "@/agent/protocol";
+import { PROTOCOL_V2 } from "@/agent/protocol";
 
 export const Route = createFileRoute("/agent")({
   component: AgentPage,
@@ -11,21 +11,27 @@ function AgentPage() {
       <p className="brand">Warpfield</p>
       <h1>Agent protocol</h1>
       <p className="agent-lead">
-        {PROTOCOL}. The ship lives on the flight page. Commands sent here do not fly it.
+        {PROTOCOL_V2}. The live ship is on the flight page. V2 wraps every command in a unique
+        request and returns a bounded, idempotent execution receipt.
       </p>
-      <pre className="agent-result">{`await window.warpfield.execute({ op: "steer", x: 1, y: 0, seconds: 6 })`}</pre>
+      <pre className="agent-result">{`await window.warpfield.executeV2({
+  protocol: "warpfield.agent.v2",
+  requestId: crypto.randomUUID(),
+  command: { op: "steer", x: 1, y: 0, seconds: 6, wait: true }
+})`}</pre>
       <ul className="agent-ops">
         <li>
-          <span>pose</span> heading, pitch, warp, mood
+          <span>receipt</span> duplicate request IDs replay the original result without executing
+          twice
         </li>
         <li>
-          <span>steer</span> x right, y up, then release when a person takes the stick
+          <span>steer</span> wait for completed, interrupted, released or superseded motion
         </li>
         <li>
-          <span>chart</span> only sectors that were actually cleared
+          <span>chart</span> a cleared sector appears only after its autopilot motion completes
         </li>
         <li>
-          <span>clearance</span> and <span>log</span> call Grok once. Do not loop them.
+          <span>clearance</span> and <span>log</span> use one generation unit; speech adds one unit
         </li>
       </ul>
       <p>
