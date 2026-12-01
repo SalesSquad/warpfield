@@ -1,0 +1,7 @@
+# V6 evidence-driven semantic and exact-control research
+
+This increment implements a compact learned hashed-subword embedding table (32,768 x 32), 21-way linear head and optional training-only frozen semantic teacher. SparseAdam updates only touched embedding rows. Train-only synthetic pool is mined with teacher disagreement and compared with matched random acquisition; no external model at inference. The binary format WFS6 is little endian, bounded, int8 embedding/head and FP32 bias/scales. Report raw and selective whole-task results separately, use independent calibration. Existing V4 grammar is deliberately retained and credited; this does not claim learned grammar or independent human-level understanding.
+
+Exact counterfactual planning shares the Rust authority's numerical transition, avoids ECS and receipt allocation for speculative ticks, and verifies against a full ECS clone and actual accepted live replay. Plans are bounded, nonmutating and never implicitly committed. Goal search is finite-family, not a global optimum. Existing product behavior remains the default until candidate quality passes. The original consultation was advisory; none of its proposed speedups is assumed.
+
+Human data acceptance remains independent: the sealed harness accepts externally supplied author-disjoint calibration/test rows and must not label synthetic rows human-authored. No automatic promotion.
