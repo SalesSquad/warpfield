@@ -39,6 +39,7 @@ pub fn input_command(p: Pose, yaw: i32, pitch: i32, speed: i32, boost: bool) -> 
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_init() -> i32 {
+    wf_clear_branches();
     FLIGHT.with(|cell| match Flight::new() {
         Ok(flight) => {
             *cell.borrow_mut() = Some(flight);

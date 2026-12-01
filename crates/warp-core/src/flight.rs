@@ -16,8 +16,19 @@ pub struct Flight {
 /// Shared exact numerical transition for speculative single-ship rollouts.
 /// Does not mutate an ECS world, create a receipt, or grant execution.
 pub fn predict_pose(before: Pose, command: FlightCommand) -> Result<Pose, Error> {
+    if before.tick < GENESIS_TICK
+        || !valid_position(before.position)
+        || !valid_velocity(before.velocity)
+        || !(0..ANGLE_UNITS_PER_TURN).contains(&before.heading)
+        || !(-PITCH_LIMIT..=PITCH_LIMIT).contains(&before.pitch)
+    {
+        return Err(Error::InvalidSnapshot);
+    }
     if command.expected_tick != before.tick {
-        return Err(Error::StaleTick { expected: command.expected_tick, actual: before.tick });
+        return Err(Error::StaleTick {
+            expected: command.expected_tick,
+            actual: before.tick,
+        });
     }
     validate_command(command)?;
     integrate(before, command)
