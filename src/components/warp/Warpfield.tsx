@@ -339,6 +339,7 @@ export function Warpfield() {
         pose: readPose() ?? undefined,
         motion: motion.receipt,
         clearance: { sector: result.sector, line: result.line, mood: result.mood },
+        modelEvidence: result.evidence,
         chart: chartPayload(),
       };
     } catch {
@@ -388,6 +389,7 @@ export function Warpfield() {
         ok: true,
         protocol: PROTOCOL,
         entry: result.entry,
+        modelEvidence: result.evidence,
         pose: readPose() ?? undefined,
         chart: chartPayload(),
       };

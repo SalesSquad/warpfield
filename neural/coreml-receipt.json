@@ -1,0 +1,88 @@
+{
+  "computeUnits" : "cpuAndNeuralEngine",
+  "decoderTokenCount" : 68,
+  "encoderMeanMillisecondsANEAllowed" : 0.96775624999999987,
+  "encoderMeanMillisecondsCPUOnly" : 0.79860944666666667,
+  "heads" : [
+    0,
+    2,
+    1,
+    0
+  ],
+  "maxHiddenErrorVsMLX" : 0.01109004020690918,
+  "maxLogitErrorVsCPUCoreML" : 0,
+  "maxLogitErrorVsMLX" : 0.0386505126953125,
+  "placementPlan" : {
+    "decoder" : [
+      {
+        "operator" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.linear",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.relu",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.linear",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      }
+    ],
+    "encoder" : [
+      {
+        "operator" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.linear",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.relu",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.linear",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.relu",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.linear",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      },
+      {
+        "operator" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "[<MLCPUComputeDevice>, <MLNeuralEngineComputeDevice>]"
+      }
+    ]
+  },
+  "qualification" : "Core ML preferred placement is a compute plan, not measured hardware counters. Prediction ran on physical Apple Silicon with ANE allowed.",
+  "schema" : "warpfield.coreml.verification.v1"
+}

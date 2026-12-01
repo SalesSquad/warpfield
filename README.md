@@ -13,3 +13,7 @@ Speed, density, and mute are saved too.
 The source-pinned Rust candidate in [`crates/warp-core`](crates/warp-core) adds a fixed-tick three-dimensional authority, atomic commands, idempotent receipts, canonical checkpoints, rollback and replay. It reuses the existing `SalesSquad/game-engine` world authority rather than creating another general world engine.
 
 The browser renderer does **not** consume this authority yet. The exact implemented and unintegrated boundaries, source pins and verification results are recorded in [`crates/warp-core/VERIFICATION.json`](crates/warp-core/VERIFICATION.json).
+
+## Own local neural navigator
+
+The flight director and log use the trained Warpfield Neural Engine instead of a remote model. See [training, weights, Core ML export and qualification](neural/README.md). Local speech is optional and no inference key is required.

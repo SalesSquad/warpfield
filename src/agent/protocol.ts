@@ -51,6 +51,12 @@ export type AgentResult = {
   };
   clearance?: { sector: string; line: string; mood: string };
   entry?: string;
+  modelEvidence?: {
+    model: string;
+    backend: "browser-cpu" | "deterministic-fallback";
+    confidence?: number;
+    reason?: string;
+  };
 };
 
 export type AgentEnvelope = {
@@ -92,6 +98,12 @@ export const AGENT_DESCRIPTOR = {
     legacy: "warpfield.agent",
     receipt: "warpfield.agent.v2",
     result: "warpfield.agent.v2.result",
+  },
+  neuralModel: {
+    version: "warpfield-neural-v2",
+    offline: true,
+    fallback: "deterministic-local",
+    inference: "browser-cpu",
   },
   spend: {
     clearance: "Local navigation; zero model units",

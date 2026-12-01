@@ -1,0 +1,58 @@
+{
+  "schema": "warpfield.neural.training.v1",
+  "seed": 20261201,
+  "device": "Device(gpu, 0)",
+  "mlx_version": "0.32.4",
+  "train": 18000,
+  "validation": {
+    "navigation_count": 1413,
+    "action_accuracy": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "joint_xyz_mood": 1.0,
+    "all_intents": 1.0,
+    "teacher_forced_token_accuracy": 0.994222244359217
+  },
+  "heldout": 3000,
+  "split": "disjoint paraphrase lexicons and sentence frames; synthetic data, not independent human evaluation",
+  "epochs": 14,
+  "parameter_count": 89008,
+  "heldout_float": {
+    "navigation_count": 2083,
+    "action_accuracy": [
+      0.7047527604416707,
+      0.7023523763802209,
+      0.8199711953912626,
+      0.7878060489678349
+    ],
+    "joint_xyz_mood": 0.4066250600096015,
+    "all_intents": 0.32645223235717713,
+    "teacher_forced_token_accuracy": 0.8678623718887262
+  },
+  "heldout_int8_storage": {
+    "navigation_count": 2083,
+    "action_accuracy": [
+      0.7052328372539607,
+      0.7028324531925108,
+      0.8175708113298128,
+      0.7882861257801248
+    ],
+    "joint_xyz_mood": 0.40518482957273166,
+    "all_intents": 0.3259721555448872,
+    "teacher_forced_token_accuracy": 0.8662651404232663
+  },
+  "linear_ridge_baseline": {
+    "joint_xyz_mood": 0.4128660585693711,
+    "action_accuracy": [
+      0.7009121459433509,
+      0.701392222755641,
+      0.8487758041286606,
+      0.8406144983197311
+    ]
+  },
+  "seconds": 20.992613792419434,
+  "weights_sha256": "6f319f4d6a6c6f093f3d5f6cae08fa872874fd16b0f78120e54e825bf2c7eaa6"
+}

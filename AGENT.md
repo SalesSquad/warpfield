@@ -86,3 +86,7 @@ therefore prove browser command execution and motion outcome, not Rust-authorita
 
 The camera looks down −Z. Stars live at negative Z and move toward the camera. Positive yaw swings stars to
 screen-left. Positive pitch swings them down.
+
+## Neural execution evidence
+
+Clearance and log expose `result.modelEvidence`. The primary model is Warpfield Neural v2 with browser CPU inference; explicit-intent guard decisions or execution failures are marked deterministic fallback. Names and text are grammar constrained; logs copy only recorded chart facts. The model is not a verified general-purpose natural-language controller.

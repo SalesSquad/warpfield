@@ -1,8 +1,5 @@
 {
-  "protocols": [
-    "warpfield.agent.v2",
-    "warpfield.agent.v1"
-  ],
+  "protocols": ["warpfield.agent.v2", "warpfield.agent.v1"],
   "preferred": "warpfield.agent.v2",
   "entry": "/",
   "direct": {
@@ -44,5 +41,12 @@
     "conflict": "same requestId with different command is rejected"
   },
   "arrival": "A clearance sector is added to the chart only after its autopilot motion completes.",
-  "authority": "Browser execution receipts are not Rust-authoritative universe receipts; the verified Rust core is not yet wired to this renderer."
+  "authority": "Browser execution receipts are not Rust-authoritative universe receipts; the verified Rust core is not yet wired to this renderer.",
+  "neuralModel": {
+    "version": "warpfield-neural-v2",
+    "offline": true,
+    "fallback": "deterministic-local",
+    "inference": "browser-cpu",
+    "evidenceField": "result.modelEvidence"
+  }
 }
