@@ -1,3 +1,4 @@
+import {GoalSelector,goalFeatures} from "./goal_runtime.mjs";
 // Real source-pinned Warpfield Rust/WASM trajectory producer and closed-loop evaluator.
 // The teacher is a conventional geometric controller. The trained policy is measured
 // against the same teacher, not promoted merely for low imitation loss.
@@ -100,17 +101,24 @@ if(mode==="collect"){
  if(!Number.isSafeInteger(seed)||!Number.isSafeInteger(episodes)||episodes<1||episodes>2048)throw Error("episode bound");
  const a=JSON.parse(fs.readFileSync(selectorPath,"utf8"));
  if(a.wasmSha256!==wasmSha256||a.variants.length!==variants.length||a.variants.some((v,i)=>Object.keys(variants[i]).some(k=>v[k]!==variants[i][k])))throw Error("selector binding");
- const predict=model(a.selector);const count=new Array(variants.length).fill(0);
+ const predict=model(a.selector),portable=new GoalSelector(a);const count=new Array(variants.length).fill(0);
  const routes={original:[],static:[],learned:[],oracle:[]};
  const direct=directPath?model(JSON.parse(fs.readFileSync(directPath,"utf8")).policy):null;
  if(direct)routes.direct=[];
  for(let i=0;i<episodes;i++){
   const outcomes=variants.map(v=>episode(seed,i,()=>((s,t)=>controller(v,s,t))));
   const q=predict(outcomes[0].x);let chosen=0;for(let j=1;j<q.length;j++)if(q[j]<q[chosen])chosen=j;count[chosen]++;
-  const result=episode(seed,i,()=>((s,t)=>controller(variants[chosen],s,t)));
+  if(portable.selectFeatures(outcomes[0].x)!==chosen)throw Error("portable selector divergence");
+  const result=episode(seed,i,()=>((s,t)=>portable.action(chosen,s,t)));
   if(result.cost!==outcomes[chosen].cost||result.ticks!==outcomes[chosen].ticks)throw Error("nonreproducible selector");
   routes.original.push(outcomes[0]);routes.static.push(outcomes[a.staticIndex]);routes.learned.push(result);routes.oracle.push(outcomes.reduce((b,r)=>r.cost<b.cost?r:b));
   if(direct)routes.direct.push(episode(seed,i,()=>((s,t)=>Array.from(direct(features(s,t))))));
  }
- console.log(JSON.stringify({schema:"warpfield.v5.spatial.selection-verification.v1",wasmSha256,seed,episodes,staticIndex:a.staticIndex,staticVariant:variants[a.staticIndex],selectionCounts:count,results:Object.fromEntries(Object.entries(routes).map(([k,v])=>[k,stats(v)])),qualification:"Learned selector chooses a conventional controller, not pure neural control. Oracle runs every variant and is not deployment latency. Exact in-game WASM only."},null,2));
+ const paired={};
+ for(const baseline of Object.keys(routes).filter(k=>k!=="learned")){
+  const diff=routes[baseline].map((r,i)=>r.cost-routes.learned[i].cost),random=rng(seed^0xfedcba98),boot=[];
+  for(let i=0;i<2000;i++){let sum=0;for(let j=0;j<diff.length;j++)sum+=diff[Math.floor(random()*diff.length)];boot.push(sum/diff.length)}
+  boot.sort((a,b)=>a-b);paired[baseline]={wins:diff.filter(x=>x>0).length,ties:diff.filter(x=>x===0).length,losses:diff.filter(x=>x<0).length,meanCostSaved:diff.reduce((a,b)=>a+b,0)/diff.length,pairedBootstrap95:[boot[50],boot[1949]]};
+ }
+ console.log(JSON.stringify({schema:"warpfield.v5.spatial.selection-verification.v1",wasmSha256,seed,episodes,staticIndex:a.staticIndex,staticVariant:variants[a.staticIndex],selectionCounts:count,results:Object.fromEntries(Object.entries(routes).map(([k,v])=>[k,stats(v)])),paired,portableRuntime:true,qualification:"Learned selector chooses a conventional controller, not pure neural control. Oracle runs every variant and is not deployment latency. Exact in-game WASM only."},null,2));
 }else throw Error("collect or verify");

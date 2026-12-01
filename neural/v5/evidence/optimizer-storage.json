@@ -1,0 +1,9 @@
+{
+  "schema": "warpfield.v5.optimizer-archive.v1",
+  "format": "torch.save",
+  "key": "warpfield/neural-campaign-20261201/v5-own-planner/checkpoint-0000014-0e96e852f82ab25622326def86d55a8ec7591089a69392715dfbbde7db74afa4.npz",
+  "sha256": "0e96e852f82ab25622326def86d55a8ec7591089a69392715dfbbde7db74afa4",
+  "bytes": 4934416,
+  "readbackVerified": true,
+  "note": "Existing storage helper assigns .npz suffix; actual archive serialization is torch.save. Restore only trusted exact owner bytes."
+}
