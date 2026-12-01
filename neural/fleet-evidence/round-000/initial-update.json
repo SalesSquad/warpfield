@@ -1,0 +1,40 @@
+{
+  "schema": "warpfield.fleet.update.v1",
+  "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "datasetSha256": "97f73fe29a3d7cfa01c886ce9062c072bebc6b9da64cc0df03c6953a57b0a8c5",
+  "step": 0,
+  "total": 768,
+  "dimension": 170928,
+  "blocks": 21,
+  "meanLoss": 0.026194204207799953,
+  "lr": 0.025,
+  "parametersChangedBeforeQuantization": 91052,
+  "gradientSha256": "ab0a1dde235bcc65bd80c05536c110b26e139c727ea9ef9022983ecff6fad0f4",
+  "outputSha256": "06b0faee866312bcb4e7c65d0a65ef6881860027c82ba6be9b6565582432bc17",
+  "workers": [
+    {
+      "worker": "mini",
+      "backend": "numpy",
+      "start": 0,
+      "count": 480,
+      "gradientSha256": "4b82c4b3e5ccab7a8a9909fae41018c32d6146318a3c0725950d16a0fbf3c140"
+    },
+    {
+      "worker": "pro",
+      "backend": "numpy",
+      "start": 480,
+      "count": 192,
+      "gradientSha256": "7ccd377decc09611d6d56380b05ff9c8f6e5761298a5ced1177e8d6180412d56"
+    },
+    {
+      "worker": "air",
+      "backend": "mlx-gpu",
+      "start": 672,
+      "count": 96,
+      "gradientSha256": "00b22925cc55f29c1edaf89c2f3e8dad355691349bc5c4613236c9410529ec32"
+    }
+  ],
+  "reducerSha256": "79b8d1aeea330e9c25ca4db1ab63e39e6d6a4ad6ae54babd564ee0a2ceeb0ca9",
+  "qualification": "Caller authenticates source and receipts; no scheduler or unattended dispatch. Quantized candidate requires independent evaluation before promotion."
+}

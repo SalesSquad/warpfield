@@ -10,11 +10,18 @@ ORDER=[(n,p) for n in ("e1","e2","action","d1","d2") for p in ("weight","bias")]
 def sha(b): return hashlib.sha256(b).hexdigest()
 def load(path):
  raw=Path(path).read_bytes()
- a=json.loads(raw.decode().removeprefix("export const weights = ").strip().removesuffix(";"))
+ obj=json.loads(raw.decode().removeprefix("export const weights = ").strip().removesuffix(";"))
+ a=obj["artifact"] if obj.get("schema")=="warpfield.fleet.master.v1" else obj
+ master=obj.get("float32",{})
  arrays={}
  for n,p in ORDER:
-  l=a["layers"][n]
-  arrays[n+"."+p]=(np.frombuffer(base64.b64decode(l["weight"]),np.int8).astype(np.float32).reshape(l["output"],l["input"])*l["scale"] if p=="weight" else np.asarray(l["bias"],np.float32))
+  l=a["layers"][n];key=n+"."+p;shape=(l["output"],l["input"]) if p=="weight" else (l["output"],)
+  if master:
+   v=np.frombuffer(base64.b64decode(master[key]),dtype="<f4").copy().reshape(shape)
+  else:
+   v=(np.frombuffer(base64.b64decode(l["weight"]),np.int8).astype(np.float32).reshape(shape)*l["scale"] if p=="weight" else np.asarray(l["bias"],np.float32))
+  if not np.isfinite(v).all():raise ValueError("nonfinite checkpoint")
+  arrays[key]=v
  return a,arrays,sha(raw)
 def data(total,seed,split="train"):
  d=corpus(total,seed,split)
