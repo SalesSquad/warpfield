@@ -120,10 +120,10 @@ def conventional(axes,teacher,sets):
  char=ce.dense_char(alltext);x=char[[ix[s] for s in texts]];z=char[[ix[s] for s in phrases]];out={}
  classifiers={}
  classifiers["expanded_char_nearest"]=ce.nearest(x,y,z)
- lin=LogisticRegression(C=10,max_iter=500,random_state=SEED).fit(x,y);classifiers["expanded_char_linear"]=lin.predict(z)
+ lin=LogisticRegression(C=10,max_iter=500,random_state=ce.SEED).fit(x,y);classifiers["expanded_char_linear"]=lin.predict(z)
  if teacher:
   em=ce.encoder(teacher,alltext);x=em[[ix[s] for s in texts]];z=em[[ix[s] for s in phrases]]
-  lin=LogisticRegression(C=10,max_iter=500,random_state=SEED).fit(x,y);classifiers["expanded_e5_linear"]=lin.predict(z)
+  lin=LogisticRegression(C=10,max_iter=500,random_state=ce.SEED).fit(x,y);classifiers["expanded_e5_linear"]=lin.predict(z)
  pi={s:i for i,s in enumerate(phrases)}
  for name,p in classifiers.items():
   out[name]={k:ce.metrics(sets[k],[ce.compose(r,lambda s:int(p[pi[s]])) for r in ps]) for k,ps in prepared.items()}

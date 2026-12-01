@@ -99,7 +99,7 @@ if(mode==="collect"){
  const [seedRaw,episodesRaw,selectorPath,directPath]=rest,seed=Number(seedRaw),episodes=Number(episodesRaw);
  if(!Number.isSafeInteger(seed)||!Number.isSafeInteger(episodes)||episodes<1||episodes>2048)throw Error("episode bound");
  const a=JSON.parse(fs.readFileSync(selectorPath,"utf8"));
- if(a.wasmSha256!==wasmSha256||JSON.stringify(a.variants)!==JSON.stringify(variants))throw Error("selector binding");
+ if(a.wasmSha256!==wasmSha256||a.variants.length!==variants.length||a.variants.some((v,i)=>Object.keys(variants[i]).some(k=>v[k]!==variants[i][k])))throw Error("selector binding");
  const predict=model(a.selector);const count=new Array(variants.length).fill(0);
  const routes={original:[],static:[],learned:[],oracle:[]};
  const direct=directPath?model(JSON.parse(fs.readFileSync(directPath,"utf8")).policy):null;
