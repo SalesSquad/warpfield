@@ -1,6 +1,6 @@
 # Warpfield
 
-A warp-speed starfield you steer with the pointer. Hold to boost. Ask Grok for a sector and the ship noses that way until you take the stick back.
+A warp-speed starfield you steer with the pointer. Hold to boost. Ask navigation for a sector and the ship noses that way until you take the stick back.
 
 The flight writes a chart: the path you flew, sectors whose clearance motion actually completed, and one optional spoken log from that trace. It stays in the browser.
 

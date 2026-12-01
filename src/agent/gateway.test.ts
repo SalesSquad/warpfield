@@ -92,46 +92,13 @@ describe("AgentGateway", () => {
     assert.equal(calls, 1);
   });
 
-  it("enforces a rolling generation and speech budget by origin", async () => {
-    let now = Date.UTC(2026, 11, 1, 4, 0, 0);
-    let calls = 0;
-    const gateway = new AgentGateway(
-      async () => {
-        calls += 1;
-        return ok();
-      },
-      { now: () => now, maxSpendUnits: 2, spendWindowMs: 60_000 },
-    );
-    const spoken = await gateway.run(
-      envelope("spoken", { op: "clearance", wish: "north", speak: true }),
-      "https://grok.com",
-    );
-    assert.equal(spoken.budget.charged, 2);
-    assert.equal(spoken.budget.used, 2);
-
-    const blocked = await gateway.run(
-      envelope("blocked", { op: "log", speak: false }),
-      "https://grok.com",
-    );
-    assert.equal(blocked.status, "rejected");
-    assert.match(blocked.result.error ?? "", /budget exceeded/);
-    assert.equal(calls, 1);
-
-    const otherOrigin = await gateway.run(
-      envelope("other", { op: "log", speak: false }),
-      "https://example.com",
-    );
-    assert.equal(otherOrigin.status, "completed");
-    assert.equal(calls, 2);
-
-    now += 60_001;
-    const recovered = await gateway.run(
-      envelope("recovered", { op: "log", speak: false }),
-      "https://grok.com",
-    );
-    assert.equal(recovered.status, "completed");
-    assert.equal(recovered.budget.used, 1);
-    assert.equal(calls, 3);
+  it("local navigation and speech never consume model budget", async () => {
+    const gateway = new AgentGateway(async () => ok(), { maxSpendUnits: 0 });
+    for (let i=0;i<10;i++) {
+      const receipt = await gateway.run(envelope("local-"+i,{op:"clearance",speak:true}));
+      assert.equal(receipt.status,"completed");
+      assert.equal(receipt.budget.charged,0);
+    }
   });
 
   it("does not charge free flight commands", async () => {

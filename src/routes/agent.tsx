@@ -31,7 +31,7 @@ function AgentPage() {
           <span>chart</span> a cleared sector appears only after its autopilot motion completes
         </li>
         <li>
-          <span>clearance</span> and <span>log</span> use one generation unit; speech adds one unit
+          <span>clearance</span> and <span>log</span> run locally with no model charge
         </li>
       </ul>
       <p>

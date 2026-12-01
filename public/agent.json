@@ -1,5 +1,8 @@
 {
-  "protocols": ["warpfield.agent.v2", "warpfield.agent.v1"],
+  "protocols": [
+    "warpfield.agent.v2",
+    "warpfield.agent.v1"
+  ],
   "preferred": "warpfield.agent.v2",
   "entry": "/",
   "direct": {
@@ -32,11 +35,8 @@
     "log"
   ],
   "spend": {
-    "windowMs": 60000,
-    "limitPerOrigin": 4,
-    "serverProcessLimit": 8,
-    "clearance": { "generation": 1, "speechWhenRequested": 1 },
-    "log": { "generation": 1, "speechWhenRequested": 1 }
+    "mode": "local",
+    "modelUnits": 0
   },
   "idempotency": {
     "scope": "caller origin plus requestId",

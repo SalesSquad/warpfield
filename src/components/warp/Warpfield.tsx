@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Volume2, VolumeX, Zap } from "lucide-react";
-import { requestClearance, writeFlightLog } from "@/lib/clearance";
+import { requestClearance, writeFlightLog, speakLocally } from "@/lib/clearance";
 import { isGrokEmbedderOrigin } from "@/lib/preview-embedder-origin";
 import { AgentGateway, type AgentExecutionContext } from "@/agent/gateway";
 import {
@@ -75,20 +75,6 @@ function persist(next: Settings): void {
   }
 }
 
-function pauseAudio(holder: { current: HTMLAudioElement | null }): void {
-  holder.current?.pause();
-}
-
-function playMp3(b64: string, holder: { current: HTMLAudioElement | null }): void {
-  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-  holder.current?.pause();
-  const audio = new Audio(url);
-  holder.current = audio;
-  audio.onended = () => URL.revokeObjectURL(url);
-  void audio.play().catch(() => URL.revokeObjectURL(url));
-}
-
 let requestSequence = 0;
 
 function newRequestId(prefix: string): string {
@@ -113,7 +99,6 @@ export function Warpfield() {
   const readoutRef = useRef<HTMLSpanElement>(null);
   const engineRef = useRef<Engine | null>(null);
   const recorderRef = useRef<FlightRecorder | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const chartOpenRef = useRef(false);
   const overlayRef = useRef(false);
   const busyRef = useRef(false);
@@ -236,7 +221,7 @@ export function Warpfield() {
       dead = true;
       window.clearTimeout(hintTimer);
       cancelAnimationFrame(raf);
-      pauseAudio(audioRef);
+      window.speechSynthesis?.cancel();
       recorderRef.current?.save();
       engineRef.current?.dispose();
       engineRef.current = null;
@@ -330,7 +315,7 @@ export function Warpfield() {
         },
       });
       if (!result.ok || !("sector" in result)) {
-        const error = result.ok ? "Grok answered in a form I could not fly." : result.error;
+        const error = result.ok ? "Navigation answered in a form I could not fly." : result.error;
         setSector("No clearance");
         setLine(error);
         setTxOn(true);
@@ -347,9 +332,7 @@ export function Warpfield() {
         flight.dropPlace(result.sector, result.line, result.mood);
         setChartRev((n) => n + 1);
       });
-      if (result.audioBase64 && !settingsRef.current.muted) {
-        playMp3(result.audioBase64, audioRef);
-      }
+      if (spoken && !settingsRef.current.muted) speakLocally(result.line);
       return {
         ok: true,
         protocol: PROTOCOL,
@@ -394,15 +377,13 @@ export function Warpfield() {
         data: { ...flight.brief(), requestId, spoken },
       });
       if (!result.ok || !("entry" in result)) {
-        const error = result.ok ? "Grok answered in a form I could not keep." : result.error;
+        const error = result.ok ? "Navigation answered in a form I could not keep." : result.error;
         setLogError(error);
         return { ok: false, protocol: PROTOCOL, error };
       }
       flight.setEntry(result.entry);
       setChartRev((n) => n + 1);
-      if (result.audioBase64 && !settingsRef.current.muted) {
-        playMp3(result.audioBase64, audioRef);
-      }
+      if (spoken && !settingsRef.current.muted) speakLocally(result.entry);
       return {
         ok: true,
         protocol: PROTOCOL,
@@ -604,7 +585,7 @@ export function Warpfield() {
                 setHintOn(false);
               }}
             >
-              Grok
+              Navigate
             </button>
             <button
               type="button"
@@ -645,7 +626,7 @@ export function Warpfield() {
             value={wish}
             maxLength={140}
             placeholder="Somewhere quiet"
-            aria-label="Where should Grok send you"
+            aria-label="Where should navigation send you"
             onChange={(event) => setWish(event.target.value)}
           />
           <button type="submit" className="send-btn" disabled={busy}>
@@ -662,7 +643,7 @@ export function Warpfield() {
       </p>
       <p className={hintOn && !txOn && !chartOpen && !agentOpen ? "hint" : "hint is-gone"}>
         <span className="hint-main">Steer with your pointer</span>
-        <span className="hint-sub">Hold to boost · Ask Grok for a sector</span>
+        <span className="hint-sub">Hold to boost · Ask for a sector</span>
       </p>
       {glError ? (
         <p className="gl-error" role="alert">

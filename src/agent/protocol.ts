@@ -94,8 +94,8 @@ export const AGENT_DESCRIPTOR = {
     result: "warpfield.agent.v2.result",
   },
   spend: {
-    clearance: "1 generation unit, plus 1 speech unit when speak=true",
-    log: "1 generation unit, plus 1 speech unit when speak=true",
+    clearance: "Local navigation; zero model units",
+    log: "Local navigation; zero model units",
   },
   authority:
     "The browser renderer is presentation-only; the source-pinned Rust authority is not wired into this surface yet.",

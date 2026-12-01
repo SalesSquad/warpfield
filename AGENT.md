@@ -47,12 +47,7 @@ The reply is `{ type: "warpfield.agent.v2.result", receipt }`.
 
 ## Budget
 
-Free operations do not consume model budget. `clearance` and `log` each reserve one generation unit. Setting
-`speak: true` reserves one additional speech unit. The browser gateway currently allows four spend units per
-caller origin in a rolling 60-second window. Duplicate receipts do not spend again. The server independently caps
-the current process at eight spend units per rolling minute. Server-side request IDs also memoize identical
-in-flight and completed model requests for five minutes within that process. These are bounded fallbacks, not a
-durable distributed billing ledger.
+All flight operations run locally with zero model charges. Speech uses an available local device voice, otherwise text only.
 
 ## Commands
 
@@ -66,8 +61,8 @@ durable distributed billing ledger.
 | `mute`        | `on`                                 | mute the hum and spoken lines                                                                                      |
 | `chart`       |                                      | sectors actually reached, mood course, recent samples and saved log                                                |
 | `clear-chart` |                                      | forget the local trace                                                                                             |
-| `clearance`   | `wish` optional, `speak` optional    | Grok names a sector and schedules an eight-second motion. The sector is recorded only if that motion completes.    |
-| `log`         | `speak` optional                     | Grok writes one paragraph from the recorded trace only                                                             |
+| `clearance`   | `wish` optional, `speak` optional    | Local navigation names a sector and schedules an eight-second motion. The sector is recorded only if that motion completes.    |
+| `log`         | `speak` optional                     | Local navigation writes one paragraph from the recorded trace only                                                             |
 
 A clearance response is not proof of arrival. `motion.status` is the receipt. Only `completed` clearance motion
 adds the sector to the chart; `interrupted`, `released`, `superseded` and `disposed` do not.

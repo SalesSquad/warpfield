@@ -40,11 +40,6 @@ const DEFAULT_WINDOW_MS = 60_000;
 const DEFAULT_LEDGER_TTL_MS = 5 * 60_000;
 const DEFAULT_LEDGER_ENTRIES = 256;
 
-function spendUnits(command: AgentCommand): number {
-  if (command.op !== "clearance" && command.op !== "log") return 0;
-  return 1 + (command.speak ? 1 : 0);
-}
-
 function safeOrigin(origin: string): string {
   const trimmed = origin.trim();
   return trimmed ? trimmed.slice(0, 240) : "direct";
@@ -119,7 +114,7 @@ export class AgentGateway {
       );
     }
 
-    const units = spendUnits(envelope.command);
+    const units = 0;
     const budget = this.reserve(origin, units, now);
     if (!budget) {
       return this.rejection(

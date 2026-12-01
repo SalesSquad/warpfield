@@ -44,9 +44,7 @@ export function AgentSheet({ onClose, onRun }: Props) {
         </header>
         <p className="chart-empty">
           V2 returns an idempotent execution receipt. A steering receipt says whether the motion was
-          scheduled, completed, interrupted, released or superseded. Clearance and log use one
-          generation unit; set <span className="mono">speak: true</span> to spend one additional
-          speech unit.
+          scheduled, completed, interrupted, released or superseded. Clearance and log run locally with no model charges.
         </p>
         <form className="agent-form" onSubmit={submit}>
           <label className="ctrl">
