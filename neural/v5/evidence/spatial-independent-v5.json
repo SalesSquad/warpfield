@@ -1,0 +1,96 @@
+{
+  "schema": "warpfield.v5.spatial.selection-verification.v1",
+  "wasmSha256": "6bf5d06d4d230864608687a7be253918a0fae84977a273199d000bcbbd9b39fe",
+  "seed": 20261234,
+  "episodes": 512,
+  "staticIndex": 2,
+  "staticVariant": {
+    "id": "t0.18-g0.065-p3",
+    "turn": 0.18,
+    "gain": 0.065,
+    "power": 3
+  },
+  "selectionCounts": [
+    225,
+    7,
+    108,
+    8,
+    41,
+    7,
+    54,
+    4,
+    12,
+    4,
+    9,
+    17,
+    16
+  ],
+  "results": {
+    "original": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 138.271484375,
+      "meanCost": 138.271484375,
+      "meanPath": 191595.28324712435,
+      "meanFinal": 2441.579496720732
+    },
+    "static": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 134.228515625,
+      "meanCost": 134.228515625,
+      "meanPath": 175039.4503589656,
+      "meanFinal": 2443.5176450891254
+    },
+    "learned": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 129.470703125,
+      "meanCost": 129.470703125,
+      "meanPath": 175615.7186393031,
+      "meanFinal": 2345.0864622710606
+    },
+    "oracle": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 125.3046875,
+      "meanCost": 125.3046875,
+      "meanPath": 179025.81134851757,
+      "meanFinal": 2298.8517395404087
+    }
+  },
+  "paired": {
+    "original": {
+      "wins": 153,
+      "ties": 253,
+      "losses": 106,
+      "meanCostSaved": 8.80078125,
+      "pairedBootstrap95": [
+        6.556640625,
+        11.30859375
+      ]
+    },
+    "static": {
+      "wins": 269,
+      "ties": 198,
+      "losses": 45,
+      "meanCostSaved": 4.7578125,
+      "pairedBootstrap95": [
+        3.705078125,
+        5.83984375
+      ]
+    },
+    "oracle": {
+      "wins": 0,
+      "ties": 333,
+      "losses": 179,
+      "meanCostSaved": -4.166015625,
+      "pairedBootstrap95": [
+        -5.294921875,
+        -3.15625
+      ]
+    }
+  },
+  "portableRuntime": true,
+  "qualification": "Learned selector chooses a conventional controller, not pure neural control. Oracle runs every variant and is not deployment latency. Exact in-game WASM only."
+}
