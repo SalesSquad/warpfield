@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Volume2, VolumeX, Zap } from "lucide-react";
+import { FlightAuthority, type AuthorityPose } from "@/lib/authority/runtime";
+import authorityUrl from "@/lib/authority/warp_core.wasm?url";
 import { requestClearance, writeFlightLog, speakLocally } from "@/lib/clearance";
 import { isGrokEmbedderOrigin } from "@/lib/preview-embedder-origin";
 import { AgentGateway, type AgentExecutionContext } from "@/agent/gateway";
@@ -44,6 +46,7 @@ type Engine = {
   getAutopilotReceipt: (id: string) => AgentMotionReceipt | null;
   setInputPaused: (on: boolean) => void;
   getPose: () => { yaw: number; pitch: number; warp: number };
+  getAuthority: () => AuthorityPose;
   getHeading: () => number;
   getWarp: () => number;
   unlockAudio: () => void;
@@ -182,8 +185,7 @@ export function Warpfield() {
       last = now;
       if (dt > 0.05) dt = 0.05;
       if (dt <= 0) return;
-      const pose = engine.getPose();
-      const grew = book.step(dt, pose.yaw, pose.pitch, pose.warp);
+      const grew = book.recordAuthority(dt, engine.getAuthority().position);
       if (grew && chartOpenRef.current) setChartRev((n) => n + 1);
       if (book.dirty && now - saveAt > 2500) {
         saveAt = now;
@@ -195,14 +197,21 @@ export function Warpfield() {
       const { WarpEngine } = await import("./engine");
       if (dead) return;
       try {
+        const authority = await FlightAuthority.load(authorityUrl);
+        if (dead) return;
         const engine = new WarpEngine(canvas, {
+          authority,
           stage,
           readout,
           cruise: saved.speed,
           density: starCount(saved.density),
           muted: saved.muted,
           reduced,
-          onError: (message) => setGlError(message),
+          onError: (message) => {
+            engineRef.current = null;
+            setReady(false);
+            setGlError(message);
+          },
         });
         engineRef.current = engine;
         engine.setInputPaused(overlayRef.current);
@@ -269,6 +278,7 @@ export function Warpfield() {
       boost: latchedRef.current,
       muted: settingsRef.current.muted,
       mood: engine.getMood(),
+      authority: engine.getAuthority(),
     };
   }
 
@@ -329,7 +339,9 @@ export function Warpfield() {
       const motion = engine.setAutopilot(result.steerX, result.steerY, 8);
       void motion.done.then((receipt) => {
         if (receipt.status !== "completed") return;
-        flight.dropPlace(result.sector, result.line, result.mood);
+        flight.recordAuthority(0, engine.getAuthority().position);
+        if (!receipt.authority?.endPosition) return;
+        flight.dropPlace(result.sector, result.line, result.mood, receipt.authority.endPosition);
         setChartRev((n) => n + 1);
       });
       if (spoken && !settingsRef.current.muted) speakLocally(result.line);
@@ -482,6 +494,7 @@ export function Warpfield() {
     if (parsed.op === "clear-chart") {
       engine.releaseAutopilot();
       flight.clear();
+      flight.recordAuthority(0, engine.getAuthority().position);
       engine.setMood("amber");
       setLogError("");
       setSector("");
@@ -716,6 +729,8 @@ export function Warpfield() {
           onClear={() => {
             engineRef.current?.releaseAutopilot();
             book.clear();
+            const currentAuthority = engineRef.current?.getAuthority();
+            if (currentAuthority) book.recordAuthority(0, currentAuthority.position);
             engineRef.current?.setMood("amber");
             setLogError("");
             setSector("");

@@ -96,7 +96,7 @@ export class AgentGateway {
           0,
         );
       }
-      const receipt = await existing.promise;
+      const receipt = structuredClone(await existing.promise);
       return {
         ...receipt,
         replayed: true,
@@ -160,7 +160,7 @@ export class AgentGateway {
       expiresAt: now + this.ledgerTtlMs,
       promise,
     });
-    return promise;
+    return structuredClone(await promise);
   }
 
   private reserve(origin: string, units: number, now: number): AgentBudgetReceipt | null {

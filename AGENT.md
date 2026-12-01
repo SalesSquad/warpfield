@@ -78,9 +78,9 @@ receipt. New integrations should use v2.
 
 ## Authority boundary
 
-The current browser renderer still owns the live visual flight state. The source-pinned Rust authority in
-`crates/warp-core` is independently verified but is not yet connected through WASM or a native bridge. V2 receipts
-therefore prove browser command execution and motion outcome, not Rust-authoritative universe state.
+The browser loads the compiled Rust `warp-wasm` adapter before declaring readiness. Accepted 60 Hz ticks from `warp-core` own integer world position, velocity and attitude. Three.js consumes the corresponding displacement and rotation; the chart projects accepted world positions. Agent pose includes `authority`; terminal steering receipts include start/end tick, digest and end position. Invalid or unavailable authority fails closed, without a second JavaScript physics state.
+
+The Rust digest is a deterministic divergence diagnostic, not authentication. Single-ship session authority is in-memory; this does not implement persistent multiplayer, trusted remote clients, or actual 3D sector geography. The chart remains locally persisted and fictional sector names label completed motions.
 
 ## Signs
 

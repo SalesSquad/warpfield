@@ -66,3 +66,29 @@ describe("AutopilotController", () => {
     assert.ok(autopilot.receipt(ids[2] ?? ""));
   });
 });
+
+it("fixed-tick completion and receipt ownership are authoritative", async () => {
+  let tick = 1;
+  const controller = new AutopilotController(64, () => ({
+    protocol: "warpfield.authority.v2",
+    tick,
+    digest: String(tick),
+    position: [tick, 0, 0],
+    velocity: [1, 0, 0],
+    heading: 0,
+    pitch: 0,
+    boost: false,
+  }));
+  const scheduled = controller.schedule(0.5, 0, 0.2, 0);
+  scheduled.receipt.authority!.startTick = 999;
+  tick = 12;
+  assert.ok(controller.sample(0.9));
+  tick = 13;
+  assert.equal(controller.sample(0.2), null);
+  const completed = await scheduled.done;
+  assert.equal(completed.authority?.startTick, 1);
+  assert.equal(completed.authority?.endTick, 13);
+  assert.deepEqual(completed.authority?.endPosition, [13, 0, 0]);
+  completed.authority!.endPosition![0] = 999;
+  assert.deepEqual(controller.receipt(scheduled.id)?.authority?.endPosition, [13, 0, 0]);
+});

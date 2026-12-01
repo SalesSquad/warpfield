@@ -1,3 +1,4 @@
+import type { AuthorityPose, MotionAuthority } from "../../lib/authority/runtime.ts";
 export type AutopilotStatus =
   "scheduled" | "completed" | "interrupted" | "released" | "superseded" | "disposed";
 
@@ -10,6 +11,7 @@ export type AutopilotReceipt = {
   startedAtSeconds: number;
   endedAtSeconds: number | null;
   reason?: string;
+  authority?: MotionAuthority;
 };
 
 export type AutopilotSample = {
@@ -27,6 +29,7 @@ export type AutopilotHandle = {
 type ActiveMotion = {
   receipt: AutopilotReceipt;
   endsAtSeconds: number;
+  endTick?: number;
   resolve: (receipt: AutopilotReceipt) => void;
 };
 
@@ -44,8 +47,10 @@ export class AutopilotController {
   private readonly historyCapacity: number;
   private sequence = 0;
 
-  constructor(historyCapacity = 64) {
+  private readonly authorityPose?: () => AuthorityPose;
+  constructor(historyCapacity = 64, authorityPose?: () => AuthorityPose) {
     this.historyCapacity = historyCapacity;
+    this.authorityPose = authorityPose;
   }
 
   schedule(x: number, y: number, seconds: number, nowSeconds: number): AutopilotHandle {
@@ -54,6 +59,7 @@ export class AutopilotController {
     this.finishActive("superseded", now, "A newer motion command replaced it.");
 
     const id = `motion-${++this.sequence}`;
+    const authority = this.authorityPose?.();
     const receipt: AutopilotReceipt = {
       id,
       status: "scheduled",
@@ -62,6 +68,9 @@ export class AutopilotController {
       durationSeconds: duration,
       startedAtSeconds: now,
       endedAtSeconds: null,
+      ...(authority
+        ? { authority: { startTick: authority.tick, startDigest: authority.digest } }
+        : {}),
     };
     let resolve!: (receipt: AutopilotReceipt) => void;
     const done = new Promise<AutopilotReceipt>((next) => {
@@ -70,16 +79,22 @@ export class AutopilotController {
     this.active = {
       receipt,
       endsAtSeconds: now + duration,
+      ...(authority ? { endTick: authority.tick + Math.ceil(duration * 60) } : {}),
       resolve,
     };
-    return { id, receipt: { ...receipt }, done };
+    return { id, receipt: structuredClone(receipt), done };
   }
 
   sample(nowSeconds: number): AutopilotSample | null {
     const active = this.active;
     if (!active) return null;
     const now = Math.max(active.receipt.startedAtSeconds, finite(nowSeconds, 0));
-    if (now >= active.endsAtSeconds) {
+    const tick = this.authorityPose?.().tick;
+    if (
+      active.endTick !== undefined && tick !== undefined
+        ? tick >= active.endTick
+        : now >= active.endsAtSeconds
+    ) {
       this.finishActive("completed", now);
       return null;
     }
@@ -103,13 +118,13 @@ export class AutopilotController {
   }
 
   current(): AutopilotReceipt | null {
-    return this.active ? { ...this.active.receipt } : null;
+    return this.active ? structuredClone(this.active.receipt) : null;
   }
 
   receipt(id: string): AutopilotReceipt | null {
-    if (this.active?.receipt.id === id) return { ...this.active.receipt };
+    if (this.active?.receipt.id === id) return structuredClone(this.active.receipt);
     const receipt = this.history.get(id);
-    return receipt ? { ...receipt } : null;
+    return receipt ? structuredClone(receipt) : null;
   }
 
   private finishActive(
@@ -119,6 +134,7 @@ export class AutopilotController {
   ): AutopilotReceipt | null {
     const active = this.active;
     if (!active) return null;
+    const end = this.authorityPose?.();
     const finalReceipt: AutopilotReceipt = {
       ...active.receipt,
       status,
@@ -127,16 +143,26 @@ export class AutopilotController {
         finite(nowSeconds, active.receipt.startedAtSeconds),
       ),
       ...(reason ? { reason } : {}),
+      ...(active.receipt.authority && end
+        ? {
+            authority: {
+              ...active.receipt.authority,
+              endTick: end.tick,
+              endDigest: end.digest,
+              endPosition: [...end.position],
+            },
+          }
+        : {}),
     };
     this.active = null;
     this.remember(finalReceipt);
-    active.resolve({ ...finalReceipt });
-    return finalReceipt;
+    active.resolve(structuredClone(finalReceipt));
+    return structuredClone(finalReceipt);
   }
 
   private remember(receipt: AutopilotReceipt): void {
     if (this.historyCapacity <= 0) return;
-    this.history.set(receipt.id, { ...receipt });
+    this.history.set(receipt.id, structuredClone(receipt));
     while (this.history.size > this.historyCapacity) {
       const oldest = this.history.keys().next().value as string | undefined;
       if (!oldest) break;

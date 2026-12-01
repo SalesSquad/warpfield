@@ -1,0 +1,10 @@
+{
+  "schema": "warpfield.wasm.parity.v1",
+  "steps": 3600,
+  "nativeDigest": "44f22b604faaa663",
+  "wasmDigest": "44f22b604faaa663",
+  "match": true,
+  "wasm_sha256": "6bf5d06d4d230864608687a7be253918a0fae84977a273199d000bcbbd9b39fe",
+  "rustc": "1.98.1",
+  "source_parent": "6903f853cca5bcc75644e59e5ba5bf335927a028"
+}

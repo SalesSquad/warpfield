@@ -1,0 +1,51 @@
+{
+  "schema": "warpfield.ane.direct.v1",
+  "model_sha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "bridge_pin": "4507615acc18f6b49d4c23deea40278e13cce7b8",
+  "bridge_sha256": "3e914dad5da810f736535dc85a2dab80a83f2642223e28ac2c8d1a7e7357925a",
+  "host": "arm64",
+  "os": "27.3",
+  "batch": 64,
+  "layers": {
+    "e1": {
+      "compile_ms": 611.6157079959521,
+      "dispatches_accepted": 31,
+      "input_padded": 1056,
+      "output_padded": 128
+    },
+    "e2": {
+      "compile_ms": 546.333541002241,
+      "dispatches_accepted": 31,
+      "input_padded": 128,
+      "output_padded": 96
+    },
+    "action": {
+      "compile_ms": 94.17104200110771,
+      "dispatches_accepted": 31,
+      "input_padded": 96,
+      "output_padded": 32
+    },
+    "d1": {
+      "compile_ms": 250.4449999978533,
+      "dispatches_accepted": 31,
+      "input_padded": 192,
+      "output_padded": 96
+    },
+    "d2": {
+      "compile_ms": 86.03283399133943,
+      "dispatches_accepted": 31,
+      "input_padded": 96,
+      "output_padded": 96
+    }
+  },
+  "relative_l2": {
+    "actions": 0.000355680676875636,
+    "decoder": 0.00033080295543186367
+  },
+  "action_head_match": 1.0,
+  "token_top1_match": 1.0,
+  "ane_full_batch_ms": 1.4230791668524034,
+  "numpy_cpu_full_batch_ms": 0.21146250025291616,
+  "pass": true,
+  "qualification": "Direct private ANE dispatch, no CPU matmul fallback; CPU feature extraction, bias/ReLU, grammar; synthetic perturbed fixture, not model quality or energy proof."
+}

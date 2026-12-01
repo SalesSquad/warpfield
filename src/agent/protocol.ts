@@ -1,3 +1,4 @@
+import type { AuthorityPose, MotionAuthority } from "../lib/authority/runtime.ts";
 export const PROTOCOL = "warpfield.agent.v1";
 export const PROTOCOL_V2 = "warpfield.agent.v2";
 
@@ -21,6 +22,7 @@ export type AgentPose = {
   boost: boolean;
   muted: boolean;
   mood: "amber" | "ice" | "violet";
+  authority?: AuthorityPose;
 };
 
 export type AgentMotionReceipt = {
@@ -32,6 +34,7 @@ export type AgentMotionReceipt = {
   startedAtSeconds: number;
   endedAtSeconds: number | null;
   reason?: string;
+  authority?: MotionAuthority;
 };
 
 export type AgentResult = {
@@ -110,7 +113,7 @@ export const AGENT_DESCRIPTOR = {
     log: "Local navigation; zero model units",
   },
   authority:
-    "The browser renderer is presentation-only; the source-pinned Rust authority is not wired into this surface yet.",
+    "Rust/WASM fixed-tick single-ship authority drives browser flight; presentation consumes accepted pose and displacement.",
 } as const;
 
 const OPS = new Set([
