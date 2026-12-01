@@ -1,0 +1,67 @@
+{
+  "schema": "warpfield.authority.verification.v1",
+  "verified_at": "2026-12-01T04:14:31Z",
+  "source_branch": "warpfield/deterministic-core",
+  "protocol": "warpfield.authority.v2",
+  "toolchain": {
+    "catalog_sha256": "5d09f6475dcc32c3d37d5dd999684d72d00ecfbc1124071ff8eedd38416ac5a5",
+    "rustc": "1.98.1 (48a229cea 2026-09-01)",
+    "cargo": "1.98.1 (797e8a9bc 2026-08-05)"
+  },
+  "environment": {
+    "kernel": "Linux 6.18.64 x86_64 GNU/Linux",
+    "cpu": "Intel Xeon Platinum 8573C",
+    "logical_cores_visible": 5
+  },
+  "source_reuse": {
+    "repository": "SalesSquad/game-engine",
+    "pinned_commit": "5dea74b00e151d74eb8f5232ced2cda1ecee2478",
+    "checked_against_main": "5ff815c7c477eb6a3617fd8ba7d6b1db33efe36c",
+    "source_pin": "vendor/game-engine/SOURCE-PIN.json"
+  },
+  "checks": {
+    "format": {
+      "command": "cargo fmt --all -- --check",
+      "passed": true
+    },
+    "clippy": {
+      "command": "cargo clippy --offline --workspace --all-targets -- -D warnings",
+      "passed": true
+    },
+    "tests": {
+      "command": "cargo test --offline --workspace --all-targets",
+      "passed": 23,
+      "failed": 0,
+      "ignored": 0,
+      "warpfield_tests": 8,
+      "upstream_world_contract_tests": 8,
+      "upstream_sim_tests": 7,
+      "largest_replay_ticks": 10000
+    },
+    "release_measurement": {
+      "command": "cargo run --offline --release -p warp-core --example measure",
+      "commands": 100000,
+      "final_tick": 100001,
+      "final_digest": 8850987112471002784,
+      "elapsed_ms": 119.602,
+      "nanoseconds_per_command": 1196.0,
+      "qualification": "Single run in a shared container; implementation smoke benchmark, not a portable performance guarantee."
+    }
+  },
+  "implemented": [
+    "source-pinned authoritative world reuse",
+    "fixed-tick integer 3D flight state",
+    "atomic bounded commands",
+    "idempotent command receipts",
+    "canonical checkpoints and divergence digest",
+    "bounded rollback and branch replacement",
+    "versioned WFR1 replay with corruption checks"
+  ],
+  "not_yet_integrated": [
+    "browser or native renderer adapter",
+    "WASM build and physical-device validation",
+    "persistent server authority",
+    "multi-ship universe and networking",
+    "WorldKit, ClayKit, Chibi or Reality Twin runtime adapters"
+  ]
+}

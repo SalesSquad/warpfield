@@ -1,0 +1,29 @@
+{
+  "schema": "warpfield.vendored-source-pin.v1",
+  "repository": "SalesSquad/game-engine",
+  "source_commit": "5dea74b00e151d74eb8f5232ced2cda1ecee2478",
+  "verified_against_main": "5ff815c7c477eb6a3617fd8ba7d6b1db33efe36c",
+  "files": [
+    {
+      "path": "crates/sim/Cargo.toml",
+      "git_blob_sha1": "9f72722241e32c31f40f70bf5eda544a23970cea"
+    },
+    {
+      "path": "crates/sim/src/lib.rs",
+      "git_blob_sha1": "b6169a4eb11c39e2c686ff438235aabb82fc87cc"
+    },
+    {
+      "path": "crates/world-core/Cargo.toml",
+      "git_blob_sha1": "330be0f12b34028023f733609a1e9dc3ff3e1e09"
+    },
+    {
+      "path": "crates/world-core/src/lib.rs",
+      "git_blob_sha1": "447d7e5115f014fc06efee77c2c8dff5593a4430"
+    },
+    {
+      "path": "crates/world-core/tests/contracts.rs",
+      "git_blob_sha1": "d5607a4d7de64cee56c95fe5d8486a65cee6356b"
+    }
+  ],
+  "scope": "Exact internal source reuse for offline Warpfield builds. No upstream ownership or qualification claim is transferred by vendoring."
+}

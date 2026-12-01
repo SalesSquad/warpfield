@@ -1,5 +1,8 @@
 [package]
 name = "warp-core"
-version = "0.1.0"
-edition = "2021"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+
 [dependencies]
+engine-world-core = { path = "../../vendor/game-engine/crates/world-core" }

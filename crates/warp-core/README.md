@@ -1,11 +1,35 @@
-# Warpfield deterministic core
+# Warpfield deterministic authority
 
-Source baseline: 22735966709b69dad0df99b3d60c0ad3c82a9103.
-Dependency-free integer 3D fixed-tick state, bounded acceleration and velocity,
-optimistic tick checks, atomic rejection, transition receipts and replay.
+`warp-core` is the authoritative single-ship simulation boundary for Warpfield.
+It adapts the existing, source-pinned `engine-world-core` implementation from
+`SalesSquad/game-engine`; it does not introduce another general world engine.
 
-This is an isolated candidate, not yet connected to the existing Three.js renderer.
-Run `cargo test --manifest-path crates/warp-core/Cargo.toml` with the approved toolchain.
-Tests are authored, not executed. No claim of physical realism or cross-project integration.
-Next: qualify existing World Engine/Witness contracts before adding adapters; define units,
-tick frequency, orientation, persistence, authority and WASM ABI. Preserve the current UI.
+## Contract
+
+- 60 explicit logical ticks per second; elapsed wall time is never simulation input.
+- Canonical integer position, velocity and attitude. No floating-point authority.
+- One atomic command advances one tick or leaves all state untouched.
+- `command_id` is idempotent inside the bounded session receipt window. Reusing an
+  ID for different input fails closed.
+- Canonical WCS1 checkpoints, FNV-1a divergence diagnostics, bounded rollback and
+  WFR1 input replay with expected final digest.
+- The current Three.js/WebGL scene remains presentation-only until a reviewed
+  native/WASM adapter consumes these receipts.
+
+The position and velocity axes are world-space fixed units. A full attitude turn
+is 1,000,000 units. The integration layer is responsible for translating the
+current pointer steering and renderer coordinates into this contract.
+
+## Verification
+
+Use the owner-pinned Rust 1.98.1 toolchain:
+
+```sh
+cargo fmt --all -- --check
+cargo test --offline --workspace --all-targets
+cargo clippy --offline --workspace --all-targets -- -D warnings
+cargo run --offline --release -p warp-core --example measure
+```
+
+The source pin and exact vendored blob identities are recorded in
+`vendor/game-engine/SOURCE-PIN.json`.
