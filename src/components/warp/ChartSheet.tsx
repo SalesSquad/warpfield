@@ -1,4 +1,4 @@
-import type { Place, Sample } from "./chart";
+import { buildChartExport, type Place, type Sample } from "./chart";
 
 const MOOD_CLASS = {
   amber: "is-amber",
@@ -31,6 +31,18 @@ export function ChartSheet({
 }: Props) {
   const drawn = layout(samples, places);
   const flown = samples.length > 1;
+  function download() {
+    const blob = new Blob([JSON.stringify(buildChartExport(samples, places, entry), null, 2)],
+      { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "warpfield-flight-chart.json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   return (
     <div className="chart-layer" data-ui role="presentation" onClick={onClose}>
       <section
@@ -93,6 +105,9 @@ export function ChartSheet({
         <footer className="chart-actions">
           <button type="button" className="log-btn" disabled={!flown || busy} onClick={onWrite}>
             {busy ? "Listening" : "Write the log"}
+          </button>
+          <button type="button" className="text-btn" onClick={download} disabled={!samples.length && !places.length}>
+            Download chart
           </button>
           <button type="button" className="text-btn" onClick={onClear} disabled={busy}>
             Clear

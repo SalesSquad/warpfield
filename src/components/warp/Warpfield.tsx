@@ -436,6 +436,7 @@ export function Warpfield() {
             <button
               type="button"
               className="text-btn"
+              disabled={!ready}
               aria-expanded={chartOpen}
               onClick={() => {
                 setAgentOpen(false);
