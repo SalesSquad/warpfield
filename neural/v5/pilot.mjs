@@ -4,6 +4,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {Planner,parse,CARD} from "./runtime.mjs";
+import {AtomPlanner} from "./atom_runtime.mjs";
 const OFF=[260,262,265,268,271,274,276],DURATION=[1,2,4,8];
 export function decodeActions(actions,kind,prior){
  if(!Array.isArray(actions)||!actions.every(Number.isSafeInteger))throw Error("integer plan required");
@@ -40,7 +41,7 @@ function run(abi,actions,kind,prior){
 }
 const [artifactPath,wasmPath,fixturePath]=process.argv.slice(2);
 if(!fixturePath)throw Error("usage: node pilot.mjs own-planner.json warp_core.wasm fixture.json");
-const raw=fs.readFileSync(artifactPath),planner=new Planner(JSON.parse(raw.toString()));
+const raw=fs.readFileSync(artifactPath),artifact=JSON.parse(raw.toString()),planner=artifact.schema==="warpfield.v5.own-atom-planner.v1"?new AtomPlanner(artifact):new Planner(artifact);
 const wasm=fs.readFileSync(wasmPath),{instance}=await WebAssembly.instantiate(wasm,{});
 const fixture=JSON.parse(fs.readFileSync(fixturePath,"utf8"));
 let exact=0,physical=0,attempted=0,accepted=0,wrongClear=0,maxLogitError=0,totalTicks=0;
