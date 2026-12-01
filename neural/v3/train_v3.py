@@ -5,7 +5,7 @@ checkpoint, wall-clock cap. No network model/provider calls. Cloud storage optio
 import argparse, hashlib, io, json, math, os, platform, shlex, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-from corpus_v3 import VOCAB,CONTEXT,FIELDS,COUNT,BOS,SEP,EOS,batch,fixture,encode
+from corpus_v3 import VOCAB,CONTEXT,FIELDS,COUNT,LEGS,BOS,SEP,EOS,batch,fixture,encode
 HERE=Path(__file__).resolve().parent
 def init(config,seed):
  d=config["width"];rng=np.random.default_rng(seed);f=config["ff"];c=config["context"]
@@ -128,24 +128,25 @@ def evaluate(b,seed,size,context):
   z=logits-logits.max(-1,keepdims=True);ce=np.log(np.exp(z).sum(-1))-np.take_along_axis(z,yy[:,:,None],-1)[:,:,0]
   total+=int(mask.sum());correct+=int((logits.argmax(-1)[mask]==yy[mask]).sum());ce_sum+=float(ce[mask].sum())
  # Autoregressive, field-constrained choices use the model's previous predictions.
- action_exact=axis_exact=axis_n=nav=logn=logok=0;abstain_correct=abstain_total=0
- for kind in ("nav","log"):
+ action_exact=axis_exact=axis_n=nav=logn=logok=mission=missionok=0;abstain_correct=abstain_total=0
+ for kind in ("nav","log","mission"):
   subset=[r for r in rows if r["kind"]==kind]
   for j in range(0,len(subset),8):
    group=subset[j:j+8];seq=[[BOS]+encode(r["prompt"])+[SEP] for r in group];pred=[[] for _ in group]
-   fields=FIELDS if kind=="nav" else [(COUNT,9)]
+   fields=FIELDS if kind=="nav" else ([(COUNT,9)] if kind=="log" else [(LEGS+1,1)]+FIELDS+FIELDS)
    for start,count in fields:
-    n=max(map(len,seq));data=np.zeros((len(seq),n),np.int32)
+    n=context;data=np.zeros((8,n),np.int32)
     for i,ids in enumerate(seq):data[i,:len(ids)]=ids
     z=b.predict(data)
     for i,ids in enumerate(seq):
      choice=start+int(z[i,len(ids)-1,start:start+count].argmax());ids.append(choice);pred[i].append(choice)
    for r,p in zip(group,pred):
     if kind=="log":logn+=1;logok+=int(p==r["actions"]);continue
+    if kind=="mission":mission+=1;missionok+=int(p==r["actions"]);continue
     nav+=1;action_exact+=int(p==r["actions"])
     if not r["abstain"]:axis_n+=1;axis_exact+=int(p[1:4]==r["actions"][1:4])
     else:abstain_total+=1;abstain_correct+=int(p[0]==r["actions"][0])
- return {"syntheticHeldoutRows":size,"navigation":nav,"exactTypedPlan":action_exact/max(nav,1),"nonAbstainAxisMood":axis_exact/max(axis_n,1),"axisCases":axis_n,"abstainRecall":abstain_correct/max(abstain_total,1),"abstainCases":abstain_total,"logCountAccuracy":logok/max(logn,1),"logCases":logn,"teacherForcedTokenAccuracy":correct/max(total,1),"teacherForcedLoss":ce_sum/max(total,1),"fixtureSha256":fixture(seed,size,context)[1]}
+ return {"syntheticHeldoutRows":size,"navigation":nav,"exactTypedPlan":action_exact/max(nav,1),"nonAbstainAxisMood":axis_exact/max(axis_n,1),"axisCases":axis_n,"abstainRecall":abstain_correct/max(abstain_total,1),"abstainCases":abstain_total,"logCountAccuracy":logok/max(logn,1),"logCases":logn,"missionCases":mission,"missionExactPlan":missionok/max(mission,1),"teacherForcedTokenAccuracy":correct/max(total,1),"teacherForcedLoss":ce_sum/max(total,1),"fixtureSha256":fixture(seed,size,context)[1]}
 def main():
  ap=argparse.ArgumentParser()
  ap.add_argument("--backend",choices=["mlx-gpu","mlx-cpu","torch-cpu","torch-cuda"],required=True)
@@ -156,7 +157,7 @@ def main():
  assert 64<=a.width<=768 and a.width%a.heads==0 and 1<=a.layers<=12 and 128<=a.context<=256 and 1<=a.batch<=64 and 0<a.steps<=200000 and 0<a.max_seconds<=28800
  saved=load(a);step=0
  if saved:
-  meta,p,m,v=saved;assert meta["config"]==c and meta["seed"]==a.seed and meta["batch"]==a.batch and meta["steps"]==a.steps and meta["lr"]==a.lr
+  meta,p,m,v=saved;assert meta["sourceSha"]==a.source_sha;assert meta["config"]==c and meta["seed"]==a.seed and meta["batch"]==a.batch and meta["steps"]==a.steps and meta["lr"]==a.lr
   step=meta["step"]
  else:
   p=init(c,a.seed);m={k:np.zeros_like(x) for k,x in p.items()};v={k:np.zeros_like(x) for k,x in p.items()}

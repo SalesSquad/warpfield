@@ -7,6 +7,7 @@ import numpy as np
 PAD,BOS,SEP,EOS=0,1,2,3
 BYTE=4
 MODE,YAW,PITCH,MOOD,SPEED,BOOST,DURATION,COUNT=260,262,265,268,271,274,276,280
+LEGS=290
 VOCAB=320
 CONTEXT=256
 FIELDS=[(MODE,2),(YAW,3),(PITCH,3),(MOOD,3),(SPEED,3),(BOOST,2),(DURATION,4)]
@@ -78,6 +79,19 @@ def sample(seed,index,split="train",force_kind=None):
   body=templates[lang][0].format(n,latest) if n else templates[lang][1]
   return {"kind":"log","lang":lang,"prompt":prompt,"actions":[COUNT+n],"text":body,"places":places,"label":n}
  pool=AX[lang] if train else HOLD[lang]
+ if force_kind=="mission" or (force_kind is None and r.random()<.20):
+  prior=[r.randrange(3),r.randrange(3),r.randrange(3),r.randrange(3),r.randrange(2),r.randrange(4)]
+  vals=[];parts=[];actions=[LEGS+1]
+  for leg in range(2):
+   a,b,t=r.randrange(3),r.randrange(3),r.randrange(4)
+   cur=[a,b,prior[2],prior[3],prior[4],t];vals.append(cur)
+   parts.append(", ".join([r.choice(pool[0][a]),r.choice(pool[1][b]),r.choice(DURATION_FORMS[lang]).format(DUR[t])]))
+   actions.extend([MODE,YAW+a,PITCH+b,MOOD+cur[2],SPEED+cur[3],BOOST+cur[4],DURATION+t])
+  glue={"en":("first ","; then "),"fi":("ensin ","; sitten "),"sv":("först ","; sedan ")}[lang]
+  prompt="MISSION "+lang+" state="+",".join(map(str,prior))+" "+glue[0]+parts[0]+glue[1]+parts[1]+"."
+  labels=LABELS[lang]
+  body={"en":"Two legs: ","fi":"Kaksi osuutta: ","sv":"Två etapper: "}[lang]+"; ".join(labels[0][v[0]]+", "+labels[1][v[1]]+", "+str(DUR[v[5]])+"s" for v in vals)+"."
+  return {"kind":"mission","lang":lang,"prompt":prompt,"actions":actions,"text":body,"label":vals}
  prior=[r.randrange(3),r.randrange(3),r.randrange(3),r.randrange(3),r.randrange(2),r.randrange(4)]
  vals=[1,1,prior[2],prior[3],prior[4],prior[5]]
  style=r.randrange(10); abstain=False
