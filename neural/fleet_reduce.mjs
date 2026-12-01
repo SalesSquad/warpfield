@@ -28,7 +28,7 @@ for(const name of ["e1","e2","action","d1","d2"]){
  if(raw.length!==size||l.bias.length!==l.output)throw Error("checkpoint shape");
  const w=Array.from(raw,q=>Math.fround((q>127?q-256:q)*l.scale));const before=w.slice();
  for(let i=0;i<size;i++)w[i]=Math.fround(w[i]-lr*g[at++]);
- const scale=Math.max(...w.map(Math.abs))/127 || 1;
+ const scale=w.reduce((m,v)=>Math.max(m,Math.abs(v)),0)/127 || 1;
  const b=Buffer.from(w.map(v=>Math.max(-127,Math.min(127,Math.round(v/scale)))&255));
  for(let i=0;i<size;i++)if(before[i]!==w[i])changed++;
  l.weight=b.toString("base64");l.scale=scale;
