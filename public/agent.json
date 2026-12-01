@@ -1,0 +1,9 @@
+{
+  "protocol": "warpfield.agent.v1",
+  "entry": "/",
+  "call": "window.warpfield.execute(command)",
+  "message": { "type": "warpfield.agent", "id": "optional", "command": {} },
+  "steer": "Positive x turns right. Positive y pitches up. Both are -1 to 1.",
+  "ops": ["pose", "steer", "release", "cruise", "boost", "mute", "chart", "clear-chart", "clearance", "log"],
+  "spend": ["clearance", "log"]
+}

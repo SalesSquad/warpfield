@@ -121,6 +121,7 @@
 
 .top-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
   pointer-events: auto;
 }
@@ -380,6 +381,94 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.agent-panel {
+  width: min(36rem, 100%);
+}
+
+.agent-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.agent-command {
+  width: 100%;
+  min-height: 6.5rem;
+  resize: vertical;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-void) 55%, black);
+  color: var(--color-fg);
+  padding: 0.75rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.agent-result {
+  margin: 0;
+  overflow: auto;
+  max-height: 14rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-void) 55%, black);
+  color: var(--color-fg);
+  padding: 0.85rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.agent-page {
+  min-height: 100%;
+  padding: max(2rem, env(safe-area-inset-top)) 1.5rem 3rem;
+  background: var(--color-void);
+  color: var(--color-fg);
+}
+
+.agent-page h1 {
+  margin: 0.8rem 0 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.agent-lead {
+  max-width: 36rem;
+  margin: 0 0 1.25rem;
+  color: var(--color-muted);
+  font-weight: 300;
+  line-height: 1.45;
+}
+
+.agent-ops {
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-ops li {
+  margin: 0.45rem 0;
+  color: var(--color-muted);
+}
+
+.agent-ops span {
+  margin-right: 0.45rem;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.agent-page a.text-btn {
+  text-decoration: none;
 }
 
 .log-btn {
