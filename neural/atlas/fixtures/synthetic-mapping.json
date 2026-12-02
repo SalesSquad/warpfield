@@ -1,0 +1,68 @@
+{
+  "asset_path": "fixtures/synthetic-obstacle.glb",
+  "asset_sha256": "7afd5717863be671e89672975195fef45fa6ee663730811f25752776914022e8",
+  "axis_map": [
+    1,
+    2,
+    3
+  ],
+  "collidable_nodes": [
+    0,
+    2
+  ],
+  "destinations": [
+    {
+      "id": "start",
+      "label": "Start",
+      "node": 3
+    },
+    {
+      "id": "entry",
+      "label": "Entry",
+      "node": 4
+    },
+    {
+      "id": "exit",
+      "label": "Exit",
+      "node": 5
+    },
+    {
+      "id": "goal",
+      "label": "Goal",
+      "node": 6
+    }
+  ],
+  "ignored_nodes": [],
+  "link_policy": "authored",
+  "links": [
+    [
+      "start",
+      "entry"
+    ],
+    [
+      "entry",
+      "exit"
+    ],
+    [
+      "exit",
+      "goal"
+    ],
+    [
+      "start",
+      "goal"
+    ]
+  ],
+  "origin_fixed": [
+    0,
+    0,
+    0
+  ],
+  "scene_index": 0,
+  "schema": "warpfield.atlas-import.v1",
+  "source_repository": "fixture/warp-atlas",
+  "source_revision": "0000000000000000000000000000000000000000",
+  "units_per_meter": {
+    "denominator": 1,
+    "numerator": 1
+  }
+}

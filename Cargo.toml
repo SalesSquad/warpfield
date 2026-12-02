@@ -4,6 +4,7 @@ members = [
   "vendor/game-engine/crates/world-core",
   "crates/warp-core",
   "crates/warp-wasm",
+  "crates/warp-atlas",
 ]
 default-members = ["crates/warp-core"]
 resolver = "3"

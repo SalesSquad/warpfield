@@ -4,6 +4,8 @@ use std::cell::RefCell;
 mod counterfactual;
 mod macros;
 mod world_program;
+pub mod atlas_binding;
+pub mod atlas_runtime;
 pub use counterfactual::*;
 pub use macros::{compile_repeat, scalar_repeat};
 use warp_core::{
@@ -48,6 +50,7 @@ pub fn input_command(p: Pose, yaw: i32, pitch: i32, speed: i32, boost: bool) -> 
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_init() -> i32 {
     world_program::world_reset();
+    atlas_runtime::reset();
     wf_clear_branches();
     FLIGHT.with(|cell| match Flight::new() {
         Ok(flight) => {
@@ -74,7 +77,7 @@ pub extern "C" fn wf_step(yaw: i32, pitch: i32, speed: i32, boost: i32) -> i32 {
         let Ok(next) = warp_core::predict_pose(p, command) else {
             return 0;
         };
-        if !world_program::permit(p, next) {
+        if !world_program::permit(p, next) || !atlas_runtime::permit(p, next) {
             return 0;
         }
         i32::from(f.apply(command).is_ok())
