@@ -4,7 +4,7 @@
 use crate::{FLIGHT, live_pose};
 use crate::atlas_binding::{compile_atlas_mission,verify_atlas_mission,CompiledAtlasMission,MissionContract};
 use std::cell::RefCell;
-use warp_atlas::{Atlas,Point,QueryStats,MAX_BYTES};
+use warp_atlas::{Atlas,QueryStats,MAX_BYTES};
 use warp_core::Pose;
 thread_local!{
  static ATLAS:RefCell<Option<Atlas>>=const{RefCell::new(None)};
@@ -26,9 +26,9 @@ pub(crate)fn permit(p:Pose,q:Pose)->bool{
 }
 #[unsafe(no_mangle)]pub extern "C" fn wf_atlas_install()->i32{
  if PENDING.with(|p|p.borrow().as_ref().is_some_and(|p|p.active)){return 0}
- let Some(a)=BYTES.with(|b|Atlas::parse(&b.borrow()).ok())else{return 0};
+ let Some(a)=BYTES.with(|b|Atlas::from_bytes(&b.borrow()).ok())else{return 0};
  let Some(p)=live_pose()else{return 0};
- if a.collides(p.position,p.position,1024,&mut QueryStats::default()).is_err_or(|v|v){return 0}
+ if !a.collides(p.position,p.position,1024,&mut QueryStats::default()).is_ok_and(|v|!v){return 0}
  // The existing demo scene and Atlas use disjoint authority modes.
  if crate::wf_scene_clear()!=1{return 0}
  ATLAS.with(|x|*x.borrow_mut()=Some(a));PENDING.with(|p|*p.borrow_mut()=None);BYTES.with(|b|b.borrow_mut().clear());1

@@ -523,7 +523,7 @@ pub(crate) fn permit(p: Pose, q: Pose) -> bool {
     clear
 }
 pub(crate) fn permit_fork(p: Pose, q: Pose) -> bool {
-    SCENE.with(|s| s.borrow().is_none_or(|v| v.clear(p, q, 1024)))
+    crate::atlas_runtime::permit(p,q) && SCENE.with(|s| s.borrow().is_none_or(|v| v.clear(p, q, 1024)))
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_last_collision() -> i32 {
@@ -531,6 +531,7 @@ pub extern "C" fn wf_last_collision() -> i32 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_scene_install(seed: u32, x: i64, y: i64, z: i64) -> i32 {
+    if crate::atlas_runtime::installed() { return 0; }
     if PROGRAM.with(|r| r.borrow().as_ref().is_some_and(|p| p.state == 2)) {
         return 0;
     }
@@ -769,7 +770,7 @@ pub extern "C" fn wf_restore_finish(digest: i64) -> i32 {
     }
     let f = SNAPSHOT.with(|r| Flight::restore(&r.borrow()).ok());
     let Some(f) = f else { return 0 };
-    if f.digest() != digest as u64 {
+    if f.digest() != digest as u64 || f.pose().ok().is_none_or(|p| !crate::atlas_runtime::permit(p,p)) {
         return 0;
     }
     if SCENE.with(|s| {
