@@ -18,9 +18,10 @@ def prepare(root,revision,out):
     world=imp.load_json(raw)
     fail(world["schema"]=="omnigenesis.world/1","manifest schema")
     files=world["package"]["files"]
-    fail(set(("world.glb","world_hi.glb","grid.bin","program.json"))<=set(files),"complete canonical package required")
+    fail(set(("world.glb","world_hi.glb","grid.bin","program.json"))==set(files),"complete four-file canonical package required")
     h=hashlib.sha256()
-    for name,row in sorted(files.items()):
+    for name in ("world.glb","world_hi.glb","grid.bin","program.json"):
+        row=files[name]
         fail(Path(name).name==name,"package path")
         p=root/name
         fail(p.is_file() and p.stat().st_size==row["bytes"],"file size "+name)
