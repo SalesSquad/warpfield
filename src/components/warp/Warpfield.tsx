@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import {
   useEffect,
   useRef,
@@ -613,6 +614,7 @@ export function Warpfield() {
         <div className="mast">
           <h1 className="brand">Warpfield</h1>
           <div className="top-actions" data-ui>
+            <Link to="/atlas" className="text-btn">Atlas</Link>
             <button
               type="button"
               className="text-btn"
