@@ -1,4 +1,5 @@
-import {atlasPin,type AtlasAssets,type Destination,type Vec3} from "./assets.ts";
+import {atlasPin} from "./pin.ts";
+import type {AtlasAssets,Destination,Vec3} from "./assets.ts";
 type ABI={
  wf_init():number;wf_get(f:number):bigint;
  wf_atlas_load_begin(n:number):number;wf_atlas_load_byte(i:number,b:number):number;wf_atlas_install():number;
@@ -25,6 +26,7 @@ export class AtlasFlight{
  private pending:MissionPreview|null=null;
  private active:Active|null=null;
  private serial=0;
+ private faulted=false;
  private journal:MissionReceipt[]=[];
  private constructor(a:ABI,readonly destinations:Destination[]){this.a=a}
  static async create(assets:Pick<AtlasAssets,"flightBytes"|"pack"|"destinations">){
@@ -45,6 +47,7 @@ export class AtlasFlight{
  progress(){return this.active?{executed:this.active.cursor,total:this.active.plan.ticks,completed:Number(this.a.wf_atlas_get(9))}:null}
  invalidate(){if(this.active)throw Error("Mission running");this.pending=null;this.a.wf_atlas_cancel()}
  preview(visits:Visit[]):MissionPreview{
+  if(this.faulted)throw Error("Authority faulted; reopen the session");
   if(this.active)throw Error("Mission already running");
   if(this.journal.length>=MAX_JOURNAL)throw Error("Local journal is full; export it before resetting");
   this.invalidate();
@@ -69,7 +72,7 @@ export class AtlasFlight{
   return structuredClone(this.pending);
  }
  approve(id:string){
-  const p=this.pending;if(this.active||!p||p.id!==id||this.pose().digest!==p.start)throw Error("Stale approval");
+  const p=this.pending;if(this.faulted||this.active||!p||p.id!==id||this.pose().digest!==p.start)throw Error("Stale approval");
   ok(this.a.wf_atlas_commit(fromHex(p.start),fromHex(p.end)),"Authority rejected approval");
   this.pending=null;this.active={plan:p,cursor:0};
  }
@@ -77,7 +80,7 @@ export class AtlasFlight{
   if(!Number.isSafeInteger(n)||n<0||n>120)throw Error("Invalid batch");
   if(!this.active)return null;
   const r=this.active;
-  for(let i=0;i<n&&r.cursor<r.plan.ticks;i++){
+  try { for(let i=0;i<n&&r.cursor<r.plan.ticks;i++){
    ok(this.a.wf_atlas_step(),"Verified execution rejected");
    r.cursor++;
    const actual=this.pose().position;
@@ -88,6 +91,7 @@ export class AtlasFlight{
    return this.finish("verified");
   }
   return null;
+  } catch(e) { this.a.wf_atlas_cancel(); this.active=null;this.pending=null;this.faulted=true;throw e; }
  }
  cancel(){
   if(!this.active){this.invalidate();return null}
@@ -119,6 +123,9 @@ export class AtlasFlight{
   for(const expected of a.receipts as MissionReceipt[]){
    if(expected.schema!=="warpfield.atlas.mission/v1"||expected.packageId!==atlasPin.packageId||expected.packSha256!==atlasPin.packSha256||expected.flightSha256!==atlasPin.flightSha256||!["verified","interrupted"].includes(expected.status)||!Number.isSafeInteger(expected.executedTicks)||expected.executedTicks<0||expected.executedTicks>MAX_TICKS)throw Error("Invalid history record");
    total+=expected.executedTicks;if(total>100000)throw Error("History replay budget");
+   const serial=/^mission-([1-9][0-9]{0,8})$/.exec(expected.id);
+   if(!serial||Number(serial[1])<=this.serial)throw Error("Invalid history sequence");
+   this.serial=Number(serial[1])-1;
    const p=this.preview(expected.visits);
    if(p.id!==expected.id||p.start!==expected.start||p.end!==expected.plannedEnd||p.ticks!==expected.plannedTicks||expected.executedTicks>p.ticks||(expected.status==="verified")!==(expected.executedTicks===p.ticks))throw Error("History preview mismatch");
    this.approve(p.id);

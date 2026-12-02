@@ -1,5 +1,5 @@
-import pin from "./world-pin.json";
-import residentPin from "./resident-pin.json";
+import {atlasPin as pin} from "./pin.ts";
+import {residentPin} from "./resident-pin.ts";
 import wasmUrl from "../authority/warp_core.wasm?url";
 import { previewPathPrefix } from "../preview-path-prefix";
 export type Vec3=[number,number,number];
@@ -15,9 +15,9 @@ export type AtlasWorld={
 };
 export type AtlasAssets={
  world:AtlasWorld;worldText:string;gridBytes:ArrayBuffer;glbBytes:ArrayBuffer;
- pack:ArrayBuffer;flightBytes:ArrayBuffer;residentBytes:ArrayBuffer;destinations:Destination[];
+ pack:ArrayBuffer;flightBytes:ArrayBuffer;residentBytes:ArrayBuffer|null;destinations:Destination[];
 };
-export const atlasPin=pin;
+
 export const toMeters=(p:Vec3):Vec3=>p.map((v,i)=>(v-pin.origin[i])/1024) as Vec3;
 export async function sha256(b:ArrayBuffer):Promise<string>{
  if(!globalThis.crypto?.subtle)throw Error("Atlas requires HTTPS or loopback for SHA-256 verification");
@@ -41,7 +41,7 @@ function noExternalGLB(bytes:ArrayBuffer){
  const n=view.getUint32(12,true);
  if(n>view.byteLength-20)throw Error("Invalid GLB JSON");
  const data=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n)));
- if([...(data.buffers??[]),...(data.images??[])].some(x=>x.uri!==undefined))throw Error("External GLB resources are forbidden");
+ if([...(data.buffers??[]),...(data.images??[])].some((x: {uri?: unknown})=>x.uri!==undefined))throw Error("External GLB resources are forbidden");
 }
 export async function loadAtlasAssets(signal:AbortSignal,progress:(s:string)=>void):Promise<AtlasAssets>{
  const prefix=previewPathPrefix(location.hostname,location.pathname)??"";
@@ -63,7 +63,7 @@ export async function loadAtlasAssets(signal:AbortSignal,progress:(s:string)=>vo
   verified(base+"grid.bin",pin.gridSha256,2_000_000,signal),
   verified(base+"world.wfa",pin.packSha256,40_000,signal),
   verified(wasmUrl,pin.flightSha256,500_000,signal),
-  verified(base+"og_sim.wasm",residentPin.sha256,8_000_000,signal),
+  residentPin ? verified(base+"og_sim.wasm",residentPin.sha256,8_000_000,signal) : Promise.resolve(null),
  ]);
  noExternalGLB(glbBytes);
  const g=new DataView(gridBytes);if(g.getUint32(0,false)!==0x4f474752||g.getUint32(4,true)!==1||g.getUint32(8,true)!==world.grid.n||gridBytes.byteLength!==24+7*world.grid.n**2)throw Error("Invalid grid");
