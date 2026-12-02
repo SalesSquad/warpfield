@@ -1,0 +1,57 @@
+{
+  "schema": "warpfield.atlas-local-qualification.v1",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "catalogSha256": "5d09f6475dcc32c3d37d5dd999684d72d00ecfbc1124071ff8eedd38416ac5a5",
+    "rustArchiveSha256": "ea71de712b31d5bf92f9e289a1b4da3726c30c5ab72b7bcfa1fd79d34e15f62e",
+    "rustInternalSumsVerified": true
+  },
+  "checks": {
+    "rustTests": 8,
+    "pythonTests": 10,
+    "clippy": "pass",
+    "rustfmt": "pass",
+    "independentExactFaceOracleCases": 100000,
+    "reverseSegmentCases": 100000,
+    "independentFloydWarshallWorlds": 512,
+    "routeReachable": 490,
+    "routeUnreachable": 22,
+    "truncatedPackPrefixesRejected": 380,
+    "sourcePackByteReconstruction": true,
+    "bvh": {
+      "queries": 12000,
+      "proxies": 4096,
+      "matches": 12000,
+      "collisions": 1660,
+      "buildMs": 1.9513079999999998,
+      "linearMs": 375.697426,
+      "bvhMs": 5.78849,
+      "linearProxyTests": 45704512,
+      "bvhProxyTests": 40260,
+      "bvhBroadNodes": 168839,
+      "speedupExcludingIndexBuild": 64.90421958058147,
+      "speedupIncludingIndexBuild": 48.54098595338018,
+      "proxyTestReduction": 1135.233780427223
+    }
+  },
+  "sourceAccess": {
+    "github": "rate_limited",
+    "nexus": "rate_limited",
+    "livingAtlasAssets": "not_retrieved",
+    "warpfieldOwningCheckout": "not_retrieved",
+    "knowledgePublication": "not_performed"
+  },
+  "qualification": {
+    "nativeCrate": "built and tested",
+    "importer": "tested with synthetic GLB source",
+    "overlayInstaller": "dry-run/lease tested on fixture anchors only",
+    "realWarpfieldBinding": "formatted only; actual source unavailable",
+    "wasm": "not built; no target std in staged component",
+    "actualLivingAtlas": "not integrated or tested",
+    "ui": "not implemented/tested in this increment",
+    "benchmark": "single Linux x86-64 fixture workload, same exact predicate; no product speedup claim"
+  }
+}

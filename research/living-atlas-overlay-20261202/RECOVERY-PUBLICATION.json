@@ -1,0 +1,46 @@
+{
+  "base_branch": "warpfield/deterministic-core",
+  "base_sha": "196f1ec9d95084d64d5a44c319b73757b1f35887",
+  "files": {
+    "research/living-atlas-overlay-20261202/Cargo.lock": "f59c8eed9c2c258365f6be3eafe0a5eabd2e4af580f2718b2270bf3276822a38",
+    "research/living-atlas-overlay-20261202/Cargo.toml": "4712b0aa4d0b9a0f854af5365bbe6ce64ef88d1b7f469c80a205ac465975d992",
+    "research/living-atlas-overlay-20261202/README.md": "afb0c60ebddf33a781466ca19e05b7453b69c780c063b2d21fab8791741579d8",
+    "research/living-atlas-overlay-20261202/SHA256SUMS": "d3742dd014313e3ca062b032d37c740667e0256bff8de2b2f504fcb94fa14af2",
+    "research/living-atlas-overlay-20261202/SOURCE-PINS.json": "a62d5e5be4db04d5fc942d6e558f67688218c39d90e54c9b490c0882be7a03f0",
+    "research/living-atlas-overlay-20261202/crates/warp-atlas/Cargo.toml": "2690c24865ad6969ed9dbee64775a6524b29a8ea5f98bdf516241bfada313934",
+    "research/living-atlas-overlay-20261202/crates/warp-atlas/src/lib.rs": "dc5a0be121582516506717081d1d846f0abd93c1bee60662ff052ed8dab43265",
+    "research/living-atlas-overlay-20261202/crates/warp-atlas/src/main.rs": "fb2ce198bc2a1ebf91a83b01b548724f48efaa69ac7c5bf3c86799aa0dd32e84",
+    "research/living-atlas-overlay-20261202/crates/warp-atlas/tests/fixtures/world.wfa": "38369776aac316eaec7b7b3ed4db601186adc8e42e0d4a84ab8ea646c32b12e2",
+    "research/living-atlas-overlay-20261202/crates/warp-atlas/tests/qualification.rs": "9490f8befb558929edf6e037220ebceb283e08e1732e164fd58cf281d1aa34ab",
+    "research/living-atlas-overlay-20261202/evidence/clippy.log": "66425431d1c6e647f005befce750c85191643b5fcc7c754edd6d44f4103998d6",
+    "research/living-atlas-overlay-20261202/evidence/fixture-inventory.json": "e72a8e33fda6b41e4c6f318cbb72386ac191b266ffe7c8e73b3dfdb0f0101834",
+    "research/living-atlas-overlay-20261202/evidence/fixture-route.json": "31883d4e966908c189825affaf951a7b646933462b1fa336560a535620d34d08",
+    "research/living-atlas-overlay-20261202/evidence/import-tests.log": "8b53818c186eca4db30bd1b8f75b59c941cc407c558231965e4382d79f25c5ad",
+    "research/living-atlas-overlay-20261202/evidence/reconstruction.json": "10cca90e9518eb7d963310e13020fdc3386bbf4a7d1a62a96a172b125b2f2916",
+    "research/living-atlas-overlay-20261202/evidence/rust-tests.log": "5aa08aedb31fcd0be01252b088774637789c340e3f64713087183f4b5eb3c646",
+    "research/living-atlas-overlay-20261202/evidence/verification.json": "7b9a2d39abbe17cf5fa1d98ab7fdc79d9a5c0c6837c010c3fbe7a158dfe60f0c",
+    "research/living-atlas-overlay-20261202/fixtures/compiled/manifest.json": "f1be22c636a03a87ff564bb301d789345aa91370929356a0c27a787baa7bee1b",
+    "research/living-atlas-overlay-20261202/fixtures/compiled/world.wfa": "38369776aac316eaec7b7b3ed4db601186adc8e42e0d4a84ab8ea646c32b12e2",
+    "research/living-atlas-overlay-20261202/fixtures/synthetic-mapping.json": "6b9918ab9619326e86cfcb48adb20e74d71ea6da944fba3a825307a3fdc2f2ab",
+    "research/living-atlas-overlay-20261202/fixtures/synthetic-obstacle.glb": "7afd5717863be671e89672975195fef45fa6ee663730811f25752776914022e8",
+    "research/living-atlas-overlay-20261202/integration/atlas_binding.rs": "90d0ba6dd5fd6a8aa75207580af4706c0b21bcca91a02b4fbd9351a84c987222",
+    "research/living-atlas-overlay-20261202/scripts/apply_overlay.py": "4221b010bb0f5114cf1dd277ee40f42fa6454d3ec5633ce11a893d606db0b77c",
+    "research/living-atlas-overlay-20261202/scripts/import_living_atlas.py": "b2a8312cfac524285658994b17a98fc73e7baa0b77e5f6856dc7c28ab956571b",
+    "research/living-atlas-overlay-20261202/scripts/inspect_living_atlas.py": "cd9b6c2e7d21dca9bffc283785373f460bebed70881c7ce9ddac25e63a82e5b0",
+    "research/living-atlas-overlay-20261202/scripts/make_fixture.py": "338c6f083502eaed7b1e2d5f9d1e0e59374663ede014677789ef6cd384c40b29",
+    "research/living-atlas-overlay-20261202/scripts/test_import_living_atlas.py": "20d8b47eb1052cb06393d668771b0451c89e14b6b273b7187e619c7b2f0204b1",
+    "research/living-atlas-overlay-20261202/scripts/test_overlay.py": "59c0d78c6aa2ec8b99ed5293d49d2d0de8cf0c693137209f8cebe4d2ac5b99e6",
+    "research/living-atlas-overlay-20261202/scripts/verify_pack.py": "bd2fead134a19ef623893f0cd4b686b8711805f03770ef8df43e5c4c986c63c2"
+  },
+  "qualification": "original source and historical receipts preserved; not integrated, deployed or independently runtime-qualified by this recovery",
+  "repository": "SalesSquad/warpfield",
+  "schema": "recovery-publication/v1",
+  "source_packages": [
+    {
+      "archive": "warpfield-living-atlas-integration.zip",
+      "destination": "research/living-atlas-overlay-20261202",
+      "file_count": 29,
+      "sha256": "a22c4c92aa222bd33ce5ec99495925c7146ae281aeeaceb2e41d77baaa092eac"
+    }
+  ]
+}

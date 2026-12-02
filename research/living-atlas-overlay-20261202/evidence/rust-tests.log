@@ -1,0 +1,36 @@
+   Compiling warp-atlas v0.1.0 (/mnt/data/warpfield-atlas-integration/crates/warp-atlas)
+    Finished `release` profile [optimized] target(s) in 0.69s
+     Running unittests src/lib.rs (target/release/deps/warp_atlas-1e14a9329a65fde2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/deps/atlas_route-c2ff3161df7acf47)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qualification.rs (target/release/deps/qualification-51f5eb7d72fa9915)
+
+running 8 tests
+test actual_glb_proxy_pack_and_route ... ok
+test all_truncated_packs_and_trailing_data_rejected ... ok
+test bvh_qualification_12000_queries ... BVH_RECEIPT {"queries":12000,"proxies":4096,"matches":12000,"collisions":1660,"buildMs":1.9513079999999998,"linearMs":375.697426,"bvhMs":5.78849,"linearProxyTests":45704512,"bvhProxyTests":40260,"bvhBroadNodes":168839}
+ok
+test exact_slab_vs_independent_face_oracle_100000 ... ok
+test explicit_links_and_forged_shortcuts ... ok
+test touching_and_degenerate_cases ... ok
+test trace_every_tick_and_tunneling_rejected ... ok
+test visibility_astar_matches_independent_floyd_warshall_512_worlds ... FLOYD_ORACLE worlds=512 solved=490 unreachable=22
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+   Doc-tests warp_atlas
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
