@@ -1,0 +1,361 @@
+{
+  "schema": "warpfield.atlas.product-pin.v1",
+  "worldRevision": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+  "worldManifestSha256": "78208d4754582ba4b70ca55a1a81b96757dd9cb65f573033e740eec84ee10e50",
+  "packageId": "03e8de9b60c3089db641f7d941d76cbf7a82938fd23a6e82b0f188eb3d9ff165",
+  "programId": "bbed333fa01b33ea8db5f7d29ccc0d55f6630145a41a820e8d5385e5e7ff99c4",
+  "packSha256": "834260f60c64f767351e216724add20e2fdcb827b7ff07e2b0e398a7250411db",
+  "flightSha256": "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f",
+  "geometrySha256": "bb4010316f4369ccfb482ff0ae96379d6149ffdf283fad7a584a27e5abed9d31",
+  "gridSha256": "48d02adfcf364dbf6fb8d1f3cded4370c8b01b01c3752d1871c38e9bb1eec6c8",
+  "origin": [
+    -10593,
+    -39936,
+    -8583
+  ],
+  "destinations": [
+    {
+      "id": "barn",
+      "label": "barn",
+      "position": [
+        16114,
+        0,
+        11300
+      ]
+    },
+    {
+      "id": "berries-1",
+      "label": "berries_1",
+      "position": [
+        11887,
+        0,
+        -51252
+      ]
+    },
+    {
+      "id": "berries-2",
+      "label": "berries_2",
+      "position": [
+        26953,
+        0,
+        -14944
+      ]
+    },
+    {
+      "id": "berries-3",
+      "label": "berries_3",
+      "position": [
+        -42288,
+        0,
+        29738
+      ]
+    },
+    {
+      "id": "berries-4",
+      "label": "berries_4",
+      "position": [
+        28404,
+        0,
+        -11266
+      ]
+    },
+    {
+      "id": "berries-5",
+      "label": "berries_5",
+      "position": [
+        -52305,
+        0,
+        24472
+      ]
+    },
+    {
+      "id": "campfire",
+      "label": "campfire",
+      "position": [
+        12857,
+        0,
+        -16980
+      ]
+    },
+    {
+      "id": "circuit-grove",
+      "label": "circuit_grove",
+      "position": [
+        20741,
+        0,
+        -27834
+      ]
+    },
+    {
+      "id": "empty-lot-east",
+      "label": "empty_lot_east",
+      "position": [
+        13983,
+        0,
+        -8071
+      ]
+    },
+    {
+      "id": "empty-lot-south",
+      "label": "empty_lot_south",
+      "position": [
+        -5985,
+        0,
+        8313
+      ]
+    },
+    {
+      "id": "farm",
+      "label": "farm",
+      "position": [
+        15007,
+        0,
+        11795
+      ]
+    },
+    {
+      "id": "ford",
+      "label": "ford",
+      "position": [
+        -17659,
+        0,
+        -8378
+      ]
+    },
+    {
+      "id": "greenhouse",
+      "label": "greenhouse",
+      "position": [
+        -32343,
+        0,
+        20069
+      ]
+    },
+    {
+      "id": "grotto",
+      "label": "grotto",
+      "position": [
+        -24948,
+        0,
+        -16090
+      ]
+    },
+    {
+      "id": "house-01",
+      "label": "house_01",
+      "position": [
+        8837,
+        0,
+        661
+      ]
+    },
+    {
+      "id": "house-02",
+      "label": "house_02",
+      "position": [
+        2623,
+        0,
+        4097
+      ]
+    },
+    {
+      "id": "house-03",
+      "label": "house_03",
+      "position": [
+        -5013,
+        0,
+        2166
+      ]
+    },
+    {
+      "id": "house-04",
+      "label": "house_04",
+      "position": [
+        -5759,
+        0,
+        -6324
+      ]
+    },
+    {
+      "id": "house-05",
+      "label": "house_05",
+      "position": [
+        -2776,
+        0,
+        -10617
+      ]
+    },
+    {
+      "id": "house-06",
+      "label": "house_06",
+      "position": [
+        1695,
+        0,
+        -11774
+      ]
+    },
+    {
+      "id": "house-07",
+      "label": "house_07",
+      "position": [
+        8181,
+        0,
+        -8531
+      ]
+    },
+    {
+      "id": "house-08",
+      "label": "house_08",
+      "position": [
+        10669,
+        0,
+        -5371
+      ]
+    },
+    {
+      "id": "lab",
+      "label": "lab",
+      "position": [
+        -36528,
+        0,
+        13926
+      ]
+    },
+    {
+      "id": "market-1",
+      "label": "market_1",
+      "position": [
+        3742,
+        0,
+        -5148
+      ]
+    },
+    {
+      "id": "market-2",
+      "label": "market_2",
+      "position": [
+        4052,
+        0,
+        -1850
+      ]
+    },
+    {
+      "id": "market-3",
+      "label": "market_3",
+      "position": [
+        82,
+        0,
+        -5820
+      ]
+    },
+    {
+      "id": "mill",
+      "label": "mill",
+      "position": [
+        -203,
+        0,
+        21874
+      ]
+    },
+    {
+      "id": "mushroom-ring",
+      "label": "mushroom_ring",
+      "position": [
+        31391,
+        0,
+        -48007
+      ]
+    },
+    {
+      "id": "plank-bridge",
+      "label": "plank_bridge",
+      "position": [
+        -3118,
+        0,
+        24595
+      ]
+    },
+    {
+      "id": "school",
+      "label": "school",
+      "position": [
+        16006,
+        0,
+        20474
+      ]
+    },
+    {
+      "id": "seedling",
+      "label": "seedling",
+      "position": [
+        3948,
+        0,
+        -2439
+      ]
+    },
+    {
+      "id": "shrine",
+      "label": "shrine",
+      "position": [
+        -9269,
+        0,
+        12007
+      ]
+    },
+    {
+      "id": "stone-bridge",
+      "label": "stone_bridge",
+      "position": [
+        -16123,
+        0,
+        -903
+      ]
+    },
+    {
+      "id": "tarn",
+      "label": "tarn",
+      "position": [
+        -18528,
+        0,
+        -21341
+      ]
+    },
+    {
+      "id": "timber",
+      "label": "timber",
+      "position": [
+        15519,
+        0,
+        -22407
+      ]
+    },
+    {
+      "id": "watchtower",
+      "label": "watchtower",
+      "position": [
+        -41115,
+        0,
+        -13989
+      ]
+    },
+    {
+      "id": "well",
+      "label": "well",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "windmill",
+      "label": "windmill",
+      "position": [
+        19395,
+        0,
+        633
+      ]
+    }
+  ],
+  "altitude": 39
+}
