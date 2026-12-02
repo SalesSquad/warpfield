@@ -741,6 +741,7 @@ pub extern "C" fn wf_snapshot_byte(i: i32) -> i32 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_restore_begin(n: i32) -> i32 {
+    if crate::atlas_runtime::active() { return 0; }
     if !(1..=4096).contains(&n)
         || PROGRAM.with(|r| r.borrow().as_ref().is_some_and(|p| p.state == 2))
     {
@@ -765,6 +766,7 @@ pub extern "C" fn wf_restore_byte(i: i32, v: i32) -> i32 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_restore_finish(digest: i64) -> i32 {
+    if crate::atlas_runtime::active() { return 0; }
     if PROGRAM.with(|r| r.borrow().as_ref().is_some_and(|p| p.state == 2)) {
         return 0;
     }
