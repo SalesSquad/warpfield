@@ -85,3 +85,21 @@ pub(crate)fn permit(p:Pose,q:Pose)->bool{
  })
 }
 #[unsafe(no_mangle)]pub extern "C" fn wf_atlas_cancel(){PENDING.with(|p|*p.borrow_mut()=None)}
+
+#[cfg(test)]
+mod tests{
+ use super::*;
+ #[test]fn recovered_pack_admission_is_atomic(){
+  crate::wf_init();
+  let raw=include_bytes!("../../warp-atlas/tests/fixtures/world.wfa");
+  assert_eq!(wf_atlas_load_begin(raw.len()as i32),1);
+  for(i,b)in raw.iter().enumerate(){assert_eq!(wf_atlas_load_byte(i as i32,*b as i32),1)}
+  let before=crate::wf_get(10);
+  let result=wf_atlas_install();
+  // Fixture spawn may be inside the wall; installation must never move ship.
+  assert_eq!(crate::wf_get(10),before);
+  if result==1{assert!(wf_atlas_count()>0);assert_eq!(crate::wf_scene_install(1,0,0,0),0);}
+  assert_eq!(wf_atlas_load_begin(10),1);assert_eq!(wf_atlas_install(),0);
+  assert_eq!(crate::wf_get(10),before);
+ }
+}
