@@ -1,0 +1,288 @@
+{
+  "schema": "warpfield.v4.1.selection.v1",
+  "sourceSha": "ea2f650a67eb741127823b2b935d11ee791e74cb",
+  "frozenEncoderRevision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "validationRows": 512,
+  "validationSplit": "one training phrase withheld per class and language; no original HOLD used for mixture selection",
+  "trainingRows": 854,
+  "fullTrainingRows": 1148,
+  "selectedWeights": [
+    0.0,
+    0.75,
+    0.0,
+    0.25
+  ],
+  "selectedThreshold": 0.0,
+  "selectionValidation": {
+    "rows": 512,
+    "navCount": 314,
+    "missionCount": 82,
+    "logCount": 116,
+    "exactTypedPlan": 0.7292993630573248,
+    "nonAbstainAxisMood": 0.7660377358490567,
+    "abstainRecall": 1.0,
+    "wrongClearOnAbstain": 0,
+    "falseAbstain": 0,
+    "missionExactPlan": 0.4024390243902439,
+    "logCountAccuracy": 1.0,
+    "fieldAccuracy": [
+      1.0,
+      0.9203821656050956,
+      0.8407643312101911,
+      0.9777070063694268,
+      0.9044585987261147,
+      0.9426751592356688,
+      1.0
+    ],
+    "wholeSuiteExact": 0.73828125
+  },
+  "results": {
+    "common_development": {
+      "fixtureSha256": "6c0cfb7542fc023f2e8425e49d9eab8b74a1997c14afa722bb744533bb80cb8e",
+      "metrics": {
+        "char_linear": {
+          "rows": 256,
+          "navCount": 163,
+          "missionCount": 36,
+          "logCount": 57,
+          "exactTypedPlan": 0.6932515337423313,
+          "nonAbstainAxisMood": 0.743801652892562,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.1388888888888889,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.9079754601226994,
+            0.8957055214723927,
+            0.950920245398773,
+            0.852760736196319,
+            0.950920245398773,
+            1.0
+          ],
+          "wholeSuiteExact": 0.68359375
+        },
+        "e5_linear": {
+          "rows": 256,
+          "navCount": 163,
+          "missionCount": 36,
+          "logCount": 57,
+          "exactTypedPlan": 0.8220858895705522,
+          "nonAbstainAxisMood": 0.8925619834710744,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.7222222222222222,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            1.0,
+            0.9202453987730062,
+            1.0,
+            0.852760736196319,
+            0.9877300613496932,
+            1.0
+          ],
+          "wholeSuiteExact": 0.84765625
+        },
+        "e5_nearest": {
+          "rows": 256,
+          "navCount": 163,
+          "missionCount": 36,
+          "logCount": 57,
+          "exactTypedPlan": 0.8404907975460123,
+          "nonAbstainAxisMood": 0.8677685950413223,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.3888888888888889,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.9693251533742331,
+            0.9202453987730062,
+            1.0,
+            0.9202453987730062,
+            0.9815950920245399,
+            1.0
+          ],
+          "wholeSuiteExact": 0.8125
+        },
+        "own_mlp": {
+          "rows": 256,
+          "navCount": 163,
+          "missionCount": 36,
+          "logCount": 57,
+          "exactTypedPlan": 0.6993865030674846,
+          "nonAbstainAxisMood": 0.6776859504132231,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.1111111111111111,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.8650306748466258,
+            0.8895705521472392,
+            0.901840490797546,
+            0.8834355828220859,
+            0.9693251533742331,
+            1.0
+          ],
+          "wholeSuiteExact": 0.68359375
+        },
+        "validated_mixture": {
+          "rows": 256,
+          "navCount": 163,
+          "missionCount": 36,
+          "logCount": 57,
+          "exactTypedPlan": 0.7791411042944786,
+          "nonAbstainAxisMood": 0.8512396694214877,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.5,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.9754601226993865,
+            0.9263803680981595,
+            0.9754601226993865,
+            0.8466257668711656,
+            0.9877300613496932,
+            1.0
+          ],
+          "wholeSuiteExact": 0.7890625
+        }
+      }
+    },
+    "authored_challenge": {
+      "fixtureSha256": "02b7929c74252fd2017aa678ad8ccff73337e4dc8fe21b0f7dae1fc25e750cfa",
+      "metrics": {
+        "char_linear": {
+          "rows": 57,
+          "navCount": 42,
+          "missionCount": 6,
+          "logCount": 9,
+          "exactTypedPlan": 0.5952380952380952,
+          "nonAbstainAxisMood": 0.5757575757575758,
+          "abstainRecall": 0.8888888888888888,
+          "wrongClearOnAbstain": 1,
+          "falseAbstain": 1,
+          "missionExactPlan": 0.5,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            0.9523809523809523,
+            0.9285714285714286,
+            0.7619047619047619,
+            0.9047619047619048,
+            0.9047619047619048,
+            0.9523809523809523,
+            1.0
+          ],
+          "wholeSuiteExact": 0.6491228070175439
+        },
+        "e5_linear": {
+          "rows": 57,
+          "navCount": 42,
+          "missionCount": 6,
+          "logCount": 9,
+          "exactTypedPlan": 0.6904761904761905,
+          "nonAbstainAxisMood": 0.6666666666666666,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.5,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.8809523809523809,
+            0.8809523809523809,
+            0.9047619047619048,
+            0.9523809523809523,
+            0.9761904761904762,
+            1.0
+          ],
+          "wholeSuiteExact": 0.7192982456140351
+        },
+        "e5_nearest": {
+          "rows": 57,
+          "navCount": 42,
+          "missionCount": 6,
+          "logCount": 9,
+          "exactTypedPlan": 0.5952380952380952,
+          "nonAbstainAxisMood": 0.5757575757575758,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.5,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.8571428571428571,
+            0.7619047619047619,
+            0.9285714285714286,
+            0.9047619047619048,
+            0.9523809523809523,
+            0.9761904761904762
+          ],
+          "wholeSuiteExact": 0.6491228070175439
+        },
+        "own_mlp": {
+          "rows": 57,
+          "navCount": 42,
+          "missionCount": 6,
+          "logCount": 9,
+          "exactTypedPlan": 0.5714285714285714,
+          "nonAbstainAxisMood": 0.5454545454545454,
+          "abstainRecall": 0.8888888888888888,
+          "wrongClearOnAbstain": 1,
+          "falseAbstain": 1,
+          "missionExactPlan": 0.5,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            0.9523809523809523,
+            0.8095238095238095,
+            0.8095238095238095,
+            0.8809523809523809,
+            0.9047619047619048,
+            0.9523809523809523,
+            1.0
+          ],
+          "wholeSuiteExact": 0.631578947368421
+        },
+        "validated_mixture": {
+          "rows": 57,
+          "navCount": 42,
+          "missionCount": 6,
+          "logCount": 9,
+          "exactTypedPlan": 0.6428571428571429,
+          "nonAbstainAxisMood": 0.6060606060606061,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 1,
+          "missionExactPlan": 0.5,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            0.9761904761904762,
+            0.8571428571428571,
+            0.8333333333333334,
+            0.9285714285714286,
+            0.9285714285714286,
+            0.9523809523809523,
+            1.0
+          ],
+          "wholeSuiteExact": 0.6842105263157895
+        }
+      }
+    }
+  },
+  "headArtifact": {
+    "sha256": "d8c75fdaa9bfbb16dc069ff2f180fda09565d74c0dcd58be171aa997aebf9536",
+    "bytes": 3362519,
+    "file": "selected-heads.npz"
+  },
+  "seconds": 25.971382015000927,
+  "qualification": "Synthetic development + agent-authored challenge, not blinded independent human evaluation. Handcrafted grammar shared. Frozen E5 optional comparison. No promotion."
+}

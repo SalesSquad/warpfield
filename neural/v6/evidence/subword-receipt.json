@@ -1,0 +1,609 @@
+{
+  "schema": "warpfield.v6.subword.v1",
+  "sourceSha": "5bab7474ead499290af8fa8468f00c2e5a761e0b",
+  "teacherRevision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "poolRows": 15102,
+  "distinctSurfaces": 15102,
+  "cleanRows": 1988,
+  "eligible": 12069,
+  "selectedEach": 5930,
+  "teacherAgreementWithSyntheticLabels": 0.9841080651569328,
+  "activeMeanJS": 0.04664897918701172,
+  "randomMeanJS": 0.03340837359428406,
+  "trainPoolSha256": "a0274bb5322fef80a99f80f5bcd1f88e0835fd87ec8120ff4f1d838403d35142",
+  "activeIndicesSha256": "e899b837b968b7f34dd5740269fcf88487fc08dc85273c4ea54756056baf8c4e",
+  "randomIndicesSha256": "2bcb3176da150a4cca25ddf8f653de1162908c224602e690f7f6f0e9a53123e7",
+  "stepsEach": 1500,
+  "results": {
+    "random": {
+      "artifactSha256": "ec32e7509df36fe236228dfcd81549000b10a94cf8cf7a1f9bbfcc128404a79f",
+      "artifactBytes": 1049360,
+      "parameterCount": 1049269,
+      "trainingHistory": [
+        0.6303549408912659,
+        0.477575421333313,
+        0.41216644644737244,
+        0.3803117871284485,
+        0.3798460364341736,
+        0.379224956035614,
+        0.3854716718196869,
+        0.33681589365005493
+      ],
+      "calibration": {
+        "threshold": 0.0,
+        "metrics": {
+          "rows": 1600,
+          "navCount": 972,
+          "missionCount": 253,
+          "logCount": 375,
+          "exactTypedPlan": 0.6049382716049383,
+          "nonAbstainAxisMood": 0.6601049868766404,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.17786561264822134,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.9238683127572016,
+            0.8199588477366255,
+            0.9557613168724279,
+            0.8353909465020576,
+            0.7993827160493827,
+            0.9845679012345679
+          ],
+          "wholeSuiteExact": 0.63
+        },
+        "coverage": 1.0,
+        "passesSyntheticTarget": true,
+        "fixtureSha256": "cdcbf3441cc57aac17c90cda8876ce2233068d99b637e9db97dc6521d3dafc04"
+      },
+      "validation": {
+        "rows": 1500,
+        "navCount": 917,
+        "missionCount": 223,
+        "logCount": 360,
+        "exactTypedPlan": 0.579062159214831,
+        "nonAbstainAxisMood": 0.6662125340599455,
+        "abstainRecall": 1.0,
+        "wrongClearOnAbstain": 0,
+        "falseAbstain": 0,
+        "missionExactPlan": 0.20179372197309417,
+        "logCountAccuracy": 1.0,
+        "fieldAccuracy": [
+          1.0,
+          0.9225736095965104,
+          0.8353326063249727,
+          0.9465648854961832,
+          0.8047982551799345,
+          0.781897491821156,
+          0.9880043620501636
+        ],
+        "wholeSuiteExact": 0.624
+      },
+      "suites": {
+        "common_development": {
+          "fixtureSha256": "6c0cfb7542fc023f2e8425e49d9eab8b74a1997c14afa722bb744533bb80cb8e",
+          "float": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7484662576687117,
+            "nonAbstainAxisMood": 0.8181818181818182,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.9447852760736196,
+              0.9079754601226994,
+              0.8957055214723927,
+              0.9079754601226994,
+              1.0
+            ],
+            "wholeSuiteExact": 0.77734375
+          },
+          "int8": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7300613496932515,
+            "nonAbstainAxisMood": 0.8181818181818182,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.9447852760736196,
+              0.9079754601226994,
+              0.8957055214723927,
+              0.8895705521472392,
+              1.0
+            ],
+            "wholeSuiteExact": 0.765625
+          },
+          "selective": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7300613496932515,
+            "nonAbstainAxisMood": 0.8181818181818182,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.9447852760736196,
+              0.9079754601226994,
+              0.8957055214723927,
+              0.8895705521472392,
+              1.0
+            ],
+            "wholeSuiteExact": 0.765625
+          },
+          "coverage": 1.0,
+          "atomTop1Agreement": 0.9916666666666667,
+          "floatInt8PlanMatches": 253
+        },
+        "authored_challenge": {
+          "fixtureSha256": "02b7929c74252fd2017aa678ad8ccff73337e4dc8fe21b0f7dae1fc25e750cfa",
+          "float": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6428571428571429,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.3333333333333333,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.8809523809523809,
+              0.9285714285714286,
+              0.8809523809523809,
+              0.9761904761904762,
+              1.0
+            ],
+            "wholeSuiteExact": 0.6666666666666666
+          },
+          "int8": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6428571428571429,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.3333333333333333,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.8809523809523809,
+              0.9285714285714286,
+              0.8809523809523809,
+              0.9761904761904762,
+              1.0
+            ],
+            "wholeSuiteExact": 0.6666666666666666
+          },
+          "selective": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6428571428571429,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.3333333333333333,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.8809523809523809,
+              0.9285714285714286,
+              0.8809523809523809,
+              0.9761904761904762,
+              1.0
+            ],
+            "wholeSuiteExact": 0.6666666666666666
+          },
+          "coverage": 1.0,
+          "atomTop1Agreement": 1.0,
+          "floatInt8PlanMatches": 57
+        },
+        "new_compositions": {
+          "fixtureSha256": "af9cc69d005f3ce43babbd7c0492aa116aa5cf662934df8f67759c33781b6e56",
+          "float": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7733118971061094,
+            "nonAbstainAxisMood": 0.8259958071278826,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5496688741721855,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9437299035369775,
+              0.9308681672025724,
+              0.9405144694533762,
+              0.9019292604501608,
+              0.9260450160771704,
+              0.9951768488745981
+            ],
+            "wholeSuiteExact": 0.791
+          },
+          "int8": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7604501607717041,
+            "nonAbstainAxisMood": 0.8259958071278826,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5496688741721855,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9437299035369775,
+              0.9308681672025724,
+              0.9405144694533762,
+              0.9019292604501608,
+              0.9035369774919614,
+              0.9951768488745981
+            ],
+            "wholeSuiteExact": 0.783
+          },
+          "selective": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7604501607717041,
+            "nonAbstainAxisMood": 0.8259958071278826,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5496688741721855,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9437299035369775,
+              0.9308681672025724,
+              0.9405144694533762,
+              0.9019292604501608,
+              0.9035369774919614,
+              0.9951768488745981
+            ],
+            "wholeSuiteExact": 0.783
+          },
+          "coverage": 1.0,
+          "atomTop1Agreement": 0.992,
+          "floatInt8PlanMatches": 986
+        }
+      }
+    },
+    "active": {
+      "artifactSha256": "bcbfa7ffad24245c593c48b702faa08689c5be472abd21b1d3423b33977c84b2",
+      "artifactBytes": 1049360,
+      "parameterCount": 1049269,
+      "trainingHistory": [
+        0.6303549408912659,
+        0.477575421333313,
+        0.47536447644233704,
+        0.4315459132194519,
+        0.40359777212142944,
+        0.3877277970314026,
+        0.39677828550338745,
+        0.33814266324043274
+      ],
+      "calibration": {
+        "threshold": 0.0,
+        "metrics": {
+          "rows": 1600,
+          "navCount": 972,
+          "missionCount": 253,
+          "logCount": 375,
+          "exactTypedPlan": 0.5905349794238683,
+          "nonAbstainAxisMood": 0.6404199475065617,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.14624505928853754,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.9434156378600823,
+            0.7613168724279835,
+            0.9845679012345679,
+            0.7901234567901234,
+            0.7993827160493827,
+            0.9845679012345679
+          ],
+          "wholeSuiteExact": 0.61625
+        },
+        "coverage": 1.0,
+        "passesSyntheticTarget": true,
+        "fixtureSha256": "cdcbf3441cc57aac17c90cda8876ce2233068d99b637e9db97dc6521d3dafc04"
+      },
+      "validation": {
+        "rows": 1500,
+        "navCount": 917,
+        "missionCount": 223,
+        "logCount": 360,
+        "exactTypedPlan": 0.579062159214831,
+        "nonAbstainAxisMood": 0.6757493188010899,
+        "abstainRecall": 1.0,
+        "wrongClearOnAbstain": 0,
+        "falseAbstain": 0,
+        "missionExactPlan": 0.17488789237668162,
+        "logCountAccuracy": 1.0,
+        "fieldAccuracy": [
+          1.0,
+          0.9378407851690295,
+          0.7928026172300982,
+          0.9847328244274809,
+          0.7862595419847328,
+          0.781897491821156,
+          0.9880043620501636
+        ],
+        "wholeSuiteExact": 0.62
+      },
+      "suites": {
+        "common_development": {
+          "fixtureSha256": "6c0cfb7542fc023f2e8425e49d9eab8b74a1997c14afa722bb744533bb80cb8e",
+          "float": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7423312883435583,
+            "nonAbstainAxisMood": 0.8016528925619835,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.9141104294478528,
+              0.9202453987730062,
+              0.8773006134969326,
+              0.9079754601226994,
+              1.0
+            ],
+            "wholeSuiteExact": 0.7734375
+          },
+          "int8": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7423312883435583,
+            "nonAbstainAxisMood": 0.8016528925619835,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.9141104294478528,
+              0.9202453987730062,
+              0.8773006134969326,
+              0.9079754601226994,
+              1.0
+            ],
+            "wholeSuiteExact": 0.7734375
+          },
+          "selective": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7423312883435583,
+            "nonAbstainAxisMood": 0.8016528925619835,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.9141104294478528,
+              0.9202453987730062,
+              0.8773006134969326,
+              0.9079754601226994,
+              1.0
+            ],
+            "wholeSuiteExact": 0.7734375
+          },
+          "coverage": 1.0,
+          "atomTop1Agreement": 1.0,
+          "floatInt8PlanMatches": 256
+        },
+        "authored_challenge": {
+          "fixtureSha256": "02b7929c74252fd2017aa678ad8ccff73337e4dc8fe21b0f7dae1fc25e750cfa",
+          "float": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6666666666666666,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.9047619047619048,
+              0.9047619047619048,
+              0.9047619047619048,
+              0.9761904761904762,
+              1.0
+            ],
+            "wholeSuiteExact": 0.7017543859649122
+          },
+          "int8": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6666666666666666,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.9047619047619048,
+              0.9047619047619048,
+              0.9047619047619048,
+              0.9761904761904762,
+              1.0
+            ],
+            "wholeSuiteExact": 0.7017543859649122
+          },
+          "selective": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6666666666666666,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.9047619047619048,
+              0.9047619047619048,
+              0.9047619047619048,
+              0.9761904761904762,
+              1.0
+            ],
+            "wholeSuiteExact": 0.7017543859649122
+          },
+          "coverage": 1.0,
+          "atomTop1Agreement": 1.0,
+          "floatInt8PlanMatches": 57
+        },
+        "new_compositions": {
+          "fixtureSha256": "af9cc69d005f3ce43babbd7c0492aa116aa5cf662934df8f67759c33781b6e56",
+          "float": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7668810289389068,
+            "nonAbstainAxisMood": 0.8238993710691824,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.543046357615894,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9453376205787781,
+              0.9115755627009646,
+              0.9565916398713826,
+              0.8954983922829582,
+              0.9260450160771704,
+              0.9951768488745981
+            ],
+            "wholeSuiteExact": 0.786
+          },
+          "int8": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7668810289389068,
+            "nonAbstainAxisMood": 0.8238993710691824,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.543046357615894,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9453376205787781,
+              0.9115755627009646,
+              0.9565916398713826,
+              0.8954983922829582,
+              0.9260450160771704,
+              0.9951768488745981
+            ],
+            "wholeSuiteExact": 0.786
+          },
+          "selective": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7668810289389068,
+            "nonAbstainAxisMood": 0.8238993710691824,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.543046357615894,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9453376205787781,
+              0.9115755627009646,
+              0.9565916398713826,
+              0.8954983922829582,
+              0.9260450160771704,
+              0.9951768488745981
+            ],
+            "wholeSuiteExact": 0.786
+          },
+          "coverage": 1.0,
+          "atomTop1Agreement": 1.0,
+          "floatInt8PlanMatches": 1000
+        }
+      }
+    }
+  },
+  "seconds": 94.48026902299898,
+  "qualification": "Synthetic augmentation/mining, not a million licensed naturally occurring spans; matched steps and candidate count. Frozen teacher training only. Handcrafted V4 scope grammar. Quantized own inference. No human calibration or production promotion."
+}

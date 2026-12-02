@@ -1,0 +1,9 @@
+{
+  "schema": "warpfield.authority.browser-regression.v1",
+  "desktop": 200,
+  "mobile": 200,
+  "agentE2E": true,
+  "wasmUnavailableFailsClosed": true,
+  "consoleErrors": 0,
+  "pageErrors": 0
+}

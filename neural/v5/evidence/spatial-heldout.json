@@ -1,0 +1,63 @@
+{
+  "schema": "warpfield.v5.spatial.selection-verification.v1",
+  "wasmSha256": "6bf5d06d4d230864608687a7be253918a0fae84977a273199d000bcbbd9b39fe",
+  "seed": 20261233,
+  "episodes": 512,
+  "staticIndex": 2,
+  "staticVariant": {
+    "id": "t0.18-g0.065-p3",
+    "turn": 0.18,
+    "gain": 0.065,
+    "power": 3
+  },
+  "selectionCounts": [
+    237,
+    9,
+    103,
+    11,
+    40,
+    3,
+    41,
+    13,
+    12,
+    3,
+    20,
+    10,
+    10
+  ],
+  "results": {
+    "original": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 139.076171875,
+      "meanCost": 139.076171875,
+      "meanPath": 194436.95269123264,
+      "meanFinal": 2444.6114252408875
+    },
+    "static": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 137.46875,
+      "meanCost": 137.46875,
+      "meanPath": 179925.01877866065,
+      "meanFinal": 2444.7887190466795
+    },
+    "learned": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 132.150390625,
+      "meanCost": 132.150390625,
+      "meanPath": 180908.4564481386,
+      "meanFinal": 2336.676548643439
+    },
+    "oracle": {
+      "episodes": 512,
+      "success": 512,
+      "meanTicks": 128.328125,
+      "meanCost": 128.328125,
+      "meanPath": 185932.8964188827,
+      "meanFinal": 2291.5872701332514
+    }
+  },
+  "qualification": "Learned selector chooses a conventional controller, not pure neural control. Oracle runs every variant and is not deployment latency. Exact in-game WASM only."
+}

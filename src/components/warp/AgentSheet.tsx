@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { PROTOCOL, type AgentResult } from "@/agent/protocol";
+import { PROTOCOL_V2, type AgentReceipt } from "@/agent/protocol";
 
-const EXAMPLE = `{ "op": "steer", "x": 0.6, "y": 0.2, "seconds": 6 }`;
+const EXAMPLE = `{ "op": "steer", "x": 0.6, "y": 0.2, "seconds": 6, "wait": false }`;
 
 type Props = {
   onClose: () => void;
-  onRun: (command: string) => Promise<AgentResult>;
+  onRun: (command: string) => Promise<AgentReceipt>;
 };
 
 export function AgentSheet({ onClose, onRun }: Props) {
@@ -36,16 +36,15 @@ export function AgentSheet({ onClose, onRun }: Props) {
         <header className="chart-head">
           <div>
             <h2>Agent</h2>
-            <p>{PROTOCOL}</p>
+            <p>{PROTOCOL_V2}</p>
           </div>
           <button type="button" className="text-btn" onClick={onClose}>
             Close
           </button>
         </header>
         <p className="chart-empty">
-          Call <span className="mono">window.warpfield.execute</span> on this page, or post a message of type{" "}
-          <span className="mono">warpfield.agent</span>. Positive x turns right. Positive y pitches up. Clearance
-          and log call Grok once each.
+          V2 returns an idempotent execution receipt. A steering receipt says whether the motion was
+          scheduled, completed, interrupted, released or superseded. Clearance and log run locally with no model charges.
         </p>
         <form className="agent-form" onSubmit={submit}>
           <label className="ctrl">
@@ -59,7 +58,7 @@ export function AgentSheet({ onClose, onRun }: Props) {
             />
           </label>
           <button type="submit" className="log-btn" disabled={busy}>
-            {busy ? "Running" : "Run"}
+            {busy ? "Running" : "Run with receipt"}
           </button>
         </form>
         {result ? <pre className="agent-result">{result}</pre> : null}

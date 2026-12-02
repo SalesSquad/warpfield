@@ -1,0 +1,26 @@
+{
+  "schema": "warpfield.atlas.browser-e2e.v1",
+  "verified": true,
+  "desktop": true,
+  "mobile": true,
+  "initial": {
+    "testid": "atlas-metrics",
+    "frames": "4",
+    "instances": "693",
+    "libraryDrawn": "0",
+    "triangles": "348626"
+  },
+  "final": {
+    "testid": "atlas-metrics",
+    "frames": "4",
+    "instances": "693",
+    "libraryDrawn": "0",
+    "triangles": "348626"
+  },
+  "restoredDigest": "36f3596972efa2d6",
+  "residentRuntimeRequired": true,
+  "externalModelRequests": 0,
+  "errors": [],
+  "shaderErrors": [],
+  "qualification": "Headless Chromium SwiftShader software renderer; not Apple GPU or physical iOS performance."
+}

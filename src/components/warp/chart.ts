@@ -65,6 +65,7 @@ export class FlightRecorder {
   places: Place[] = [];
   entry = "";
   private acc = 0;
+  private authorityPosition: [number, number, number] | null = null;
   private mood: Mood = "amber";
   dirty = false;
 
@@ -81,10 +82,7 @@ export class FlightRecorder {
         recorder.samples = parsed.samples
           .filter(
             (s): s is Sample =>
-              !!s &&
-              typeof s.x === "number" &&
-              typeof s.y === "number" &&
-              isMood(s.mood),
+              !!s && typeof s.x === "number" && typeof s.y === "number" && isMood(s.mood),
           )
           .slice(-MAX_SAMPLES);
       }
@@ -112,10 +110,13 @@ export class FlightRecorder {
     this.mood = mood;
   }
 
-  step(dt: number, yaw: number, pitch: number, warp: number): boolean {
-    const speed = Math.max(0.12, warp);
-    this.x += Math.sin(yaw) * Math.cos(pitch) * speed * dt * 0.42;
-    this.y += Math.sin(pitch) * speed * dt * 0.42;
+  recordAuthority(dt: number, position: [number, number, number]): boolean {
+    const previous = this.authorityPosition;
+    this.authorityPosition = [...position];
+    if (previous) {
+      this.x += ((position[0] - previous[0]) / 1024) * 0.0025;
+      this.y += ((position[1] - previous[1]) / 1024) * 0.0025;
+    }
     this.acc += dt;
     if (this.acc < 0.4) return false;
     this.acc = 0;
@@ -131,15 +132,28 @@ export class FlightRecorder {
     return true;
   }
 
-  dropPlace(sector: string, line: string, mood: Mood): Place {
+  dropPlace(
+    sector: string,
+    line: string,
+    mood: Mood,
+    endPosition?: [number, number, number],
+  ): Place {
     this.mood = mood;
     const place: Place = {
       id: `${Date.now().toString(36)}-${this.places.length}`,
       sector,
       line,
       mood,
-      x: this.x,
-      y: this.y,
+      x:
+        this.x +
+        (endPosition && this.authorityPosition
+          ? ((endPosition[0] - this.authorityPosition[0]) / 1024) * 0.0025
+          : 0),
+      y:
+        this.y +
+        (endPosition && this.authorityPosition
+          ? ((endPosition[1] - this.authorityPosition[1]) / 1024) * 0.0025
+          : 0),
     };
     const prev = this.places[this.places.length - 1];
     if (prev && prev.sector === place.sector) {
@@ -178,6 +192,7 @@ export class FlightRecorder {
     this.places = [];
     this.entry = "";
     this.acc = 0;
+    this.authorityPosition = null;
     this.mood = "amber";
     this.dirty = false;
     try {

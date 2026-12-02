@@ -1,0 +1,153 @@
+{
+  "schema": "warpfield.agent-v2.verification.v1",
+  "verified_at": "2026-12-01T05:15:53Z",
+  "repository": "SalesSquad/warpfield",
+  "branch": "warpfield/deterministic-core",
+  "pull_request": 1,
+  "implementation": {
+    "commit": "bdd44e1995e38e757b76aa1140f15e5b3c8940f6",
+    "tree": "636dbfb7d74b1fe6823af41b655bab576db70866",
+    "parent": "2343832ba47831e0d3c6fb58911482b712b38f1a",
+    "protocol": "warpfield.agent.v2",
+    "legacy_protocol": "warpfield.agent.v1"
+  },
+  "environment": {
+    "device": "Mikaels-Mac-Mini.local",
+    "architecture": "arm64",
+    "macos_product_version": "27.0",
+    "node": "24.22.1",
+    "npm": "11.19.1"
+  },
+  "rust_authority_reference": {
+    "verification_file": "crates/warp-core/VERIFICATION.json",
+    "source_commit": "2343832ba47831e0d3c6fb58911482b712b38f1a",
+    "portable_catalog_sha256": "5d09f6475dcc32c3d37d5dd999684d72d00ecfbc1124071ff8eedd38416ac5a5",
+    "rustc": "1.98.1",
+    "cargo": "1.98.1",
+    "passed": 23,
+    "failed": 0
+  },
+  "checks": {
+    "template_and_script_tests": {
+      "command": "npm test",
+      "passed": 197,
+      "failed": 0,
+      "scope": "Node script and template contract tests"
+    },
+    "typescript_tests": {
+      "command": "npm test",
+      "passed": 71,
+      "failed": 0,
+      "scope": "Agent gateway, autopilot, app-data, auth and preview-path tests"
+    },
+    "lint": {
+      "command": "npm run lint",
+      "passed": true
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "passed": true
+    },
+    "production_build": {
+      "command": "npm run build",
+      "passed": true,
+      "database_migration": "DATABASE_URL was unset; the migration command skipped and the documented PGlite fallback remains responsible for self-migration.",
+      "non_blocking_warnings": "TanStack dependency module-level use-client directives may not be preserved by Rolldown. No application build failure occurred."
+    },
+    "development_browser_smoke": {
+      "url": "http://127.0.0.1:18080/",
+      "desktop": {
+        "viewport": "1280x800",
+        "status": 200,
+        "canvas": true,
+        "horizontal_overflow": false,
+        "console_errors": 0,
+        "page_errors": 0
+      },
+      "mobile": {
+        "viewport": "390x844",
+        "status": 200,
+        "canvas": true,
+        "horizontal_overflow": false,
+        "console_errors": 0,
+        "page_errors": 0
+      },
+      "brand_warnings": 0,
+      "auth_warnings": 0
+    },
+    "development_agent_e2e": {
+      "passed": true,
+      "verified": [
+        "runtime readiness gate",
+        "v2 descriptor",
+        "idempotent retry without second charge",
+        "request-id conflict rejection",
+        "completed motion receipt",
+        "human-interrupted motion receipt",
+        "explicit release receipt",
+        "legacy v1 pose compatibility",
+        "machine-readable agent descriptor",
+        "Agent panel receipt rendering",
+        "pointer boost interaction",
+        "agent documentation route",
+        "zero console and page errors"
+      ]
+    },
+    "built_output_browser_smoke": {
+      "url": "http://127.0.0.1:18081/",
+      "desktop_status": 200,
+      "mobile_status": 200,
+      "horizontal_overflow": false,
+      "console_errors": 0,
+      "page_errors": 0,
+      "brand_warnings": 0,
+      "auth_warnings": 0
+    },
+    "built_output_agent_e2e": {
+      "passed": true,
+      "same_contract_as_development": true
+    },
+    "provider_absence_gate": {
+      "xai_api_key_present": false,
+      "clearance_status": "rejected",
+      "error": "Grok is not available right now.",
+      "browser_budget_charge": 1,
+      "chart_places_before": 0,
+      "chart_places_after": 0,
+      "qualification": "Provider absence was verified to fail closed without mutating the flight chart. Live generation and TTS were not qualified because no XAI_API_KEY was present in the authorized Mac Mini environment."
+    }
+  },
+  "evidence": {
+    "local_files_committed": false,
+    "development_smoke_json_sha256": "f6bd5d36717943de2c8b84b058a925690ca362addba2f43277081c32ca4cb753",
+    "development_agent_e2e_json_sha256": "7662f010d4f7319ceaf696dc84f81bb756a544a7b1abd9e50d58175efefeeeb2",
+    "built_smoke_json_sha256": "33c84ba4bd87254fa2a4c103c1df6467a0cf13000caf32125c3b497eb5c652ea",
+    "built_agent_e2e_json_sha256": "d2f2d368ad12f05172f8c021b88d8b6ef7475b6a1bb0feea5a8e5870182eac19",
+    "development_agent_panel_png_sha256": "152d59293b469ad9c4dcdec21d474d715295fdf20cf68bf50e6e8c1d67f76a7a",
+    "development_boost_png_sha256": "f87db8813e8648fbd11fe5607baee090755f76d2903d570f91da31c018d09cba",
+    "built_agent_panel_png_sha256": "25930c4ea17354731bc109c30500229b89c6f2378a9e8b38d4224b233424cb83",
+    "built_boost_png_sha256": "23a451b7893e665c2de8864229435a25d665577a51424ac5dfe79c2d345b8662"
+  },
+  "implemented": [
+    "explicit renderer readiness gate",
+    "origin-scoped request idempotency",
+    "fail-closed request-id conflict detection",
+    "bounded browser and server-process spend controls",
+    "generation and speech timeouts",
+    "server-side in-flight and completed request memoization",
+    "terminal autopilot motion receipts",
+    "human, overlay, hidden-page and disposal interruption semantics",
+    "clearance arrival only after completed motion",
+    "v1 compatibility with v2 preferred",
+    "reproducible development and built-output browser E2E"
+  ],
+  "not_yet_qualified": [
+    "live xAI generation or TTS with an authorized key",
+    "Rust authority connected to the browser through WASM or a native bridge",
+    "durable distributed receipt or spend storage",
+    "multi-instance quota coordination",
+    "authenticated per-user agent identity",
+    "physical iOS or macOS native runtime",
+    "WorldKit, ClayKit, Chibi or Reality Twin runtime integration"
+  ]
+}

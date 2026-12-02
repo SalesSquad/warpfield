@@ -1,10 +1,16 @@
 node_modules
 .vercel
 dist
-.grok
+.grok/*
+!.grok/app-env.json
+!.grok/skills/
+.grok/skills/*
+!.grok/skills/og/
+!.grok/skills/og/**
 screenshots
 artifacts
 .env
 .env.*
 *.log
 .output
+target

@@ -737,3 +737,52 @@
     transition: none;
   }
 }
+
+.flight-plan-panel {
+  max-height: min(86vh, 760px);
+  overflow-y: auto;
+}
+.flight-plan-panel select,
+.flight-plan-panel input[type="number"] {
+  width: 100%;
+  color: inherit;
+  background: #101923;
+  border: 1px solid #536474;
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+}
+.flight-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.flight-plan-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.flight-preview-path {
+  width: 100%;
+  max-height: 180px;
+  background: rgba(15, 35, 54, 0.5);
+  border: 1px solid rgba(139, 214, 255, 0.25);
+  border-radius: 8px;
+}
+.flight-plan-result {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.flight-plan-result p {
+  margin: 0;
+  line-height: 1.5;
+}
+.flight-plan-digest {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, monospace);
+  opacity: 0.8;
+}
+.flight-plan-error {
+  color: #ffb8a8;
+  font-size: 13px;
+}

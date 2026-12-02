@@ -14,6 +14,7 @@ export default tseslint.config(
       ".vercel/**",
       ".nitro/**",
       "node_modules/**",
+      "vendor/omnigenesis/runtime/**",
       "src/routeTree.gen.ts",
     ],
   },
@@ -31,10 +32,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": [
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
@@ -42,6 +40,9 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  // Generated float32 model values are parsed as doubles then converted to float32.
+  // Numerical parity is checked against an independent NumPy implementation.
+  { files: ["src/lib/neural/weights.ts"], rules: { "no-loss-of-precision": "off" } },
   // Disable rules that conflict with Prettier formatting.
   prettier,
 );

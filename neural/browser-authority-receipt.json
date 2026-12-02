@@ -1,0 +1,93 @@
+{
+  "ok": true,
+  "clearance": {
+    "sector": "Frost Horizon",
+    "line": "Flight path plotted for Frost Horizon.",
+    "mood": "ice"
+  },
+  "motion": {
+    "id": "motion-1",
+    "status": "scheduled",
+    "x": -0.65,
+    "y": 0.55,
+    "durationSeconds": 8,
+    "startedAtSeconds": 0.06666666666666667,
+    "endedAtSeconds": null,
+    "authority": {
+      "startTick": 5,
+      "startDigest": "3f577a0f195499a9"
+    }
+  },
+  "model": {
+    "model": "warpfield-neural-v2",
+    "backend": "browser-cpu",
+    "confidence": 0.9998920225880744
+  },
+  "log": "Flight recorded 1 sector arrivals. Recent sectors: Frost Horizon.",
+  "logModel": {
+    "model": "warpfield-neural-v2",
+    "backend": "browser-cpu"
+  },
+  "providerRequests": 0,
+  "wasmResponses": [
+    200
+  ],
+  "initialAuthority": {
+    "protocol": "warpfield.authority.v2",
+    "tick": 2,
+    "position": [
+      0,
+      0,
+      -1000
+    ],
+    "velocity": [
+      0,
+      0,
+      -1000
+    ],
+    "heading": 0,
+    "pitch": 0,
+    "boost": false,
+    "digest": "d5ea92d9d673cf78"
+  },
+  "afterAuthority": {
+    "protocol": "warpfield.authority.v2",
+    "tick": 500,
+    "position": [
+      -184154,
+      680206,
+      -192140
+    ],
+    "velocity": [
+      0,
+      1736,
+      0
+    ],
+    "heading": 2.2135410509781397,
+    "pitch": 1.5707963267948966,
+    "boost": false,
+    "digest": "a06b47196c50518f"
+  },
+  "terminalMotion": {
+    "id": "motion-2",
+    "status": "completed",
+    "x": 0.4,
+    "y": 0,
+    "durationSeconds": 0.2,
+    "startedAtSeconds": 8.366666666666667,
+    "endedAtSeconds": 8.566666666666666,
+    "authority": {
+      "startTick": 503,
+      "startDigest": "7b05f9c5d82e143b",
+      "endTick": 515,
+      "endDigest": "f48d88a5867d8b76",
+      "endPosition": [
+        -184154,
+        706246,
+        -192140
+      ]
+    }
+  },
+  "chartPlaces": 1,
+  "pageErrors": []
+}

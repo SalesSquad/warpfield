@@ -1,0 +1,14 @@
+{
+  "schema": "warpfield.v5.wasm-mission-eval.v1",
+  "artifactSha256": "928c9a000204a952e3f38e533692335de2acdb39bcbe3699f81d2e71e4721219",
+  "wasmSha256": "6bf5d06d4d230864608687a7be253918a0fae84977a273199d000bcbbd9b39fe",
+  "rows": 12,
+  "exactPlans": 7,
+  "attemptedMissions": 12,
+  "acceptedMissions": 12,
+  "matchingAuthorityDigests": 8,
+  "wrongClearOnAbstain": 0,
+  "totalActualTicks": 2160,
+  "maxLogitError": 0.0000133514404296875,
+  "qualification": "Standalone research runtime, no production authority bypass; incorrect valid plans may still move incorrectly, not promoted."
+}

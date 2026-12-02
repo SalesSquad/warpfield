@@ -1,0 +1,313 @@
+{
+  "schema": "warpfield.fleet.plan.v1",
+  "qualification": "Original Nexus advisory planner with manually admitted RDC scopes and observed compute-only profiles; not actual Conductor allocator or end-to-end timing. Cold startup and transfer excluded.",
+  "allocation": {
+    "kind": "manual direct RDC admission, not Conductor allocator receipt",
+    "observed": [
+      {
+        "worker": "pro",
+        "backend": "numpy",
+        "quantumMs": [
+          10,
+          10,
+          8
+        ],
+        "maxQuanta": 12,
+        "reason": "bounded CPU work"
+      },
+      {
+        "worker": "mini",
+        "backend": "numpy",
+        "quantumMs": [
+          4,
+          4,
+          4
+        ],
+        "maxQuanta": 16,
+        "reason": "in-memory CPU, no large local writes"
+      },
+      {
+        "worker": "air",
+        "backend": "mlx-gpu",
+        "quantumMs": [
+          6,
+          6,
+          5
+        ],
+        "maxQuanta": 4,
+        "reason": "battery and memory bound"
+      }
+    ],
+    "availableResources": {
+      "pro:slot": 1,
+      "mini:slot": 1,
+      "air:slot": 1
+    }
+  },
+  "input": {
+    "schema": "nexus.elastic-gradient-round/v1",
+    "asOf": "2026-12-01T20:31:54.251Z",
+    "work": "warpfield-full-model-fleet",
+    "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+    "datasetSha256": "97f73fe29a3d7cfa01c886ce9062c072bebc6b9da64cc0df03c6953a57b0a8c5",
+    "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+    "allocationSha256": "4f136a06d5860e45518019580a58189ccf13ec2c1aebe6e6269f0c8b2fdd25ae",
+    "step": 0,
+    "start": 0,
+    "count": 768,
+    "quantum": 32,
+    "dimension": 8192,
+    "maxRoundMs": 1000,
+    "maxAgeSeconds": 3600,
+    "previousAttempt": "not_started",
+    "availableResources": {
+      "pro:slot": 1,
+      "mini:slot": 1,
+      "air:slot": 1
+    },
+    "handoffs": [
+      {
+        "stageId": "gradient-pro",
+        "executor": "pro",
+        "work": "warpfield-full-model-fleet",
+        "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "829374029fc0454f7f180f35a47ac09c1d54bb61f1e49db5943d13293b31c102",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false,
+        "resources": {
+          "pro:slot": 1
+        }
+      },
+      {
+        "stageId": "gradient-mini",
+        "executor": "mini",
+        "work": "warpfield-full-model-fleet",
+        "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "21d485b0f9ba818954ed499c38c085a2c3dadc4b5ca40fb15444fce19d5e8174",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false,
+        "resources": {
+          "mini:slot": 1
+        }
+      },
+      {
+        "stageId": "gradient-air",
+        "executor": "air",
+        "work": "warpfield-full-model-fleet",
+        "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "30e41d5647be1d2467e6b45d4bb45af10f62557985b005048817b7da92e3e9e1",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false,
+        "resources": {
+          "air:slot": 1
+        }
+      }
+    ],
+    "profiles": [
+      {
+        "worker": "pro",
+        "backend": "numpy",
+        "quantumMs": [
+          10,
+          10,
+          8
+        ],
+        "maxQuanta": 12,
+        "reason": "bounded CPU work",
+        "executor": "pro",
+        "stageId": "gradient-pro",
+        "stageWork": "warpfield-full-model-fleet",
+        "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "829374029fc0454f7f180f35a47ac09c1d54bb61f1e49db5943d13293b31c102",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "roundWork": "warpfield-full-model-fleet",
+        "datasetSha256": "97f73fe29a3d7cfa01c886ce9062c072bebc6b9da64cc0df03c6953a57b0a8c5",
+        "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+        "step": 0,
+        "quantum": 32,
+        "observedAt": "2026-12-01T20:31:54.251Z",
+        "measurementSha256": "829374029fc0454f7f180f35a47ac09c1d54bb61f1e49db5943d13293b31c102",
+        "gradientEquivalent": true,
+        "workloadAllowed": true,
+        "runtimeVerified": true,
+        "hostHealthClear": true,
+        "transportVerified": true,
+        "rangeFlexibleVerified": true,
+        "checkpointCompatible": true,
+        "setupMs": 0,
+        "transferMs": 0
+      },
+      {
+        "worker": "mini",
+        "backend": "numpy",
+        "quantumMs": [
+          4,
+          4,
+          4
+        ],
+        "maxQuanta": 16,
+        "reason": "in-memory CPU, no large local writes",
+        "executor": "mini",
+        "stageId": "gradient-mini",
+        "stageWork": "warpfield-full-model-fleet",
+        "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "21d485b0f9ba818954ed499c38c085a2c3dadc4b5ca40fb15444fce19d5e8174",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "roundWork": "warpfield-full-model-fleet",
+        "datasetSha256": "97f73fe29a3d7cfa01c886ce9062c072bebc6b9da64cc0df03c6953a57b0a8c5",
+        "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+        "step": 0,
+        "quantum": 32,
+        "observedAt": "2026-12-01T20:31:54.251Z",
+        "measurementSha256": "21d485b0f9ba818954ed499c38c085a2c3dadc4b5ca40fb15444fce19d5e8174",
+        "gradientEquivalent": true,
+        "workloadAllowed": true,
+        "runtimeVerified": true,
+        "hostHealthClear": true,
+        "transportVerified": true,
+        "rangeFlexibleVerified": true,
+        "checkpointCompatible": true,
+        "setupMs": 0,
+        "transferMs": 0
+      },
+      {
+        "worker": "air",
+        "backend": "mlx-gpu",
+        "quantumMs": [
+          6,
+          6,
+          5
+        ],
+        "maxQuanta": 4,
+        "reason": "battery and memory bound",
+        "executor": "air",
+        "stageId": "gradient-air",
+        "stageWork": "warpfield-full-model-fleet",
+        "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "30e41d5647be1d2467e6b45d4bb45af10f62557985b005048817b7da92e3e9e1",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "roundWork": "warpfield-full-model-fleet",
+        "datasetSha256": "97f73fe29a3d7cfa01c886ce9062c072bebc6b9da64cc0df03c6953a57b0a8c5",
+        "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+        "step": 0,
+        "quantum": 32,
+        "observedAt": "2026-12-01T20:31:54.251Z",
+        "measurementSha256": "30e41d5647be1d2467e6b45d4bb45af10f62557985b005048817b7da92e3e9e1",
+        "gradientEquivalent": true,
+        "workloadAllowed": true,
+        "runtimeVerified": true,
+        "hostHealthClear": true,
+        "transportVerified": true,
+        "rangeFlexibleVerified": true,
+        "checkpointCompatible": true,
+        "setupMs": 0,
+        "transferMs": 0
+      }
+    ]
+  },
+  "advice": {
+    "schema": "nexus.elastic-gradient-round-advice/v1",
+    "work": "warpfield-full-model-fleet",
+    "step": 0,
+    "allocationSha256": "4f136a06d5860e45518019580a58189ccf13ec2c1aebe6e6269f0c8b2fdd25ae",
+    "dispatchAuthorized": false,
+    "optimizerUpdateAuthorized": false,
+    "providerInvoked": false,
+    "rejected": [],
+    "status": "complete_round_planned",
+    "estimatedMakespanMs": 60,
+    "manifest": {
+      "schema": "nexus.gradient-round/v1",
+      "work": "warpfield-full-model-fleet",
+      "sourceSha": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+      "datasetSha256": "97f73fe29a3d7cfa01c886ce9062c072bebc6b9da64cc0df03c6953a57b0a8c5",
+      "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+      "step": 0,
+      "start": 0,
+      "count": 768,
+      "dimension": 8192,
+      "shards": [
+        {
+          "id": "shard-00",
+          "worker": "mini",
+          "start": 0,
+          "count": 480
+        },
+        {
+          "id": "shard-01",
+          "worker": "pro",
+          "start": 480,
+          "count": 192
+        },
+        {
+          "id": "shard-02",
+          "worker": "air",
+          "start": 672,
+          "count": 96
+        }
+      ]
+    },
+    "assignments": [
+      {
+        "id": "shard-00",
+        "worker": "mini",
+        "start": 0,
+        "count": 480,
+        "stageId": "gradient-mini",
+        "stageWork": "warpfield-full-model-fleet",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "21d485b0f9ba818954ed499c38c085a2c3dadc4b5ca40fb15444fce19d5e8174",
+        "measurementSha256": "21d485b0f9ba818954ed499c38c085a2c3dadc4b5ca40fb15444fce19d5e8174",
+        "resources": {
+          "mini:slot": 1
+        },
+        "estimatedMs": 60,
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false
+      },
+      {
+        "id": "shard-01",
+        "worker": "pro",
+        "start": 480,
+        "count": 192,
+        "stageId": "gradient-pro",
+        "stageWork": "warpfield-full-model-fleet",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "829374029fc0454f7f180f35a47ac09c1d54bb61f1e49db5943d13293b31c102",
+        "measurementSha256": "829374029fc0454f7f180f35a47ac09c1d54bb61f1e49db5943d13293b31c102",
+        "resources": {
+          "pro:slot": 1
+        },
+        "estimatedMs": 60,
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false
+      },
+      {
+        "id": "shard-02",
+        "worker": "air",
+        "start": 672,
+        "count": 96,
+        "stageId": "gradient-air",
+        "stageWork": "warpfield-full-model-fleet",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "ebe5faa4f57bca70e990dbe727ca28206705e6dd",
+        "observationSha256": "30e41d5647be1d2467e6b45d4bb45af10f62557985b005048817b7da92e3e9e1",
+        "measurementSha256": "30e41d5647be1d2467e6b45d4bb45af10f62557985b005048817b7da92e3e9e1",
+        "resources": {
+          "air:slot": 1
+        },
+        "estimatedMs": 18,
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false
+      }
+    ]
+  }
+}

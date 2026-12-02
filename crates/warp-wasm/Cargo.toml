@@ -1,0 +1,10 @@
+[package]
+name = "warp-wasm"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+warp-core = { path = "../warp-core" }
+warp-atlas = { path = "../warp-atlas" }

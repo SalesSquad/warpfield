@@ -1,0 +1,11 @@
+{
+  "schema": "warpfield.atlas.joint-browser/v1",
+  "verified": true,
+  "flightDigest": "36f3596972efa2d6",
+  "residentFlightTicks": 207,
+  "linkedGroundCalls": 3,
+  "verifiedArrivalAfterReload": true,
+  "duplicateDispatchDisabled": true,
+  "errors": [],
+  "qualification": "Actual desktop Chromium with SwiftShader; local journal replay, not joint continuous collision or physical GPU qualification."
+}

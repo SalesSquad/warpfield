@@ -1,0 +1,24 @@
+{
+  "schema": "warpfield.v3.common-eval.v1",
+  "checkpointSha256": "65f8ac4fd8398c3dd73efadd0c794ea3dfbe7b73a6efc10485b001b3ef7d2a90",
+  "checkpointStep": 2000,
+  "parameters": 4869376,
+  "metrics": {
+    "syntheticHeldoutRows": 256,
+    "navigation": 163,
+    "exactTypedPlan": 0.37423312883435583,
+    "nonAbstainAxisMood": 0.32231404958677684,
+    "axisCases": 121,
+    "abstainRecall": 0.6904761904761905,
+    "abstainCases": 42,
+    "logCountAccuracy": 0.7543859649122807,
+    "logCases": 57,
+    "missionCases": 36,
+    "missionExactPlan": 0.05555555555555555,
+    "teacherForcedTokenAccuracy": 0.9286328460877042,
+    "teacherForcedLoss": 0.22264510138597213,
+    "fixtureSha256": "6c0cfb7542fc023f2e8425e49d9eab8b74a1997c14afa722bb744533bb80cb8e"
+  },
+  "seconds": 46.99931722400106,
+  "qualification": "Original V3 code on common synthetic fixture, no live training mutation."
+}

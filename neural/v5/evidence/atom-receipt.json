@@ -1,0 +1,396 @@
+{
+  "schema": "warpfield.v5.atom-composition.v1",
+  "sourceSha": "0332009be7bf755e62173351741b022b92813d0d",
+  "trainingRows": 15102,
+  "cleanRows": 1988,
+  "trainSha256": "21a78cd2b1806642c156f15687811453f0696bfc3175bd38416766fee8b69cc2",
+  "validationSha256": "01536d6e1290c893dd60b2f9b219d1598a40abe728ddcf394e6e4285765248f2",
+  "parameters": 224213,
+  "teacherRevision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "results": {
+    "supervised": {
+      "training": {
+        "steps": 1500,
+        "selectedStep": 900,
+        "threshold": 0.0,
+        "validation": {
+          "rows": 1500,
+          "navCount": 917,
+          "missionCount": 223,
+          "logCount": 360,
+          "exactTypedPlan": 0.5747001090512541,
+          "nonAbstainAxisMood": 0.7029972752043597,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 29,
+          "missionExactPlan": 0.18385650224215247,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            0.9683751363140676,
+            0.8833151581243184,
+            0.8604143947655398,
+            0.9738276990185387,
+            0.7688113413304253,
+            0.7808069792802618,
+            0.9912758996728462
+          ],
+          "wholeSuiteExact": 0.6186666666666667
+        },
+        "history": [
+          {
+            "step": 100,
+            "loss": 0.19454693794250488,
+            "bestObjective": 0.3705542053195495
+          },
+          {
+            "step": 200,
+            "loss": 0.0123728197067976,
+            "bestObjective": 0.3705542053195495
+          },
+          {
+            "step": 300,
+            "loss": 0.00541714346036315,
+            "bestObjective": 0.3705542053195495
+          },
+          {
+            "step": 400,
+            "loss": 0.002620656741783023,
+            "bestObjective": 0.37328048667178504
+          },
+          {
+            "step": 500,
+            "loss": 0.0019251856720075011,
+            "bestObjective": 0.3787330493762562
+          },
+          {
+            "step": 600,
+            "loss": 0.0014855593908578157,
+            "bestObjective": 0.3787330493762562
+          },
+          {
+            "step": 700,
+            "loss": 0.0012170941336080432,
+            "bestObjective": 0.3787330493762562
+          },
+          {
+            "step": 800,
+            "loss": 0.0007328478386625648,
+            "bestObjective": 0.3787330493762562
+          },
+          {
+            "step": 900,
+            "loss": 0.000884250970557332,
+            "bestObjective": 0.3792783056467033
+          },
+          {
+            "step": 1000,
+            "loss": 0.0007553644827567041,
+            "bestObjective": 0.3792783056467033
+          },
+          {
+            "step": 1100,
+            "loss": 0.0006349215982481837,
+            "bestObjective": 0.3792783056467033
+          },
+          {
+            "step": 1200,
+            "loss": 0.00046605090028606355,
+            "bestObjective": 0.3792783056467033
+          },
+          {
+            "step": 1300,
+            "loss": 0.0004577545332722366,
+            "bestObjective": 0.3792783056467033
+          },
+          {
+            "step": 1400,
+            "loss": 0.000653331633657217,
+            "bestObjective": 0.3792783056467033
+          },
+          {
+            "step": 1500,
+            "loss": 0.0006554611609317362,
+            "bestObjective": 0.3792783056467033
+          }
+        ]
+      },
+      "artifact": {
+        "sha256": "2a0d9a54e626f62da776d4ca7b5cfa4c929da44d298b4e83e7c298dfbe777a6b",
+        "bytes": 1196412
+      },
+      "suites": {
+        "common_development": {
+          "fixtureSha256": "6c0cfb7542fc023f2e8425e49d9eab8b74a1997c14afa722bb744533bb80cb8e",
+          "metrics": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7055214723926381,
+            "nonAbstainAxisMood": 0.7355371900826446,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 4,
+            "missionExactPlan": 0.25,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9754601226993865,
+              0.9570552147239264,
+              0.8588957055214724,
+              0.9141104294478528,
+              0.8404907975460123,
+              0.9754601226993865,
+              0.9877300613496932
+            ],
+            "wholeSuiteExact": 0.70703125
+          }
+        },
+        "authored_challenge": {
+          "fixtureSha256": "02b7929c74252fd2017aa678ad8ccff73337e4dc8fe21b0f7dae1fc25e750cfa",
+          "metrics": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.5952380952380952,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.7777777777777778,
+            "wrongClearOnAbstain": 2,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9523809523809523,
+              0.9047619047619048,
+              0.8809523809523809,
+              0.9047619047619048,
+              0.8571428571428571,
+              0.9285714285714286,
+              1.0
+            ],
+            "wholeSuiteExact": 0.6491228070175439
+          }
+        },
+        "new_compositions": {
+          "fixtureSha256": "af9cc69d005f3ce43babbd7c0492aa116aa5cf662934df8f67759c33781b6e56",
+          "metrics": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7106109324758842,
+            "nonAbstainAxisMood": 0.740041928721174,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 11,
+            "missionExactPlan": 0.31788079470198677,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9823151125401929,
+              0.9340836012861736,
+              0.864951768488746,
+              0.954983922829582,
+              0.8392282958199357,
+              0.9646302250803859,
+              0.9871382636655949
+            ],
+            "wholeSuiteExact": 0.717
+          }
+        }
+      }
+    },
+    "distilled": {
+      "training": {
+        "steps": 1500,
+        "selectedStep": 1300,
+        "threshold": 0.0,
+        "validation": {
+          "rows": 1500,
+          "navCount": 917,
+          "missionCount": 223,
+          "logCount": 360,
+          "exactTypedPlan": 0.5910577971646674,
+          "nonAbstainAxisMood": 0.6948228882833788,
+          "abstainRecall": 1.0,
+          "wrongClearOnAbstain": 0,
+          "falseAbstain": 0,
+          "missionExactPlan": 0.3004484304932735,
+          "logCountAccuracy": 1.0,
+          "fieldAccuracy": [
+            1.0,
+            0.8898582333696837,
+            0.8702290076335878,
+            0.9541984732824428,
+            0.7415485278080698,
+            0.8462377317339149,
+            1.0
+          ],
+          "wholeSuiteExact": 0.646
+        },
+        "history": [
+          {
+            "step": 100,
+            "loss": 0.8021722435951233,
+            "bestObjective": 0.25791110611224943
+          },
+          {
+            "step": 200,
+            "loss": 0.4098818004131317,
+            "bestObjective": 0.36891843650820816
+          },
+          {
+            "step": 300,
+            "loss": 0.3940025866031647,
+            "bestObjective": 0.4170941508428244
+          },
+          {
+            "step": 400,
+            "loss": 0.3654209077358246,
+            "bestObjective": 0.43181607014489637
+          },
+          {
+            "step": 500,
+            "loss": 0.33583176136016846,
+            "bestObjective": 0.43181607014489637
+          },
+          {
+            "step": 600,
+            "loss": 0.3237268328666687,
+            "bestObjective": 0.43236132641534347
+          },
+          {
+            "step": 700,
+            "loss": 0.3291241228580475,
+            "bestObjective": 0.43236132641534347
+          },
+          {
+            "step": 800,
+            "loss": 0.3083608150482178,
+            "bestObjective": 0.43236132641534347
+          },
+          {
+            "step": 900,
+            "loss": 0.3096309006214142,
+            "bestObjective": 0.4446626012880762
+          },
+          {
+            "step": 1000,
+            "loss": 0.3209417760372162,
+            "bestObjective": 0.4446626012880762
+          },
+          {
+            "step": 1100,
+            "loss": 0.32348236441612244,
+            "bestObjective": 0.4446626012880762
+          },
+          {
+            "step": 1200,
+            "loss": 0.29359468817710876,
+            "bestObjective": 0.4452078575585233
+          },
+          {
+            "step": 1300,
+            "loss": 0.27716922760009766,
+            "bestObjective": 0.4457531138289705
+          },
+          {
+            "step": 1400,
+            "loss": 0.3184419572353363,
+            "bestObjective": 0.4457531138289705
+          },
+          {
+            "step": 1500,
+            "loss": 0.3257491886615753,
+            "bestObjective": 0.4457531138289705
+          }
+        ]
+      },
+      "artifact": {
+        "sha256": "73f9ea49d0cd8a1cce8f305803d185948ffa4b08238931adce548c9e380579b3",
+        "bytes": 1196412
+      },
+      "suites": {
+        "common_development": {
+          "fixtureSha256": "6c0cfb7542fc023f2e8425e49d9eab8b74a1997c14afa722bb744533bb80cb8e",
+          "metrics": {
+            "rows": 256,
+            "navCount": 163,
+            "missionCount": 36,
+            "logCount": 57,
+            "exactTypedPlan": 0.7239263803680982,
+            "nonAbstainAxisMood": 0.71900826446281,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.5555555555555556,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9693251533742331,
+              0.8588957055214724,
+              0.901840490797546,
+              0.8711656441717791,
+              0.9141104294478528,
+              1.0
+            ],
+            "wholeSuiteExact": 0.76171875
+          }
+        },
+        "authored_challenge": {
+          "fixtureSha256": "02b7929c74252fd2017aa678ad8ccff73337e4dc8fe21b0f7dae1fc25e750cfa",
+          "metrics": {
+            "rows": 57,
+            "navCount": 42,
+            "missionCount": 6,
+            "logCount": 9,
+            "exactTypedPlan": 0.6190476190476191,
+            "nonAbstainAxisMood": 0.6666666666666666,
+            "abstainRecall": 0.8888888888888888,
+            "wrongClearOnAbstain": 1,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.3333333333333333,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              0.9761904761904762,
+              0.8809523809523809,
+              0.8571428571428571,
+              0.9047619047619048,
+              0.8809523809523809,
+              0.9523809523809523,
+              1.0
+            ],
+            "wholeSuiteExact": 0.6491228070175439
+          }
+        },
+        "new_compositions": {
+          "fixtureSha256": "af9cc69d005f3ce43babbd7c0492aa116aa5cf662934df8f67759c33781b6e56",
+          "metrics": {
+            "rows": 1000,
+            "navCount": 622,
+            "missionCount": 151,
+            "logCount": 227,
+            "exactTypedPlan": 0.7684887459807074,
+            "nonAbstainAxisMood": 0.7987421383647799,
+            "abstainRecall": 1.0,
+            "wrongClearOnAbstain": 0,
+            "falseAbstain": 0,
+            "missionExactPlan": 0.609271523178808,
+            "logCountAccuracy": 1.0,
+            "fieldAccuracy": [
+              1.0,
+              0.9598070739549839,
+              0.8954983922829582,
+              0.9453376205787781,
+              0.887459807073955,
+              0.9196141479099679,
+              0.9967845659163987
+            ],
+            "wholeSuiteExact": 0.797
+          }
+        }
+      }
+    }
+  },
+  "seconds": 74.58211923399904,
+  "qualification": "Two matched own-weight arms; E5 is training-only in distilled arm. Handwritten V4 scope grammar and grounded log copy, not pure learned full-input planning. All suites synthetic or agent-authored; no general language or deployment qualification."
+}

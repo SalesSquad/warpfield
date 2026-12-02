@@ -1,0 +1,81 @@
+{
+  "batch" : 128,
+  "decoderTokens" : 68,
+  "encoderMeanMillisecondsANEAllowed" : 0.32405139999999999,
+  "encoderMeanMillisecondsCPUOnly" : 0.27737431666666662,
+  "maxLogitErrorVsCPUCoreML" : 0,
+  "maxLogitErrorVsMLX" : 0.0386505126953125,
+  "placementPlan" : {
+    "decoder" : [
+      {
+        "op" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.conv",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.relu",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.conv",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      }
+    ],
+    "encoder" : [
+      {
+        "op" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.conv",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.relu",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.conv",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.relu",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.conv",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      },
+      {
+        "op" : "ios18.cast",
+        "preferred" : "<MLCPUComputeDevice>",
+        "supported" : "<MLCPUComputeDevice>,<MLNeuralEngineComputeDevice>"
+      }
+    ]
+  },
+  "qualification" : "Core ML plan preferred device is not hardware counter evidence.",
+  "schema" : "warpfield.coreml.batch.v1"
+}

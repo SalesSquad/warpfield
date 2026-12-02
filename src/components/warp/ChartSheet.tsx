@@ -94,7 +94,9 @@ export function ChartSheet({
             ))}
           </ul>
         ) : (
-          <p className="chart-empty">Fly, then ask Grok for a sector. Only those places are written here.</p>
+          <p className="chart-empty">
+            Fly, then ask navigation for a sector. Only those places are written here.
+          </p>
         )}
         {entry ? <p className="chart-entry">{entry}</p> : null}
         {error ? (

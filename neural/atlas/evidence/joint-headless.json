@@ -1,0 +1,186 @@
+{
+  "schema": "warpfield.atlas.joint-qualification/v1",
+  "baseSource": "1529eb8a1bfc1ef324ba901951f197eafb1c8872",
+  "host": "MacBook Pro Apple Silicon",
+  "focusedTests": 5,
+  "scriptTests": 197,
+  "typescriptTests": 92,
+  "lintErrors": 0,
+  "lintWarnings": 5,
+  "typecheck": "pass",
+  "build": "pass",
+  "flightReplayAcrossBatchSizes": [
+    7,
+    120
+  ],
+  "flightTicks": 415,
+  "residentTicksDuringFlight": 207,
+  "interruptedResumeCut": 180,
+  "results": {
+    "MATCHING": {
+      "cases": 512,
+      "wins": 182,
+      "ties": 330,
+      "estimatedDistanceSavedMm": 2642726,
+      "qualification": "Synthetic cost-model cases, not actual path-length or travel-time gain."
+    },
+    "RESIDENT_RESULT": {
+      "id": "call-1",
+      "agent": 1,
+      "poiId": "market-2",
+      "tick": 0,
+      "deadline": 2400,
+      "code": 0,
+      "status": "arrived",
+      "observed": {
+        "tick": 93,
+        "eventTick": 92,
+        "position": [
+          14.3017,
+          2.0039,
+          6.5748
+        ],
+        "distance": 4.292517256745039e-05
+      }
+    },
+    "GROUND_EXPEDITION": {
+      "assigned": [
+        {
+          "assignment": {
+            "agent": 1,
+            "poiId": "barn",
+            "estimateMm": 5259
+          },
+          "task": {
+            "id": "call-3",
+            "agent": 1,
+            "poiId": "barn",
+            "tick": 222,
+            "deadline": 2622,
+            "code": 0,
+            "status": "traveling",
+            "survey": {
+              "missionId": "mission-1",
+              "flightDigest": "36f3596972efa2d6"
+            }
+          }
+        },
+        {
+          "assignment": {
+            "agent": 5,
+            "poiId": "berries-1",
+            "estimateMm": 46663
+          },
+          "task": {
+            "id": "call-4",
+            "agent": 5,
+            "poiId": "berries-1",
+            "tick": 222,
+            "deadline": 2622,
+            "code": 0,
+            "status": "traveling",
+            "survey": {
+              "missionId": "mission-1",
+              "flightDigest": "36f3596972efa2d6"
+            }
+          }
+        },
+        {
+          "assignment": {
+            "agent": 7,
+            "poiId": "berries-2",
+            "estimateMm": 22940
+          },
+          "task": {
+            "id": "call-5",
+            "agent": 7,
+            "poiId": "berries-2",
+            "tick": 222,
+            "deadline": 2622,
+            "code": 0,
+            "status": "traveling",
+            "survey": {
+              "missionId": "mission-1",
+              "flightDigest": "36f3596972efa2d6"
+            }
+          }
+        }
+      ],
+      "h": [
+        {
+          "id": "call-3",
+          "agent": 1,
+          "poiId": "barn",
+          "tick": 222,
+          "deadline": 2622,
+          "code": 0,
+          "status": "arrived",
+          "survey": {
+            "missionId": "mission-1",
+            "flightDigest": "36f3596972efa2d6"
+          },
+          "observed": {
+            "tick": 313,
+            "eventTick": 312,
+            "position": [
+              26.081,
+              2.1834,
+              19.4168
+            ],
+            "distance": 4.6189400568425226e-05
+          }
+        },
+        {
+          "id": "call-4",
+          "agent": 5,
+          "poiId": "berries-1",
+          "tick": 222,
+          "deadline": 2622,
+          "code": 0,
+          "status": "arrived",
+          "survey": {
+            "missionId": "mission-1",
+            "flightDigest": "36f3596972efa2d6"
+          },
+          "observed": {
+            "tick": 954,
+            "eventTick": 953,
+            "position": [
+              21.9529,
+              1.8387,
+              -41.669
+            ],
+            "distance": 6.516985822560764e-05
+          }
+        },
+        {
+          "id": "call-5",
+          "agent": 7,
+          "poiId": "berries-2",
+          "tick": 222,
+          "deadline": 2622,
+          "code": 0,
+          "status": "arrived",
+          "survey": {
+            "missionId": "mission-1",
+            "flightDigest": "36f3596972efa2d6"
+          },
+          "observed": {
+            "tick": 568,
+            "eventTick": 567,
+            "position": [
+              36.6661,
+              2.2786,
+              -6.2117
+            ],
+            "distance": 1.1965942601985414e-05
+          }
+        }
+      ],
+      "residentHash": "da7f9ce98c177230",
+      "flightHash": "36f3596972efa2d6",
+      "tick": 1062
+    }
+  },
+  "qualification": "Actual original flight and resident WASM. Assignment optimality on synthetic Euclidean estimates; actual resident arrivals verified separately. Local replay integrity only; no continuous dynamic collisions, external Chibi or deployment claim."
+}

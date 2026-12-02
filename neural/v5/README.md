@@ -1,0 +1,9 @@
+# V5: own-weight compositional neural planner
+
+The new model learns context, corrections, relative controls and multi-leg typed outputs from full utterances. Punctuation supplies only chunk boundaries; there is no hand-written semantic scope classifier in the learned path. A character ngram encoder, context mixer, learned field queries and typed heads replace byte-autoregressive action generation. Optional frozen E5 semantic feature distillation is training-only. Model inference uses only our learned weights. Log counts are copied from supplied chart facts. The previous grammar + E5 and character baselines are compared with the same training lexicon. Keep V3/V4 history and evaluate independently before promotion.
+
+Training and validation lexical atoms are separated. Evaluation includes V4 development and authored challenge plus another 1000 synthetic compositions. This is not a blind human-language benchmark. Existing long-run V3 jobs remain separate. No new runtime or cloud infrastructure. Run with the existing V3/V4 source modules on PYTHONPATH and the original locally cached E5 model. Store source-pinned trained weights and receipts in the existing project. No external API dependency.
+
+## V5.1 semantic atom student
+
+Uses a separate own-weight semantic classifier, train-only orthographic/wrapper augmentation and a fixed typed composer derived from V4. Two matched student arms (supervised and training-only frozen-E5 distillation) are selected on the same held-out training lexicon. No external model at inference. The grammar is explicitly handcrafted; do not compare this as pure learned scope parsing. Preserve the direct learned V5 planner as a separate comparator. The JavaScript atom runtime and research WASM pilot consume the same exported artifact. No product promotion absent independent quality evidence.

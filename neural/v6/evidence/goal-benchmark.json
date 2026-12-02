@@ -1,0 +1,74 @@
+{
+  "schema": "warpfield.v6.goal-benchmark.v1",
+  "wasmSha256": "14f639d69efbd23e26990d462d6e9dd6f76bd4f1261f6dab0a3dcd9e92679402",
+  "seed": 20261251,
+  "count": 1024,
+  "parity": 1024,
+  "isolated": 46699,
+  "boundChecks": 46699,
+  "results": {
+    "reference": {
+      "goals": 1024,
+      "meanTicks": 127.93359375,
+      "meanSpeculativeTicks": 3474.0185546875,
+      "meanPlanningMs": 9.717111495117138,
+      "p95ReplanMs": 17.163666000000376,
+      "replans": 1024
+    },
+    "exact": {
+      "goals": 1024,
+      "meanTicks": 127.93359375,
+      "meanSpeculativeTicks": 1695.8310546875,
+      "meanPlanningMs": 0.7324736884765752,
+      "p95ReplanMs": 1.527749999999287,
+      "replans": 1024
+    },
+    "static": {
+      "goals": 1024,
+      "meanTicks": 137.2783203125,
+      "meanSpeculativeTicks": 0,
+      "meanPlanningMs": 0,
+      "p95ReplanMs": 0,
+      "replans": 0
+    },
+    "learned": {
+      "goals": 1024,
+      "meanTicks": 131.6142578125,
+      "meanSpeculativeTicks": 0,
+      "meanPlanningMs": 0.14559644628908847,
+      "p95ReplanMs": 0.20325000000002547,
+      "replans": 1024
+    },
+    "k5": {
+      "goals": 1024,
+      "meanTicks": 120.3046875,
+      "meanSpeculativeTicks": 27967.5595703125,
+      "meanPlanningMs": 11.870246396484298,
+      "p95ReplanMs": 1.187791999998808,
+      "replans": 25031
+    },
+    "k10": {
+      "goals": 1024,
+      "meanTicks": 120.0458984375,
+      "meanSpeculativeTicks": 14394.6162109375,
+      "meanPlanningMs": 6.112581558593904,
+      "p95ReplanMs": 1.2044580000001588,
+      "replans": 12805
+    },
+    "k20": {
+      "goals": 1024,
+      "meanTicks": 121.2451171875,
+      "meanSpeculativeTicks": 7640.62109375,
+      "meanPlanningMs": 3.2590672607422357,
+      "p95ReplanMs": 1.2090830000015558,
+      "replans": 6799
+    }
+  },
+  "planningSpeedup": 13.266157744624426,
+  "axisAlignedOptimal": {
+    "cases": 128,
+    "meanTicks": 69.859375,
+    "qualification": "Exact tick lower bound and feasible integer speed profile from rest, along initial negative Z, no boost; not arbitrary 3D global optimum."
+  },
+  "qualification": "Full ECS reference and shared numerical Rust speculation use same 13 controllers; exact finite-family optimum. Node WASM timings, not browser or slowest-device guarantees."
+}

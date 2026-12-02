@@ -1,0 +1,16 @@
+{
+  "schema": "warpfield.v6.verification.v1",
+  "rustc": "1.98.1",
+  "host": "MacBook Pro Apple Silicon",
+  "rustTests": 27,
+  "scriptTests": 197,
+  "typescriptTests": 84,
+  "lint": "pass, warnings retained",
+  "typecheck": "pass",
+  "build": "pass",
+  "browserE2E": "not_verified",
+  "sealedSyntheticRejection": "pass",
+  "model": "random arm selected on lexical validation, no human qualification",
+  "wasmSha256": "14f639d69efbd23e26990d462d6e9dd6f76bd4f1261f6dab0a3dcd9e92679402",
+  "weightsSha256": "ec32e7509df36fe236228dfcd81549000b10a94cf8cf7a1f9bbfcc128404a79f"
+}

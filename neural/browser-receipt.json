@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "clearance": {
+    "sector": "Frost Horizon",
+    "line": "Flight path plotted for Frost Horizon.",
+    "mood": "ice"
+  },
+  "motion": {
+    "id": "motion-1",
+    "status": "scheduled",
+    "x": -0.65,
+    "y": 0.55,
+    "durationSeconds": 8,
+    "startedAtSeconds": 0.4577999999910594,
+    "endedAtSeconds": null
+  },
+  "model": {
+    "model": "warpfield-neural-v2",
+    "backend": "browser-cpu",
+    "confidence": 0.9998920225880744
+  },
+  "log": "Flight recorded 1 sector arrivals. Recent sectors: Frost Horizon.",
+  "logModel": {
+    "model": "warpfield-neural-v2",
+    "backend": "browser-cpu"
+  },
+  "providerRequests": 0,
+  "chartPlaces": 1,
+  "pageErrors": []
+}

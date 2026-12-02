@@ -1,9 +1,35 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import { Volume2, VolumeX, Zap } from "lucide-react";
-import { requestClearance, writeFlightLog } from "@/lib/clearance";
+import { FlightAuthority, type AuthorityPose } from "@/lib/authority/runtime";
+import authorityUrl from "@/lib/authority/warp_core.wasm?url";
+import { requestClearance, writeFlightLog, speakLocally } from "@/lib/clearance";
 import { isGrokEmbedderOrigin } from "@/lib/preview-embedder-origin";
-import { PROTOCOL, parseCommand, type AgentPose, type AgentResult } from "@/agent/protocol";
+import { AgentGateway, type AgentExecutionContext } from "@/agent/gateway";
+import {
+  AGENT_DESCRIPTOR,
+  PROTOCOL,
+  PROTOCOL_V2,
+  parseCommand,
+  type AgentCommand,
+  type AgentMotionReceipt,
+  type AgentPose,
+  type AgentResult,
+} from "@/agent/protocol";
 import { AgentSheet } from "./AgentSheet";
+import { PlanSheet } from "./PlanSheet";
+import type {
+  PreviewSpec,
+  PreviewTicket,
+  ExactMissionReceipt,
+} from "@/lib/authority/preview-types";
 import { ChartSheet } from "./ChartSheet";
 import { FlightRecorder, type Mood } from "./chart";
 import { starCount } from "./motion";
@@ -21,9 +47,23 @@ type Engine = {
   setMuted: (on: boolean) => void;
   setMood: (mood: Mood) => void;
   getMood: () => Mood;
-  setAutopilot: (x: number, y: number, seconds: number) => void;
+  setAutopilot: (
+    x: number,
+    y: number,
+    seconds: number,
+  ) => {
+    id: string;
+    receipt: AgentMotionReceipt;
+    done: Promise<AgentMotionReceipt>;
+  };
+  releaseAutopilot: () => AgentMotionReceipt | null;
+  getAutopilotReceipt: (id: string) => AgentMotionReceipt | null;
   setInputPaused: (on: boolean) => void;
   getPose: () => { yaw: number; pitch: number; warp: number };
+  getAuthority: () => AuthorityPose;
+  setPlanPaused: (on: boolean) => void;
+  previewPlan: (spec: PreviewSpec) => PreviewTicket;
+  confirmPlan: (id: string) => Promise<ExactMissionReceipt>;
   getHeading: () => number;
   getWarp: () => number;
   unlockAudio: () => void;
@@ -55,14 +95,22 @@ function persist(next: Settings): void {
   }
 }
 
-function playMp3(b64: string, holder: { current: HTMLAudioElement | null }): void {
-  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-  holder.current?.pause();
-  const audio = new Audio(url);
-  holder.current = audio;
-  audio.onended = () => URL.revokeObjectURL(url);
-  void audio.play().catch(() => URL.revokeObjectURL(url));
+let requestSequence = 0;
+
+function newRequestId(prefix: string): string {
+  const uuid = globalThis.crypto?.randomUUID?.();
+  if (uuid) return `${prefix}-${uuid}`;
+  requestSequence += 1;
+  return `${prefix}-${Date.now().toString(36)}-${requestSequence.toString(36)}`;
+}
+
+function scopedServerRequestId(context: AgentExecutionContext | undefined): string {
+  if (!context) return newRequestId("legacy");
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < context.origin.length; index += 1) {
+    hash = Math.imul(hash ^ context.origin.charCodeAt(index), 0x01000193);
+  }
+  return `${(hash >>> 0).toString(16).padStart(8, "0")}-${context.requestId}`.slice(0, 80);
 }
 
 export function Warpfield() {
@@ -71,15 +119,27 @@ export function Warpfield() {
   const readoutRef = useRef<HTMLSpanElement>(null);
   const engineRef = useRef<Engine | null>(null);
   const recorderRef = useRef<FlightRecorder | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const chartOpenRef = useRef(false);
   const overlayRef = useRef(false);
   const busyRef = useRef(false);
+  const executeCommandRef = useRef<
+    (command: AgentCommand, context?: AgentExecutionContext) => Promise<AgentResult>
+  >(async () => ({
+    ok: false,
+    protocol: PROTOCOL,
+    error: "The ship is not ready.",
+  }));
   const executeRef = useRef<(command: unknown) => Promise<AgentResult>>(async () => ({
     ok: false,
     protocol: PROTOCOL,
     error: "The ship is not ready.",
   }));
+  const gatewayRef = useRef<AgentGateway | null>(null);
+  if (!gatewayRef.current) {
+    gatewayRef.current = new AgentGateway((command, context) =>
+      executeCommandRef.current(command, context),
+    );
+  }
 
   const [speed, setSpeed] = useState(DEFAULTS.speed);
   const [density, setDensity] = useState(DEFAULTS.density);
@@ -97,16 +157,22 @@ export function Warpfield() {
   const [txOn, setTxOn] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planPrior, setPlanPrior] = useState([1, 1, 0, 1, 0, 2]);
+  const closePlan = useCallback(() => {
+    engineRef.current?.setPlanPaused(false);
+    setPlanOpen(false);
+  }, []);
   const [chartRev, setChartRev] = useState(0);
   const [ready, setReady] = useState(false);
   const [logError, setLogError] = useState("");
 
   useEffect(() => {
-    engineRef.current?.setInputPaused(chartOpen || agentOpen);
-  }, [chartOpen, agentOpen]);
+    engineRef.current?.setInputPaused(chartOpen || agentOpen || planOpen);
+  }, [chartOpen, agentOpen, planOpen]);
 
   chartOpenRef.current = chartOpen;
-  overlayRef.current = chartOpen || agentOpen;
+  overlayRef.current = chartOpen || agentOpen || planOpen;
   latchedRef.current = latched;
   settingsRef.current = { speed, density, muted };
   busyRef.current = busy;
@@ -118,7 +184,7 @@ export function Warpfield() {
     setMuted(saved.muted);
     const recorder = FlightRecorder.load();
     recorderRef.current = recorder;
-    setReady(true);
+    setReady(false);
 
     const stage = stageRef.current;
     const canvas = canvasRef.current;
@@ -142,8 +208,7 @@ export function Warpfield() {
       last = now;
       if (dt > 0.05) dt = 0.05;
       if (dt <= 0) return;
-      const pose = engine.getPose();
-      const grew = book.step(dt, pose.yaw, pose.pitch, pose.warp);
+      const grew = book.recordAuthority(dt, engine.getAuthority().position);
       if (grew && chartOpenRef.current) setChartRev((n) => n + 1);
       if (book.dirty && now - saveAt > 2500) {
         saveAt = now;
@@ -155,21 +220,32 @@ export function Warpfield() {
       const { WarpEngine } = await import("./engine");
       if (dead) return;
       try {
+        const authority = await FlightAuthority.load(authorityUrl);
+        if (dead) return;
         const engine = new WarpEngine(canvas, {
+          authority,
           stage,
           readout,
           cruise: saved.speed,
           density: starCount(saved.density),
           muted: saved.muted,
           reduced,
-          onError: (message) => setGlError(message),
+          onError: (message) => {
+            engineRef.current = null;
+            setReady(false);
+            setGlError(message);
+          },
         });
         engineRef.current = engine;
         engine.setInputPaused(overlayRef.current);
         engine.start();
+        setReady(true);
         raf = requestAnimationFrame(track);
       } catch (err) {
-        if (!dead) setGlError(err instanceof Error ? err.message : "WebGL unavailable");
+        if (!dead) {
+          setReady(false);
+          setGlError(err instanceof Error ? err.message : "WebGL unavailable");
+        }
       }
     })();
 
@@ -177,7 +253,7 @@ export function Warpfield() {
       dead = true;
       window.clearTimeout(hintTimer);
       cancelAnimationFrame(raf);
-      audioRef.current?.pause();
+      window.speechSynthesis?.cancel();
       recorderRef.current?.save();
       engineRef.current?.dispose();
       engineRef.current = null;
@@ -225,6 +301,7 @@ export function Warpfield() {
       boost: latchedRef.current,
       muted: settingsRef.current.muted,
       mood: engine.getMood(),
+      authority: engine.getAuthority(),
     };
   }
 
@@ -243,21 +320,35 @@ export function Warpfield() {
     };
   }
 
-  async function runClearance(nextWish: string): Promise<AgentResult> {
-    if (busyRef.current) return { ok: false, protocol: PROTOCOL, error: "Give the channel a second." };
+  async function runClearance(
+    nextWish: string,
+    spoken: boolean,
+    requestId = newRequestId("clearance"),
+  ): Promise<AgentResult> {
+    if (busyRef.current) {
+      return { ok: false, protocol: PROTOCOL, error: "Give the channel a second." };
+    }
     const engine = engineRef.current;
     const flight = recorderRef.current;
-    if (!engine || !flight) return { ok: false, protocol: PROTOCOL, error: "The ship is not ready." };
+    if (!engine || !flight) {
+      return { ok: false, protocol: PROTOCOL, error: "The ship is not ready." };
+    }
     busyRef.current = true;
     setBusy(true);
     setHintOn(false);
-    engine.unlockAudio();
+    if (spoken) engine.unlockAudio();
     try {
       const result = await requestClearance({
-        data: { wish: nextWish, warp: engine.getWarp(), heading: engine.getHeading() },
+        data: {
+          wish: nextWish,
+          warp: engine.getWarp(),
+          heading: engine.getHeading(),
+          requestId,
+          spoken,
+        },
       });
       if (!result.ok || !("sector" in result)) {
-        const error = result.ok ? "Grok answered in a form I could not fly." : result.error;
+        const error = result.ok ? "Navigation answered in a form I could not fly." : result.error;
         setSector("No clearance");
         setLine(error);
         setTxOn(true);
@@ -268,15 +359,22 @@ export function Warpfield() {
       setTxOn(true);
       engine.setMood(result.mood);
       flight.setMood(result.mood);
-      flight.dropPlace(result.sector, result.line, result.mood);
-      engine.setAutopilot(result.steerX, result.steerY, 8);
-      setChartRev((n) => n + 1);
-      if (result.audioBase64 && !settingsRef.current.muted) playMp3(result.audioBase64, audioRef);
+      const motion = engine.setAutopilot(result.steerX, result.steerY, 8);
+      void motion.done.then((receipt) => {
+        if (receipt.status !== "completed") return;
+        flight.recordAuthority(0, engine.getAuthority().position);
+        if (!receipt.authority?.endPosition) return;
+        flight.dropPlace(result.sector, result.line, result.mood, receipt.authority.endPosition);
+        setChartRev((n) => n + 1);
+      });
+      if (spoken && !settingsRef.current.muted) speakLocally(result.line);
       return {
         ok: true,
         protocol: PROTOCOL,
         pose: readPose() ?? undefined,
+        motion: motion.receipt,
         clearance: { sector: result.sector, line: result.line, mood: result.mood },
+        modelEvidence: result.evidence,
         chart: chartPayload(),
       };
     } catch {
@@ -290,29 +388,46 @@ export function Warpfield() {
     }
   }
 
-  async function runLog(): Promise<AgentResult> {
-    if (busyRef.current) return { ok: false, protocol: PROTOCOL, error: "Give the channel a second." };
+  async function runLog(spoken: boolean, requestId = newRequestId("log")): Promise<AgentResult> {
+    if (busyRef.current) {
+      return { ok: false, protocol: PROTOCOL, error: "Give the channel a second." };
+    }
     const flight = recorderRef.current;
     const engine = engineRef.current;
-    if (!flight) return { ok: false, protocol: PROTOCOL, error: "The ship is not ready." };
+    if (!flight) {
+      return { ok: false, protocol: PROTOCOL, error: "The ship is not ready." };
+    }
     if (flight.samples.length < 2) {
-      return { ok: false, protocol: PROTOCOL, error: "Fly first. The log is written from the trace." };
+      return {
+        ok: false,
+        protocol: PROTOCOL,
+        error: "Fly first. The log is written from the trace.",
+      };
     }
     busyRef.current = true;
     setBusy(true);
     setLogError("");
-    engine?.unlockAudio();
+    if (spoken) engine?.unlockAudio();
     try {
-      const result = await writeFlightLog({ data: flight.brief() });
+      const result = await writeFlightLog({
+        data: { ...flight.brief(), requestId, spoken },
+      });
       if (!result.ok || !("entry" in result)) {
-        const error = result.ok ? "Grok answered in a form I could not keep." : result.error;
+        const error = result.ok ? "Navigation answered in a form I could not keep." : result.error;
         setLogError(error);
         return { ok: false, protocol: PROTOCOL, error };
       }
       flight.setEntry(result.entry);
       setChartRev((n) => n + 1);
-      if (result.audioBase64 && !settingsRef.current.muted) playMp3(result.audioBase64, audioRef);
-      return { ok: true, protocol: PROTOCOL, entry: result.entry, pose: readPose() ?? undefined, chart: chartPayload() };
+      if (spoken && !settingsRef.current.muted) speakLocally(result.entry);
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        entry: result.entry,
+        modelEvidence: result.evidence,
+        pose: readPose() ?? undefined,
+        chart: chartPayload(),
+      };
     } catch {
       setLogError("The channel dropped.");
       return { ok: false, protocol: PROTOCOL, error: "The channel dropped." };
@@ -324,80 +439,158 @@ export function Warpfield() {
 
   function ask(event: FormEvent) {
     event.preventDefault();
-    void runClearance(wish);
+    void runClearance(wish, true, newRequestId("ui-clearance"));
   }
 
   function writeLog() {
-    void runLog();
+    void runLog(true, newRequestId("ui-log"));
   }
 
-  executeRef.current = async (raw) => {
-    const parsed = parseCommand(raw);
-    if ("error" in parsed) return { ok: false, protocol: PROTOCOL, error: parsed.error };
+  executeCommandRef.current = async (parsed, context) => {
     const engine = engineRef.current;
     const flight = recorderRef.current;
-    if (!engine || !flight) return { ok: false, protocol: PROTOCOL, error: "The ship is not ready." };
-    if (parsed.op === "pose") return { ok: true, protocol: PROTOCOL, pose: readPose() ?? undefined };
-    if (parsed.op === "steer") {
-      engine.setAutopilot(parsed.x, parsed.y, parsed.seconds);
+    if (!engine || !flight) {
+      return { ok: false, protocol: PROTOCOL, error: "The ship is not ready." };
+    }
+    if (parsed.op === "pose") {
       return { ok: true, protocol: PROTOCOL, pose: readPose() ?? undefined };
     }
+    if (parsed.op === "steer") {
+      const handle = engine.setAutopilot(parsed.x, parsed.y, parsed.seconds);
+      const motion = parsed.wait ? await handle.done : handle.receipt;
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: readPose() ?? undefined,
+        motion,
+      };
+    }
     if (parsed.op === "release") {
-      engine.setAutopilot(0, 0, 0);
-      return { ok: true, protocol: PROTOCOL, pose: readPose() ?? undefined };
+      const motion = engine.releaseAutopilot();
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: readPose() ?? undefined,
+        ...(motion ? { motion } : {}),
+      };
     }
     if (parsed.op === "cruise") {
       setSpeed(parsed.value);
       settingsRef.current = { ...settingsRef.current, speed: parsed.value };
       commit({ ...settingsRef.current });
       const pose = readPose();
-      return { ok: true, protocol: PROTOCOL, pose: pose ? { ...pose, cruise: parsed.value } : undefined };
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: pose ? { ...pose, cruise: parsed.value } : undefined,
+      };
     }
     if (parsed.op === "boost") {
       latchedRef.current = parsed.on;
       setLatched(parsed.on);
       const pose = readPose();
-      return { ok: true, protocol: PROTOCOL, pose: pose ? { ...pose, boost: parsed.on } : undefined };
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: pose ? { ...pose, boost: parsed.on } : undefined,
+      };
     }
     if (parsed.op === "mute") {
       settingsRef.current = { ...settingsRef.current, muted: parsed.on };
       setMuted(parsed.on);
       commit({ ...settingsRef.current });
       const pose = readPose();
-      return { ok: true, protocol: PROTOCOL, pose: pose ? { ...pose, muted: parsed.on } : undefined };
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: pose ? { ...pose, muted: parsed.on } : undefined,
+      };
     }
     if (parsed.op === "chart") {
-      return { ok: true, protocol: PROTOCOL, pose: readPose() ?? undefined, chart: chartPayload() };
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: readPose() ?? undefined,
+        chart: chartPayload(),
+      };
     }
     if (parsed.op === "clear-chart") {
+      engine.releaseAutopilot();
       flight.clear();
+      flight.recordAuthority(0, engine.getAuthority().position);
       engine.setMood("amber");
       setLogError("");
       setSector("");
       setLine("");
       setTxOn(false);
       setChartRev((n) => n + 1);
-      return { ok: true, protocol: PROTOCOL, pose: readPose() ?? undefined, chart: chartPayload() };
+      return {
+        ok: true,
+        protocol: PROTOCOL,
+        pose: readPose() ?? undefined,
+        chart: chartPayload(),
+      };
     }
-    if (parsed.op === "clearance") return runClearance(parsed.wish);
-    return runLog();
+    const requestId = scopedServerRequestId(context);
+    if (parsed.op === "clearance") {
+      return runClearance(parsed.wish, parsed.speak, requestId);
+    }
+    return runLog(parsed.speak, requestId);
+  };
+
+  executeRef.current = async (raw) => {
+    const parsed = parseCommand(raw, { defaultSpeak: true });
+    if ("error" in parsed) {
+      return { ok: false, protocol: PROTOCOL, error: parsed.error };
+    }
+    return executeCommandRef.current(parsed);
   };
 
   useEffect(() => {
+    const gateway = gatewayRef.current;
+    if (!gateway) return;
     const api = {
       protocol: PROTOCOL,
+      protocols: AGENT_DESCRIPTOR.protocols,
+      ready: () => Boolean(engineRef.current),
       execute: (command: unknown) => executeRef.current(command),
+      executeV2: (envelope: unknown) => gateway.run(envelope, window.location.origin),
+      describe: () => AGENT_DESCRIPTOR,
     } as const;
     window.warpfield = api;
+
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; id?: unknown; command?: unknown } | null;
-      if (!data || data.type !== "warpfield.agent") return;
+      const data = event.data as {
+        type?: string;
+        id?: unknown;
+        command?: unknown;
+        envelope?: unknown;
+      } | null;
+      if (!data) return;
       if (event.origin !== window.location.origin && !isGrokEmbedderOrigin(event.origin)) return;
       const source = event.source;
       if (!source || !("postMessage" in source)) return;
-      void executeRef.current(data.command).then((result) => {
+
+      if (data.type === "warpfield.agent") {
+        void executeRef.current(data.command).then((result) => {
+          (source as Window).postMessage(
+            { type: "warpfield.agent.result", id: data.id ?? null, result },
+            event.origin,
+          );
+        });
+        return;
+      }
+      if (data.type !== "warpfield.agent.v2") return;
+      const envelope =
+        data.envelope ??
+        ({
+          protocol: PROTOCOL_V2,
+          requestId: typeof data.id === "string" ? data.id : "",
+          command: data.command,
+        } as const);
+      void gateway.run(envelope, event.origin).then((receipt) => {
         (source as Window).postMessage(
-          { type: "warpfield.agent.result", id: data.id ?? null, result },
+          { type: "warpfield.agent.v2.result", receipt },
           event.origin,
         );
       });
@@ -408,7 +601,6 @@ export function Warpfield() {
       window.removeEventListener("message", onMessage);
     };
   }, []);
-
   const book = recorderRef.current;
 
   return (
@@ -422,6 +614,7 @@ export function Warpfield() {
         <div className="mast">
           <h1 className="brand">Warpfield</h1>
           <div className="top-actions" data-ui>
+            <Link to="/atlas" className="text-btn">Atlas</Link>
             <button
               type="button"
               className="text-btn"
@@ -431,7 +624,7 @@ export function Warpfield() {
                 setHintOn(false);
               }}
             >
-              Grok
+              Navigate
             </button>
             <button
               type="button"
@@ -446,6 +639,32 @@ export function Warpfield() {
               }}
             >
               Chart
+            </button>
+            <button
+              type="button"
+              className="text-btn"
+              disabled={!ready}
+              aria-expanded={planOpen}
+              onClick={() => {
+                const engine = engineRef.current;
+                if (!engine) return;
+                setChartOpen(false);
+                setAgentOpen(false);
+                setComposer(false);
+                setHintOn(false);
+                setPlanPrior([
+                  1,
+                  1,
+                  ["amber", "ice", "violet"].indexOf(engine.getMood()),
+                  speed < 0.34 ? 0 : speed > 0.67 ? 2 : 1,
+                  Number(latched),
+                  2,
+                ]);
+                engine.setPlanPaused(true);
+                setPlanOpen(true);
+              }}
+            >
+              Plan
             </button>
             <button
               type="button"
@@ -473,7 +692,7 @@ export function Warpfield() {
             value={wish}
             maxLength={140}
             placeholder="Somewhere quiet"
-            aria-label="Where should Grok send you"
+            aria-label="Where should navigation send you"
             onChange={(event) => setWish(event.target.value)}
           />
           <button type="submit" className="send-btn" disabled={busy}>
@@ -481,13 +700,16 @@ export function Warpfield() {
           </button>
         </form>
       ) : null}
-      <p className={txOn && !chartOpen && !agentOpen ? "transmission" : "transmission is-gone"} role="status">
+      <p
+        className={txOn && !chartOpen && !agentOpen ? "transmission" : "transmission is-gone"}
+        role="status"
+      >
         <span className="sector">{sector}</span>
         <span className="tx-line">{line}</span>
       </p>
       <p className={hintOn && !txOn && !chartOpen && !agentOpen ? "hint" : "hint is-gone"}>
         <span className="hint-main">Steer with your pointer</span>
-        <span className="hint-sub">Hold to boost · Ask Grok for a sector</span>
+        <span className="hint-sub">Hold to boost · Ask for a sector</span>
       </p>
       {glError ? (
         <p className="gl-error" role="alert">
@@ -556,7 +778,10 @@ export function Warpfield() {
           onClose={() => setChartOpen(false)}
           onWrite={() => void writeLog()}
           onClear={() => {
+            engineRef.current?.releaseAutopilot();
             book.clear();
+            const currentAuthority = engineRef.current?.getAuthority();
+            if (currentAuthority) book.recordAuthority(0, currentAuthority.position);
             engineRef.current?.setMood("amber");
             setLogError("");
             setSector("");
@@ -566,7 +791,58 @@ export function Warpfield() {
           }}
         />
       ) : null}
-      {agentOpen ? <AgentSheet onClose={() => setAgentOpen(false)} onRun={(command) => executeRef.current(command)} /> : null}
+      {planOpen ? (
+        <PlanSheet
+          prior={planPrior}
+          pose={() => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            return engine.getAuthority();
+          }}
+          onPreview={(spec) => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            return engine.previewPlan(spec);
+          }}
+          onClose={closePlan}
+          onConfirm={(id) => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            const done = engine.confirmPlan(id);
+            setPlanOpen(false);
+            setSector("Confirmed flight");
+            setLine("Executing the approved exact plan.");
+            setTxOn(true);
+            void done.then((receipt) => {
+              setSector(
+                receipt.status === "completed" ? "Flight verified" : "Flight " + receipt.status,
+              );
+              setLine(
+                receipt.status === "completed"
+                  ? "Exact end digest " + receipt.actualDigest
+                  : (receipt.reason ?? "The approved flight did not match its preview."),
+              );
+              setTxOn(true);
+              setChartRev((n) => n + 1);
+            });
+          }}
+        />
+      ) : null}
+      {agentOpen ? (
+        <AgentSheet
+          onClose={() => setAgentOpen(false)}
+          onRun={(command) =>
+            gatewayRef.current!.run(
+              {
+                protocol: PROTOCOL_V2,
+                requestId: newRequestId("sheet"),
+                command,
+              },
+              window.location.origin,
+            )
+          }
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,122 @@
+{
+  "axisMap": [
+    1,
+    2,
+    3
+  ],
+  "classifiedMeshNodes": 2,
+  "destinations": [
+    {
+      "id": "entry",
+      "label": "Entry",
+      "position": [
+        -3072,
+        0,
+        -8192
+      ]
+    },
+    {
+      "id": "exit",
+      "label": "Exit",
+      "position": [
+        3072,
+        0,
+        -8192
+      ]
+    },
+    {
+      "id": "goal",
+      "label": "Goal",
+      "position": [
+        8192,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "start",
+      "label": "Start",
+      "position": [
+        -8192,
+        0,
+        0
+      ]
+    }
+  ],
+  "fixedUnitsPerWorldUnit": 1024,
+  "ignoredNodes": [],
+  "linkPolicy": "authored",
+  "links": [
+    [
+      "entry",
+      "exit"
+    ],
+    [
+      "entry",
+      "start"
+    ],
+    [
+      "exit",
+      "goal"
+    ],
+    [
+      "goal",
+      "start"
+    ]
+  ],
+  "meshNodeCount": 2,
+  "originFixed": [
+    0,
+    0,
+    0
+  ],
+  "packBytes": 380,
+  "packSha256": "38369776aac316eaec7b7b3ed4db601186adc8e42e0d4a84ab8ea646c32b12e2",
+  "proxies": [
+    {
+      "max": [
+        1025,
+        5121,
+        5121
+      ],
+      "min": [
+        -1025,
+        -5121,
+        -5121
+      ],
+      "name": "Wall",
+      "node": 0,
+      "sourceVertices": 8
+    },
+    {
+      "max": [
+        24577,
+        4097,
+        1
+      ],
+      "min": [
+        22527,
+        -1,
+        -2049
+      ],
+      "name": "NestedProxy",
+      "node": 2,
+      "sourceVertices": 8
+    }
+  ],
+  "proxyCount": 2,
+  "qualification": "Static conservative proxies for declared colliders, not collision qualification of ignored nodes, animated geometry, renderer or actual flight. Source revision is caller-attested; raw asset and mapping bytes are hashed.",
+  "sceneIndex": 0,
+  "schema": "warpfield.atlas-pack.v1",
+  "source": {
+    "assetPath": "fixtures/synthetic-obstacle.glb",
+    "assetSha256": "7afd5717863be671e89672975195fef45fa6ee663730811f25752776914022e8",
+    "mappingSha256": "6b9918ab9619326e86cfcb48adb20e74d71ea6da944fba3a825307a3fdc2f2ab",
+    "repository": "fixture/warp-atlas",
+    "revision": "0000000000000000000000000000000000000000"
+  },
+  "unitsPerMeter": {
+    "denominator": 1,
+    "numerator": 1
+  }
+}

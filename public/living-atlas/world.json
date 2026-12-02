@@ -1,0 +1,6483 @@
+{
+  "bounds": {
+    "max": [
+      48.0,
+      23.217985153198242,
+      48.0
+    ],
+    "min": [
+      -48.0,
+      -7.0,
+      -48.0
+    ]
+  },
+  "cameras": [
+    {
+      "eye": [
+        58.0,
+        46.0,
+        96.0
+      ],
+      "fov": 26.0,
+      "name": "hero_wide",
+      "target": [
+        -2.0,
+        2.5,
+        0.0
+      ]
+    },
+    {
+      "eye": [
+        29.0,
+        10.5,
+        25.0
+      ],
+      "fov": 30.0,
+      "name": "village",
+      "target": [
+        11.5,
+        3.0,
+        5.0
+      ]
+    },
+    {
+      "eye": [
+        -4.0,
+        5.800000190734863,
+        3.0
+      ],
+      "fov": 36.0,
+      "name": "waterfall",
+      "target": [
+        -13.02560043334961,
+        4.800000190734863,
+        -12.276800155639648
+      ]
+    },
+    {
+      "eye": [
+        -12.0,
+        11.5,
+        42.0
+      ],
+      "fov": 30.0,
+      "name": "lab",
+      "target": [
+        -28.5,
+        7.5,
+        25.0
+      ]
+    },
+    {
+      "eye": [
+        18.0,
+        8.0,
+        -6.0
+      ],
+      "fov": 34.0,
+      "name": "forest",
+      "target": [
+        31.0,
+        4.0,
+        -23.0
+      ]
+    },
+    {
+      "eye": [
+        42.0,
+        8.5,
+        45.0
+      ],
+      "fov": 30.0,
+      "name": "school",
+      "target": [
+        29.0,
+        4.199999809265137,
+        31.0
+      ]
+    },
+    {
+      "eye": [
+        0.5,
+        170.0,
+        1.0
+      ],
+      "fov": 34.0,
+      "name": "map",
+      "target": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "dynamic": {
+    "berry": "berry_bush#1",
+    "birch": "birch#1",
+    "bridge": "bridge_plank#1",
+    "house": "cottage#1",
+    "lantern": "lantern#1",
+    "pine": "pine#1",
+    "sapling": "sapling#1"
+  },
+  "files": {
+    "offline": "world_hi.glb",
+    "program": "program.json",
+    "runtime": "world.glb"
+  },
+  "grid": {
+    "cell": 0.25,
+    "file": "grid.bin",
+    "n": 384,
+    "origin": [
+      -48.0,
+      -48.0
+    ]
+  },
+  "id": "bbed333fa01b33ea8db5f7d29ccc0d55f6630145a41a820e8d5385e5e7ff99c4",
+  "name": "The Living Atlas",
+  "package": {
+    "files": {
+      "grid.bin": {
+        "bytes": 1032216,
+        "sha256": "48d02adfcf364dbf6fb8d1f3cded4370c8b01b01c3752d1871c38e9bb1eec6c8"
+      },
+      "program.json": {
+        "bytes": 1264710,
+        "sha256": "bbed333fa01b33ea8db5f7d29ccc0d55f6630145a41a820e8d5385e5e7ff99c4"
+      },
+      "world.glb": {
+        "bytes": 8241320,
+        "sha256": "bb4010316f4369ccfb482ff0ae96379d6149ffdf283fad7a584a27e5abed9d31"
+      },
+      "world_hi.glb": {
+        "bytes": 44750960,
+        "sha256": "65671c10ba7bda41b6e7e01c3c187169ba1b7d3a2f5ace19a7e0c8242d2572d5"
+      }
+    },
+    "id": "03e8de9b60c3089db641f7d941d76cbf7a82938fd23a6e82b0f188eb3d9ff165"
+  },
+  "pois": [
+    {
+      "hidden": false,
+      "id": "seedling",
+      "kind": "viewpoint",
+      "node": "seedling",
+      "pos": [
+        14.199999809265137,
+        2.0015392303466797,
+        6.0
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_01",
+      "kind": "home",
+      "node": "house_01",
+      "pos": [
+        18.97498893737793,
+        1.9584579467773438,
+        9.02701187133789
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_02",
+      "kind": "home",
+      "node": "house_02",
+      "pos": [
+        12.906525611877441,
+        2.0343642234802246,
+        12.38305377960205
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_03",
+      "kind": "home",
+      "node": "house_03",
+      "pos": [
+        5.449159145355225,
+        1.9584051370620728,
+        10.496808052062988
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_04",
+      "kind": "home",
+      "node": "house_04",
+      "pos": [
+        4.72099494934082,
+        2.0334672927856445,
+        2.205852508544922
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_05",
+      "kind": "home",
+      "node": "house_05",
+      "pos": [
+        7.634259223937988,
+        1.9628150463104248,
+        -1.9866440296173096
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_06",
+      "kind": "home",
+      "node": "house_06",
+      "pos": [
+        12.0,
+        2.0881028175354004,
+        -3.115835666656494
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_07",
+      "kind": "home",
+      "node": "house_07",
+      "pos": [
+        18.33442497253418,
+        2.026796579360962,
+        0.05100607872009277
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "house_08",
+      "kind": "home",
+      "node": "house_08",
+      "pos": [
+        20.763961791992188,
+        1.962958574295044,
+        3.1371612548828125
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "well",
+      "kind": "water_source",
+      "node": "well_01",
+      "pos": [
+        10.344522476196289,
+        2.0517289638519287,
+        8.382183074951172
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "market_1",
+      "kind": "market",
+      "node": "stall_01",
+      "pos": [
+        13.998568534851074,
+        2.0095295906066895,
+        3.3541200160980225
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "market_2",
+      "kind": "market",
+      "node": "stall_02",
+      "pos": [
+        14.301663398742676,
+        2.002279043197632,
+        6.574822425842285
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "market_3",
+      "kind": "market",
+      "node": "stall_03",
+      "pos": [
+        10.425177574157715,
+        2.007964611053467,
+        2.698336601257324
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "empty_lot_east",
+      "kind": "build_site",
+      "node": "",
+      "pos": [
+        24.0,
+        1.958696722984314,
+        0.5
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "empty_lot_south",
+      "kind": "build_site",
+      "node": "",
+      "pos": [
+        4.5,
+        1.2469372749328613,
+        16.5
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "stone_bridge",
+      "kind": "bridge",
+      "node": "bridge_stone_01",
+      "pos": [
+        -5.400000095367432,
+        2.868752956390381,
+        7.5
+      ],
+      "region": 4
+    },
+    {
+      "hidden": false,
+      "id": "plank_bridge",
+      "kind": "bridge",
+      "node": "bridge_plank_01",
+      "pos": [
+        7.300000190734863,
+        1.5267491340637207,
+        32.400001525878906
+      ],
+      "region": 4
+    },
+    {
+      "hidden": false,
+      "id": "ford",
+      "kind": "bridge_site",
+      "node": "",
+      "pos": [
+        -6.900000095367432,
+        0.48674753308296204,
+        0.20000000298023224
+      ],
+      "region": 4
+    },
+    {
+      "hidden": false,
+      "id": "shrine",
+      "kind": "shrine",
+      "node": "shrine_01",
+      "pos": [
+        1.2931201457977295,
+        1.5777734518051147,
+        20.10725212097168
+      ],
+      "region": 4
+    },
+    {
+      "hidden": false,
+      "id": "mill",
+      "kind": "workshop",
+      "node": "mill_01",
+      "pos": [
+        10.146355628967285,
+        1.271662712097168,
+        29.7435359954834
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "barn",
+      "kind": "workshop",
+      "node": "barn_01",
+      "pos": [
+        26.081008911132812,
+        2.1919615268707275,
+        19.416845321655273
+      ],
+      "region": 6
+    },
+    {
+      "hidden": false,
+      "id": "farm",
+      "kind": "food_source",
+      "node": "",
+      "pos": [
+        25.0,
+        2.1499128341674805,
+        19.899999618530273
+      ],
+      "region": 6
+    },
+    {
+      "hidden": false,
+      "id": "school",
+      "kind": "school",
+      "node": "school_01",
+      "pos": [
+        25.97553253173828,
+        2.4156250953674316,
+        28.375530242919922
+      ],
+      "region": 6
+    },
+    {
+      "hidden": false,
+      "id": "windmill",
+      "kind": "workshop",
+      "node": "windmill_01",
+      "pos": [
+        29.28499984741211,
+        4.786285877227783,
+        9.0
+      ],
+      "region": 1
+    },
+    {
+      "hidden": false,
+      "id": "lab",
+      "kind": "lab",
+      "node": "lab_01",
+      "pos": [
+        -25.327085494995117,
+        5.244952201843262,
+        21.98166847229004
+      ],
+      "region": 5
+    },
+    {
+      "hidden": false,
+      "id": "greenhouse",
+      "kind": "food_source",
+      "node": "greenhouse_01",
+      "pos": [
+        -21.240325927734375,
+        3.9704978466033936,
+        27.98065185546875
+      ],
+      "region": 5
+    },
+    {
+      "hidden": false,
+      "id": "circuit_grove",
+      "kind": "viewpoint",
+      "node": "arena_01",
+      "pos": [
+        30.600000381469727,
+        2.6608104705810547,
+        -18.799999237060547
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "campfire",
+      "kind": "campfire",
+      "node": "campfire_01",
+      "pos": [
+        22.899999618530273,
+        2.5730748176574707,
+        -8.199999809265137
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "timber",
+      "kind": "wood_source",
+      "node": "",
+      "pos": [
+        25.5,
+        1.7087676525115967,
+        -13.5
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "mushroom_ring",
+      "kind": "viewpoint",
+      "node": "",
+      "pos": [
+        41.0,
+        2.4360456466674805,
+        -38.5
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "watchtower",
+      "kind": "viewpoint",
+      "node": "watchtower_01",
+      "pos": [
+        -29.80620002746582,
+        5.294109344482422,
+        -5.279421329498291
+      ],
+      "region": 3
+    },
+    {
+      "hidden": true,
+      "id": "grotto",
+      "kind": "grotto",
+      "node": "",
+      "pos": [
+        -14.018600463867188,
+        1.9049612283706665,
+        -7.331299781799316
+      ],
+      "region": 7
+    },
+    {
+      "hidden": false,
+      "id": "tarn",
+      "kind": "viewpoint",
+      "node": "",
+      "pos": [
+        -7.749199867248535,
+        1.8786325454711914,
+        -12.458600044250488
+      ],
+      "region": 3
+    },
+    {
+      "hidden": false,
+      "id": "berries_1",
+      "kind": "food_source",
+      "node": "berry_bush_01",
+      "pos": [
+        21.95294761657715,
+        1.8341319561004639,
+        -41.669044494628906
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "berries_2",
+      "kind": "food_source",
+      "node": "berry_bush_02",
+      "pos": [
+        36.666107177734375,
+        2.2626776695251465,
+        -6.211690425872803
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "berries_3",
+      "kind": "food_source",
+      "node": "berry_bush_03",
+      "pos": [
+        -30.951940536499023,
+        1.7545933723449707,
+        37.42314147949219
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "berries_4",
+      "kind": "food_source",
+      "node": "berry_bush_04",
+      "pos": [
+        38.08271026611328,
+        1.9989815950393677,
+        -2.6202445030212402
+      ],
+      "region": 2
+    },
+    {
+      "hidden": false,
+      "id": "berries_5",
+      "kind": "food_source",
+      "node": "berry_bush_05",
+      "pos": [
+        -40.734127044677734,
+        2.0763661861419678,
+        32.279884338378906
+      ],
+      "region": 2
+    }
+  ],
+  "puppets": [
+    {
+      "kind": "villager",
+      "parts": [
+        "torso",
+        "head",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "upper_l",
+        "fore_l",
+        "upper_r",
+        "fore_r"
+      ]
+    },
+    {
+      "kind": "villager@1",
+      "parts": [
+        "torso",
+        "head",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "upper_l",
+        "fore_l",
+        "upper_r",
+        "fore_r"
+      ]
+    },
+    {
+      "kind": "villager@2",
+      "parts": [
+        "torso",
+        "head",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "upper_l",
+        "fore_l",
+        "upper_r",
+        "fore_r"
+      ]
+    },
+    {
+      "kind": "villager@3",
+      "parts": [
+        "torso",
+        "head",
+        "thigh_l",
+        "shin_l",
+        "foot_l",
+        "thigh_r",
+        "shin_r",
+        "foot_r",
+        "upper_l",
+        "fore_l",
+        "upper_r",
+        "fore_r"
+      ]
+    },
+    {
+      "kind": "fox",
+      "parts": [
+        "body",
+        "head",
+        "tail",
+        "fl_upper",
+        "fl_lower",
+        "fr_upper",
+        "fr_lower",
+        "bl_upper",
+        "bl_lower",
+        "br_upper",
+        "br_lower"
+      ]
+    },
+    {
+      "kind": "bird",
+      "parts": [
+        "body",
+        "wing_l",
+        "wing_r"
+      ]
+    },
+    {
+      "kind": "bird@1",
+      "parts": [
+        "body",
+        "wing_l",
+        "wing_r"
+      ]
+    },
+    {
+      "kind": "bot",
+      "parts": [
+        "body",
+        "head"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": 0,
+      "name": "meadow"
+    },
+    {
+      "id": 1,
+      "name": "village"
+    },
+    {
+      "id": 2,
+      "name": "forest"
+    },
+    {
+      "id": 3,
+      "name": "mountain"
+    },
+    {
+      "id": 4,
+      "name": "water"
+    },
+    {
+      "id": 5,
+      "name": "lab"
+    },
+    {
+      "id": 6,
+      "name": "school"
+    },
+    {
+      "id": 7,
+      "name": "grotto"
+    }
+  ],
+  "schema": "omnigenesis.world/1",
+  "seed": 20261201,
+  "spawns": [
+    {
+      "home": "house_01",
+      "kind": "villager",
+      "knows": [
+        "house_01",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 0,
+      "name": "Aino",
+      "pos": [
+        18.97498893737793,
+        1.9584579467773438,
+        9.02701187133789
+      ],
+      "traits": {
+        "curious": 0.800000011920929,
+        "diligent": 0.5,
+        "social": 0.6000000238418579
+      }
+    },
+    {
+      "home": "house_02",
+      "kind": "villager",
+      "knows": [
+        "house_02",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 1,
+      "name": "Eero",
+      "pos": [
+        12.906525611877441,
+        2.0343642234802246,
+        12.38305377960205
+      ],
+      "traits": {
+        "curious": 0.30000001192092896,
+        "diligent": 0.8999999761581421,
+        "social": 0.5
+      }
+    },
+    {
+      "home": "house_03",
+      "kind": "villager",
+      "knows": [
+        "house_03",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 2,
+      "name": "Ilma",
+      "pos": [
+        5.449159145355225,
+        1.9584051370620728,
+        10.496808052062988
+      ],
+      "traits": {
+        "curious": 0.8999999761581421,
+        "diligent": 0.4000000059604645,
+        "social": 0.4000000059604645
+      }
+    },
+    {
+      "home": "house_04",
+      "kind": "villager",
+      "knows": [
+        "house_04",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 3,
+      "name": "Otso",
+      "pos": [
+        4.72099494934082,
+        2.0334672927856445,
+        2.205852508544922
+      ],
+      "traits": {
+        "curious": 0.5,
+        "diligent": 0.6000000238418579,
+        "social": 0.800000011920929
+      }
+    },
+    {
+      "home": "house_05",
+      "kind": "villager",
+      "knows": [
+        "house_05",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 0,
+      "name": "Saga",
+      "pos": [
+        7.634259223937988,
+        1.9628150463104248,
+        -1.9866440296173096
+      ],
+      "traits": {
+        "curious": 0.699999988079071,
+        "diligent": 0.699999988079071,
+        "social": 0.699999988079071
+      }
+    },
+    {
+      "home": "house_06",
+      "kind": "villager",
+      "knows": [
+        "house_06",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 1,
+      "name": "Tapio",
+      "pos": [
+        12.0,
+        2.0881028175354004,
+        -3.115835666656494
+      ],
+      "traits": {
+        "curious": 0.4000000059604645,
+        "diligent": 0.800000011920929,
+        "social": 0.30000001192092896
+      }
+    },
+    {
+      "home": "house_07",
+      "kind": "villager",
+      "knows": [
+        "house_07",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 2,
+      "name": "Lumi",
+      "pos": [
+        18.33442497253418,
+        2.026796579360962,
+        0.05100607872009277
+      ],
+      "traits": {
+        "curious": 0.949999988079071,
+        "diligent": 0.30000001192092896,
+        "social": 0.6000000238418579
+      }
+    },
+    {
+      "home": "house_08",
+      "kind": "villager",
+      "knows": [
+        "house_08",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 3,
+      "name": "Vilja",
+      "pos": [
+        20.763961791992188,
+        1.962958574295044,
+        3.1371612548828125
+      ],
+      "traits": {
+        "curious": 0.6000000238418579,
+        "diligent": 0.5,
+        "social": 0.8999999761581421
+      }
+    },
+    {
+      "home": "house_02",
+      "kind": "villager",
+      "knows": [
+        "house_02",
+        "well",
+        "market_1",
+        "farm",
+        "school",
+        "campfire"
+      ],
+      "look": 1,
+      "name": "Matias",
+      "pos": [
+        12.906525611877441,
+        2.0343642234802246,
+        12.38305377960205
+      ],
+      "traits": {
+        "curious": 0.800000011920929,
+        "diligent": 0.800000011920929,
+        "social": 0.8999999761581421,
+        "teacher": 1.0
+      }
+    },
+    {
+      "home": "",
+      "kind": "fox",
+      "knows": [],
+      "look": 0,
+      "name": "Repo",
+      "pos": [
+        26.0,
+        1.7751826047897339,
+        -12.0
+      ],
+      "traits": {
+        "curious": 0.8999999761581421
+      }
+    },
+    {
+      "home": "",
+      "kind": "fox",
+      "knows": [],
+      "look": 0,
+      "name": "Kettu",
+      "pos": [
+        -22.0,
+        1.7217516899108887,
+        4.0
+      ],
+      "traits": {
+        "curious": 0.6000000238418579
+      }
+    },
+    {
+      "home": "",
+      "kind": "bird",
+      "knows": [],
+      "look": 0,
+      "name": "Tintti 1",
+      "pos": [
+        14.0,
+        2.0081210136413574,
+        3.0
+      ],
+      "traits": {}
+    },
+    {
+      "home": "",
+      "kind": "bird",
+      "knows": [],
+      "look": 1,
+      "name": "Tintti 2",
+      "pos": [
+        30.0,
+        2.688786506652832,
+        -20.0
+      ],
+      "traits": {}
+    },
+    {
+      "home": "",
+      "kind": "bird",
+      "knows": [],
+      "look": 0,
+      "name": "Tintti 3",
+      "pos": [
+        -4.0,
+        1.2841088771820068,
+        24.0
+      ],
+      "traits": {}
+    },
+    {
+      "home": "",
+      "kind": "bird",
+      "knows": [],
+      "look": 1,
+      "name": "Tintti 4",
+      "pos": [
+        24.0,
+        2.1063222885131836,
+        22.0
+      ],
+      "traits": {}
+    },
+    {
+      "home": "",
+      "kind": "bird",
+      "knows": [],
+      "look": 0,
+      "name": "Tintti 5",
+      "pos": [
+        -26.0,
+        4.283809661865234,
+        18.0
+      ],
+      "traits": {}
+    },
+    {
+      "home": "",
+      "kind": "bird",
+      "knows": [],
+      "look": 1,
+      "name": "Tintti 6",
+      "pos": [
+        2.0,
+        1.8875844478607178,
+        -30.0
+      ],
+      "traits": {}
+    },
+    {
+      "home": "lab",
+      "kind": "bot",
+      "knows": [
+        "lab",
+        "greenhouse",
+        "circuit_grove"
+      ],
+      "look": 0,
+      "name": "Chibi",
+      "pos": [
+        -25.5,
+        5.170219898223877,
+        23.600000381469727
+      ],
+      "traits": {
+        "curious": 1.0,
+        "diligent": 1.0
+      }
+    }
+  ],
+  "stats": {
+    "all_closed_manifold": true,
+    "coarse": 3.0,
+    "compile_seconds": 160.154347208,
+    "ground": {
+      "bricks_sampled": 99638,
+      "cell_m": 0.22500000894069672,
+      "closed_manifold": true,
+      "dc_triangles": 1034404,
+      "leaf_evals": 29059513,
+      "leaves": 108,
+      "repaired_faces": 0,
+      "seconds": 14.839191958,
+      "simplify_error_m": {
+        "hi": 0.02810077741742134,
+        "web": 0.026850007474422455
+      }
+    },
+    "instances": 693,
+    "lipschitz_land": 3.4307124614715576,
+    "max_slope": 2.524412155151367,
+    "program_bytes": 1264710,
+    "prototypes": [
+      {
+        "bbox_max": [
+          1.4571951627731323,
+          2.976466417312622,
+          1.4593417644500732
+        ],
+        "bbox_min": [
+          -1.4518283605575562,
+          -0.011941173113882542,
+          -1.439862847328186
+        ],
+        "cell_m": 0.05727402865886688,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 17740,
+        "leaf_evals": 571934,
+        "leaves": 8,
+        "name": "seedling#1",
+        "seconds": 0.103382875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.023287303745746613,
+          "near": 0.2554425299167633
+        },
+        "tris": {
+          "far": 62,
+          "hi": 2216,
+          "near": 390
+        }
+      },
+      {
+        "bbox_max": [
+          2.4372589588165283,
+          4.926605701446533,
+          2.5533957481384277
+        ],
+        "bbox_min": [
+          -2.4428787231445312,
+          -0.031352803111076355,
+          -2.0813543796539307
+        ],
+        "cell_m": 0.08779408782720566,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 32796,
+        "leaf_evals": 3652580,
+        "leaves": 90,
+        "name": "cottage#1",
+        "seconds": 0.737636458,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.026949390769004822,
+          "near": 0.22320598363876343
+        },
+        "tris": {
+          "far": 89,
+          "hi": 5954,
+          "near": 694
+        }
+      },
+      {
+        "bbox_max": [
+          2.0536699295043945,
+          7.588513374328613,
+          2.778043746948242
+        ],
+        "bbox_min": [
+          -2.4780824184417725,
+          -0.051519185304641724,
+          -2.4961047172546387
+        ],
+        "cell_m": 0.06366699188947678,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 102488,
+        "leaf_evals": 5640201,
+        "leaves": 91,
+        "name": "townhouse#1",
+        "seconds": 1.408048334,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014911099337041378,
+          "near": 0.14409466087818146
+        },
+        "tris": {
+          "far": 250,
+          "hi": 12810,
+          "near": 2248
+        }
+      },
+      {
+        "bbox_max": [
+          2.7011566162109375,
+          5.253014087677002,
+          2.2664849758148193
+        ],
+        "bbox_min": [
+          -2.7035911083221436,
+          -0.031529877334833145,
+          -2.097928047180176
+        ],
+        "cell_m": 0.04571209475398064,
+        "closed_manifold": true,
+        "components": 4,
+        "dc_triangles": 143548,
+        "leaf_evals": 8150788,
+        "leaves": 98,
+        "name": "cottage#2",
+        "seconds": 1.448435,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.008549928665161133,
+          "near": 0.09882541000843048
+        },
+        "tris": {
+          "far": 372,
+          "hi": 17942,
+          "near": 3158
+        }
+      },
+      {
+        "bbox_max": [
+          2.4477522373199463,
+          5.344161033630371,
+          2.6296660900115967
+        ],
+        "bbox_min": [
+          -2.4391162395477295,
+          -0.03180515393614769,
+          -2.1394202709198
+        ],
+        "cell_m": 0.04528443515300751,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 142600,
+        "leaf_evals": 7970332,
+        "leaves": 101,
+        "name": "cottage#3",
+        "seconds": 1.031438833,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.008704231120646,
+          "near": 0.1028510183095932
+        },
+        "tris": {
+          "far": 380,
+          "hi": 17824,
+          "near": 3136
+        }
+      },
+      {
+        "bbox_max": [
+          2.1092958450317383,
+          8.088157653808594,
+          2.7781805992126465
+        ],
+        "bbox_min": [
+          -2.525252342224121,
+          -0.051905833184719086,
+          -2.4780778884887695
+        ],
+        "cell_m": 0.06882864236831665,
+        "closed_manifold": true,
+        "components": 6,
+        "dc_triangles": 95068,
+        "leaf_evals": 5317319,
+        "leaves": 91,
+        "name": "townhouse#2",
+        "seconds": 0.79019875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.018608786165714264,
+          "near": 0.17574439942836761
+        },
+        "tris": {
+          "far": 274,
+          "hi": 11882,
+          "near": 2090
+        }
+      },
+      {
+        "bbox_max": [
+          2.704202175140381,
+          4.8338303565979,
+          2.312164306640625
+        ],
+        "bbox_min": [
+          -2.7083799839019775,
+          -0.031897809356451035,
+          -2.134937286376953
+        ],
+        "cell_m": 0.045451365411281586,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 131388,
+        "leaf_evals": 6989002,
+        "leaves": 73,
+        "name": "cottage#4",
+        "seconds": 0.837389458,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.006606829818338156,
+          "near": 0.06666089594364166
+        },
+        "tris": {
+          "far": 375,
+          "hi": 16422,
+          "near": 2890
+        }
+      },
+      {
+        "bbox_max": [
+          2.519594669342041,
+          7.722259521484375,
+          2.7833199501037598
+        ],
+        "bbox_min": [
+          -2.0802903175354004,
+          -0.05180063471198082,
+          -2.4825949668884277
+        ],
+        "cell_m": 0.06559736281633377,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 97552,
+        "leaf_evals": 5387187,
+        "leaves": 91,
+        "name": "townhouse#3",
+        "seconds": 0.43429325,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.015637701377272606,
+          "near": 0.1570969671010971
+        },
+        "tris": {
+          "far": 240,
+          "hi": 12194,
+          "near": 2146
+        }
+      },
+      {
+        "bbox_max": [
+          2.410313844680786,
+          4.922699928283691,
+          2.458606481552124
+        ],
+        "bbox_min": [
+          -2.4143526554107666,
+          -0.031110530719161034,
+          -1.96656334400177
+        ],
+        "cell_m": 0.08800289779901505,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 34092,
+        "leaf_evals": 4429308,
+        "leaves": 115,
+        "name": "cottage#5",
+        "seconds": 0.304261208,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.026916900649666786,
+          "near": 0.22396565973758698
+        },
+        "tris": {
+          "far": 57,
+          "hi": 7790,
+          "near": 715
+        }
+      },
+      {
+        "bbox_max": [
+          1.2547789812088013,
+          2.6789894104003906,
+          0.7777054905891418
+        ],
+        "bbox_min": [
+          -1.1067466735839844,
+          -0.12418250739574432,
+          -0.9459071159362793
+        ],
+        "cell_m": 0.04968355968594551,
+        "closed_manifold": true,
+        "components": 6,
+        "dc_triangles": 29868,
+        "leaf_evals": 3038483,
+        "leaves": 75,
+        "name": "well#1",
+        "seconds": 0.210070708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017910055816173553,
+          "near": 0.14769580960273743
+        },
+        "tris": {
+          "far": 67,
+          "hi": 7942,
+          "near": 600
+        }
+      },
+      {
+        "bbox_max": [
+          2.009037971496582,
+          2.577632427215576,
+          1.0135610103607178
+        ],
+        "bbox_min": [
+          -1.7500001192092896,
+          -0.09996937960386276,
+          -0.9283717274665833
+        ],
+        "cell_m": 0.031070075929164886,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 72700,
+        "leaf_evals": 2791739,
+        "leaves": 66,
+        "name": "stall#1",
+        "seconds": 0.256360792,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017971845343708992,
+          "near": 0.0670689046382904
+        },
+        "tris": {
+          "far": 157,
+          "hi": 9946,
+          "near": 1596
+        }
+      },
+      {
+        "bbox_max": [
+          2.009037971496582,
+          2.577632427215576,
+          1.0134953260421753
+        ],
+        "bbox_min": [
+          -1.7500001192092896,
+          -0.09996937960386276,
+          -0.9283717274665833
+        ],
+        "cell_m": 0.031070075929164886,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 72524,
+        "leaf_evals": 2793413,
+        "leaves": 66,
+        "name": "stall#2",
+        "seconds": 0.3074485,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017971845343708992,
+          "near": 0.07165922224521637
+        },
+        "tris": {
+          "far": 168,
+          "hi": 10224,
+          "near": 1594
+        }
+      },
+      {
+        "bbox_max": [
+          2.009037971496582,
+          2.577632427215576,
+          1.0140047073364258
+        ],
+        "bbox_min": [
+          -1.7500001192092896,
+          -0.09996937960386276,
+          -0.9283717274665833
+        ],
+        "cell_m": 0.031070075929164886,
+        "closed_manifold": true,
+        "components": 9,
+        "dc_triangles": 72648,
+        "leaf_evals": 2787588,
+        "leaves": 66,
+        "name": "stall#3",
+        "seconds": 0.296254958,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017971845343708992,
+          "near": 0.07904670387506485
+        },
+        "tris": {
+          "far": 209,
+          "hi": 10280,
+          "near": 1596
+        }
+      },
+      {
+        "bbox_max": [
+          0.21427859365940094,
+          2.4632818698883057,
+          0.2750554084777832
+        ],
+        "bbox_min": [
+          -0.2700347900390625,
+          -0.07727508246898651,
+          -0.20507381856441498
+        ],
+        "cell_m": 0.044752396643161774,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 2816,
+        "leaf_evals": 224732,
+        "leaves": 19,
+        "name": "lantern#1",
+        "seconds": 0.013357167,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017890973016619682,
+          "near": 0.05521010234951973
+        },
+        "tris": {
+          "far": 88,
+          "hi": 1012,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.22806014120578766,
+          2.458721160888672,
+          0.20731858909130096
+        ],
+        "bbox_min": [
+          -0.2125084549188614,
+          -0.06879759579896927,
+          -0.23323988914489746
+        ],
+        "cell_m": 0.04474813491106033,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 2884,
+        "leaf_evals": 224912,
+        "leaves": 19,
+        "name": "lantern#2",
+        "seconds": 0.024684584,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017897801473736763,
+          "near": 0.043747011572122574
+        },
+        "tris": {
+          "far": 75,
+          "hi": 930,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.7560858726501465,
+          0.9508699178695679,
+          0.22000740468502045
+        ],
+        "bbox_min": [
+          -0.7628529667854309,
+          -0.034346625208854675,
+          -0.33651816844940186
+        ],
+        "cell_m": 0.027480583637952805,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 12104,
+        "leaf_evals": 521397,
+        "leaves": 13,
+        "name": "bench#1",
+        "seconds": 0.079313292,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014176835305988789,
+          "near": 0.08016342669725418
+        },
+        "tris": {
+          "far": 44,
+          "hi": 1820,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.5679999589920044,
+          1.0526424646377563,
+          1.484301209449768
+        ],
+        "bbox_min": [
+          -0.5680000185966492,
+          -0.06278529763221741,
+          -0.6518247127532959
+        ],
+        "cell_m": 0.038733575493097305,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 11800,
+        "leaf_evals": 1680196,
+        "leaves": 38,
+        "name": "cart#1",
+        "seconds": 0.262487417,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01616298034787178,
+          "near": 0.13148704171180725
+        },
+        "tris": {
+          "far": 78,
+          "hi": 4814,
+          "near": 372
+        }
+      },
+      {
+        "bbox_max": [
+          0.3475295305252075,
+          0.8531457185745239,
+          0.3475295305252075
+        ],
+        "bbox_min": [
+          -0.3508104085922241,
+          -0.021818816661834717,
+          -0.3475251793861389
+        ],
+        "cell_m": 0.03520175814628601,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 5848,
+        "leaf_evals": 473874,
+        "leaves": 21,
+        "name": "barrel#1",
+        "seconds": 0.076540334,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012488090433180332,
+          "near": 0.09808734059333801
+        },
+        "tris": {
+          "far": 60,
+          "hi": 3306,
+          "near": 284
+        }
+      },
+      {
+        "bbox_max": [
+          0.3514406979084015,
+          0.9154884815216064,
+          0.3514406979084015
+        ],
+        "bbox_min": [
+          -0.3514406979084015,
+          -0.01044461689889431,
+          -0.3514406979084015
+        ],
+        "cell_m": 0.0375957116484642,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 5008,
+        "leaf_evals": 462317,
+        "leaves": 21,
+        "name": "barrel#2",
+        "seconds": 0.030438791,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012369833886623383,
+          "near": 0.10368011891841888
+        },
+        "tris": {
+          "far": 56,
+          "hi": 2698,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.39000001549720764,
+          0.4618889391422272,
+          0.30000001192092896
+        ],
+        "bbox_min": [
+          -0.39000001549720764,
+          -0.010000016540288925,
+          -0.30000001192092896
+        ],
+        "cell_m": 0.03207692503929138,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 7316,
+        "leaf_evals": 766208,
+        "leaves": 23,
+        "name": "crate#1",
+        "seconds": 0.026523541,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012556073255836964,
+          "near": 0.09983490407466888
+        },
+        "tris": {
+          "far": 61,
+          "hi": 2552,
+          "near": 308
+        }
+      },
+      {
+        "bbox_max": [
+          0.39000001549720764,
+          0.4618889391422272,
+          0.30000001192092896
+        ],
+        "bbox_min": [
+          -0.39000001549720764,
+          -0.010000016540288925,
+          -0.30000001192092896
+        ],
+        "cell_m": 0.03207692503929138,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 7432,
+        "leaf_evals": 780943,
+        "leaves": 23,
+        "name": "crate#2",
+        "seconds": 0.100609542,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012560595758259296,
+          "near": 0.10480917245149612
+        },
+        "tris": {
+          "far": 61,
+          "hi": 2770,
+          "near": 344
+        }
+      },
+      {
+        "bbox_max": [
+          0.21408934891223907,
+          0.5293921232223511,
+          0.1964271366596222
+        ],
+        "bbox_min": [
+          -0.21408934891223907,
+          -0.003940295428037643,
+          -0.1964271366596222
+        ],
+        "cell_m": 0.020944098010659218,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 6220,
+        "leaf_evals": 295055,
+        "leaves": 9,
+        "name": "bucket#1",
+        "seconds": 0.062714416,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01076999306678772,
+          "near": 0.048361800611019135
+        },
+        "tris": {
+          "far": 65,
+          "hi": 2078,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.9562746286392212,
+          1.0032051801681519,
+          0.4984360635280609
+        ],
+        "bbox_min": [
+          -0.9261237978935242,
+          -0.058001868426799774,
+          -0.5033931136131287
+        ],
+        "cell_m": 0.034023135900497437,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 7276,
+        "leaf_evals": 429510,
+        "leaves": 24,
+        "name": "table_set#1",
+        "seconds": 0.046406708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012461892329156399,
+          "near": 0.07770445197820663
+        },
+        "tris": {
+          "far": 86,
+          "hi": 2076,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          2.5534677505493164,
+          3.6971476078033447,
+          0.83583664894104
+        ],
+        "bbox_min": [
+          -2.551210403442383,
+          -0.06775109469890594,
+          -0.8362943530082703
+        ],
+        "cell_m": 0.04270491749048233,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 67508,
+        "leaf_evals": 4663970,
+        "leaves": 59,
+        "name": "gate#1",
+        "seconds": 0.635865291,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022272977977991104,
+          "near": 0.114562027156353
+        },
+        "tris": {
+          "far": 125,
+          "hi": 8438,
+          "near": 1484
+        }
+      },
+      {
+        "bbox_max": [
+          1.3645520210266113,
+          4.180000305175781,
+          0.21391253173351288
+        ],
+        "bbox_min": [
+          -0.20574557781219482,
+          -0.06837975233793259,
+          -0.2050323337316513
+        ],
+        "cell_m": 0.03545082360506058,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 4932,
+        "leaf_evals": 185222,
+        "leaves": 9,
+        "name": "banner#1",
+        "seconds": 0.023583,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017942016944289207,
+          "near": 0.03375834971666336
+        },
+        "tris": {
+          "far": 74,
+          "hi": 974,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.3075355291366577,
+          4.180000305175781,
+          0.20192794501781464
+        ],
+        "bbox_min": [
+          -0.20640018582344055,
+          -0.060983553528785706,
+          -0.19974248111248016
+        ],
+        "cell_m": 0.03545082360506058,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 5448,
+        "leaf_evals": 183919,
+        "leaves": 9,
+        "name": "banner#2",
+        "seconds": 0.0278835,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017777275294065475,
+          "near": 0.022530028596520424
+        },
+        "tris": {
+          "far": 83,
+          "hi": 828,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.16699999570846558,
+          1.382835865020752,
+          0.284522145986557
+        ],
+        "bbox_min": [
+          -0.14777295291423798,
+          -0.05494518578052521,
+          -0.2407090812921524
+        ],
+        "cell_m": 0.02512069046497345,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 4296,
+        "leaf_evals": 179564,
+        "leaves": 9,
+        "name": "mailbox#1",
+        "seconds": 0.024307459,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012475524097681046,
+          "near": 0.02121150866150856
+        },
+        "tris": {
+          "far": 89,
+          "hi": 702,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.16699999570846558,
+          1.3949999809265137,
+          0.2812677323818207
+        ],
+        "bbox_min": [
+          -0.14676061272621155,
+          -0.04437978193163872,
+          -0.24024924635887146
+        ],
+        "cell_m": 0.02537931129336357,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 4128,
+        "leaf_evals": 172882,
+        "leaves": 9,
+        "name": "mailbox#2",
+        "seconds": 0.015527542,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012550629675388336,
+          "near": 0.022724660113453865
+        },
+        "tris": {
+          "far": 88,
+          "hi": 646,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.9767171144485474,
+          3.4426403045654297,
+          2.080185651779175
+        ],
+        "bbox_min": [
+          -1.554396629333496,
+          -0.07553471624851227,
+          -1.5597100257873535
+        ],
+        "cell_m": 0.07143997400999069,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 17056,
+        "leaf_evals": 4182483,
+        "leaves": 53,
+        "name": "blossom_tree#1",
+        "seconds": 0.209502542,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.026987193152308464,
+          "near": 0.22353951632976532
+        },
+        "tris": {
+          "far": 80,
+          "hi": 5330,
+          "near": 337
+        }
+      },
+      {
+        "bbox_max": [
+          2.112837076187134,
+          3.2270889282226562,
+          1.9494602680206299
+        ],
+        "bbox_min": [
+          -1.5054699182510376,
+          -0.07726915180683136,
+          -1.8354904651641846
+        ],
+        "cell_m": 0.07506363838911057,
+        "closed_manifold": true,
+        "components": 6,
+        "dc_triangles": 14776,
+        "leaf_evals": 3929478,
+        "leaves": 53,
+        "name": "blossom_tree#2",
+        "seconds": 0.472128292,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.026614751666784286,
+          "near": 0.22481539845466614
+        },
+        "tris": {
+          "far": 74,
+          "hi": 4970,
+          "near": 305
+        }
+      },
+      {
+        "bbox_max": [
+          2.433979034423828,
+          3.4998984336853027,
+          1.6344337463378906
+        ],
+        "bbox_min": [
+          -1.8365494012832642,
+          -0.06829188764095306,
+          -2.2312145233154297
+        ],
+        "cell_m": 0.08323433250188828,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 12832,
+        "leaf_evals": 3520507,
+        "leaves": 53,
+        "name": "blossom_tree#3",
+        "seconds": 0.236562708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.026913685724139214,
+          "near": 0.22054016590118408
+        },
+        "tris": {
+          "far": 68,
+          "hi": 4904,
+          "near": 288
+        }
+      },
+      {
+        "bbox_max": [
+          0.8013874888420105,
+          2.0264880657196045,
+          0.2214546799659729
+        ],
+        "bbox_min": [
+          -0.7908139228820801,
+          -0.05704588070511818,
+          -0.18826967477798462
+        ],
+        "cell_m": 0.037068963050842285,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 3260,
+        "leaf_evals": 280092,
+        "leaves": 22,
+        "name": "signpost#3",
+        "seconds": 0.03292375,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014330912381410599,
+          "near": 0.043663036078214645
+        },
+        "tris": {
+          "far": 86,
+          "hi": 980,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.7899482846260071,
+          2.034013509750366,
+          0.23457422852516174
+        ],
+        "bbox_min": [
+          -0.7932776808738708,
+          -0.06088804826140404,
+          -0.20228266716003418
+        ],
+        "cell_m": 0.037068963050842285,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 3432,
+        "leaf_evals": 289104,
+        "leaves": 23,
+        "name": "signpost#1",
+        "seconds": 0.040485583,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01398763433098793,
+          "near": 0.047068968415260315
+        },
+        "tris": {
+          "far": 74,
+          "hi": 1220,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.77205491065979,
+          2.030628204345703,
+          0.23013213276863098
+        ],
+        "bbox_min": [
+          -0.78956538438797,
+          -0.062390126287937164,
+          -0.23366597294807434
+        ],
+        "cell_m": 0.037068963050842285,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 3444,
+        "leaf_evals": 281882,
+        "leaves": 23,
+        "name": "signpost#2",
+        "seconds": 0.033582417,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014069372788071632,
+          "near": 0.04551847279071808
+        },
+        "tris": {
+          "far": 90,
+          "hi": 1176,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          5.032398223876953,
+          2.0926365852355957,
+          1.4555968046188354
+        ],
+        "bbox_min": [
+          -5.031688213348389,
+          -1.6325323581695557,
+          -1.3197121620178223
+        ],
+        "cell_m": 0.08311475813388824,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 46320,
+        "leaf_evals": 5799925,
+        "leaves": 95,
+        "name": "bridge_stone#1",
+        "seconds": 0.607692833,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.03589963912963867,
+          "near": 0.29906776547431946
+        },
+        "tris": {
+          "far": 150,
+          "hi": 10132,
+          "near": 1226
+        }
+      },
+      {
+        "bbox_max": [
+          3.3060460090637207,
+          1.544304609298706,
+          0.9088079929351807
+        ],
+        "bbox_min": [
+          -3.3264760971069336,
+          -0.8996441960334778,
+          -0.7891784310340881
+        ],
+        "cell_m": 0.05492125079035759,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 24704,
+        "leaf_evals": 2789744,
+        "leaves": 58,
+        "name": "bridge_plank#1",
+        "seconds": 0.153785833,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022457821294665337,
+          "near": 0.18567241728305817
+        },
+        "tris": {
+          "far": 44,
+          "hi": 8470,
+          "near": 788
+        }
+      },
+      {
+        "bbox_max": [
+          0.2299146056175232,
+          0.09111917018890381,
+          0.23337893187999725
+        ],
+        "bbox_min": [
+          -0.28528255224227905,
+          -0.12964104115962982,
+          -0.25236615538597107
+        ],
+        "cell_m": 0.02705497480928898,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 1848,
+        "leaf_evals": 149926,
+        "leaves": 10,
+        "name": "stepping_stone#1",
+        "seconds": 0.015701958,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.013331472873687744,
+          "near": 0.011988546699285507
+        },
+        "tris": {
+          "far": 83,
+          "hi": 510,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.1990598440170288,
+          0.09757118672132492,
+          0.1607971042394638
+        ],
+        "bbox_min": [
+          -0.22791746258735657,
+          -0.08980458229780197,
+          -0.22941219806671143
+        ],
+        "cell_m": 0.027091506868600845,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 1248,
+        "leaf_evals": 240213,
+        "leaves": 22,
+        "name": "stepping_stone#2",
+        "seconds": 0.01920775,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.013032390736043453,
+          "near": 0.008319512940943241
+        },
+        "tris": {
+          "far": 88,
+          "hi": 476,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.22273756563663483,
+          0.09126109629869461,
+          0.17225909233093262
+        ],
+        "bbox_min": [
+          -0.19718602299690247,
+          -0.08537349104881287,
+          -0.1525186449289322
+        ],
+        "cell_m": 0.021570824086666107,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 1556,
+        "leaf_evals": 138339,
+        "leaves": 10,
+        "name": "stepping_stone#3",
+        "seconds": 0.01495025,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01285975519567728,
+          "near": 0.0068252719938755035
+        },
+        "tris": {
+          "far": 85,
+          "hi": 426,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.6041710376739502,
+          1.975142002105713,
+          0.5400199890136719
+        ],
+        "bbox_min": [
+          -0.6040242314338684,
+          -0.047123536467552185,
+          -0.5448037385940552
+        ],
+        "cell_m": 0.038865555077791214,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 17288,
+        "leaf_evals": 1571398,
+        "leaves": 38,
+        "name": "shrine#1",
+        "seconds": 0.102619875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01799243502318859,
+          "near": 0.14684712886810303
+        },
+        "tris": {
+          "far": 80,
+          "hi": 3184,
+          "near": 424
+        }
+      },
+      {
+        "bbox_max": [
+          1.1623623371124268,
+          1.909342885017395,
+          2.4982664585113525
+        ],
+        "bbox_min": [
+          -0.9526873230934143,
+          -1.2008346319198608,
+          -2.5012736320495605
+        ],
+        "cell_m": 0.04126138985157013,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 47024,
+        "leaf_evals": 2011287,
+        "leaves": 43,
+        "name": "dock#1",
+        "seconds": 0.092356792,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022364486008882523,
+          "near": 0.1458241492509842
+        },
+        "tris": {
+          "far": 124,
+          "hi": 8614,
+          "near": 1028
+        }
+      },
+      {
+        "bbox_max": [
+          1.3650357723236084,
+          0.3445601463317871,
+          1.4516048431396484
+        ],
+        "bbox_min": [
+          -1.365035891532898,
+          -0.317482054233551,
+          -1.456425428390503
+        ],
+        "cell_m": 0.05055875703692436,
+        "closed_manifold": true,
+        "components": 23,
+        "dc_triangles": 11784,
+        "leaf_evals": 1629438,
+        "leaves": 18,
+        "name": "boat#1",
+        "seconds": 0.136331167,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01600346900522709,
+          "near": 0.10829011350870132
+        },
+        "tris": {
+          "far": 66,
+          "hi": 2606,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.0081745386123657,
+          0.2068401724100113,
+          0.866401195526123
+        ],
+        "bbox_min": [
+          -0.7953842878341675,
+          -0.19130338728427887,
+          -0.848128080368042
+        ],
+        "cell_m": 0.03195403516292572,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 9304,
+        "leaf_evals": 2185961,
+        "leaves": 35,
+        "name": "lily#2",
+        "seconds": 0.161377791,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012564221397042274,
+          "near": 0.10339048504829407
+        },
+        "tris": {
+          "far": 78,
+          "hi": 3554,
+          "near": 434
+        }
+      },
+      {
+        "bbox_max": [
+          0.6139654517173767,
+          0.2068416178226471,
+          0.7368899583816528
+        ],
+        "bbox_min": [
+          -0.9573526978492737,
+          -0.19175899028778076,
+          -0.8799230456352234
+        ],
+        "cell_m": 0.028653740882873535,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 11456,
+        "leaf_evals": 2923961,
+        "leaves": 45,
+        "name": "lily#3",
+        "seconds": 0.1486235,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012590278871357441,
+          "near": 0.10450553894042969
+        },
+        "tris": {
+          "far": 66,
+          "hi": 4440,
+          "near": 295
+        }
+      },
+      {
+        "bbox_max": [
+          0.9976825714111328,
+          0.2070854902267456,
+          1.037200927734375
+        ],
+        "bbox_min": [
+          -0.6124491095542908,
+          -0.18902111053466797,
+          -0.7744497656822205
+        ],
+        "cell_m": 0.031959716230630875,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 9680,
+        "leaf_evals": 2483952,
+        "leaves": 40,
+        "name": "lily#1",
+        "seconds": 0.288471583,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012502267956733704,
+          "near": 0.1043059378862381
+        },
+        "tris": {
+          "far": 89,
+          "hi": 3770,
+          "near": 426
+        }
+      },
+      {
+        "bbox_max": [
+          2.5701143741607666,
+          5.631921768188477,
+          2.5675957202911377
+        ],
+        "bbox_min": [
+          -3.630000114440918,
+          -1.0000001192092896,
+          -4.400000095367432
+        ],
+        "cell_m": 0.05907046049833298,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 124728,
+        "leaf_evals": 7119189,
+        "leaves": 88,
+        "name": "mill#1",
+        "seconds": 0.85080025,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.0254475437104702,
+          "near": 0.14861690998077393
+        },
+        "tris": {
+          "far": 321,
+          "hi": 15590,
+          "near": 2744
+        }
+      },
+      {
+        "bbox_max": [
+          3.1689631938934326,
+          7.88895845413208,
+          4.449914932250977
+        ],
+        "bbox_min": [
+          -3.663602590560913,
+          -0.07183458656072617,
+          -3.7870402336120605
+        ],
+        "cell_m": 0.06884261965751648,
+        "closed_manifold": true,
+        "components": 8,
+        "dc_triangles": 130796,
+        "leaf_evals": 8328563,
+        "leaves": 97,
+        "name": "barn#1",
+        "seconds": 1.689325875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01239582896232605,
+          "near": 0.1262361705303192
+        },
+        "tris": {
+          "far": 316,
+          "hi": 16348,
+          "near": 2872
+        }
+      },
+      {
+        "bbox_max": [
+          0.6484298706054688,
+          2.041351795196533,
+          0.2916991412639618
+        ],
+        "bbox_min": [
+          -0.6486412882804871,
+          -0.07463233917951584,
+          -0.29234573245048523
+        ],
+        "cell_m": 0.03847813233733177,
+        "closed_manifold": true,
+        "components": 4,
+        "dc_triangles": 4572,
+        "leaf_evals": 642507,
+        "leaves": 33,
+        "name": "scarecrow#1",
+        "seconds": 0.04248275,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014254441484808922,
+          "near": 0.06982618570327759
+        },
+        "tris": {
+          "far": 84,
+          "hi": 1878,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          0.8183842897415161,
+          0.6395279169082642,
+          0.8726320266723633
+        ],
+        "bbox_min": [
+          -0.914334774017334,
+          -0.051903024315834045,
+          -0.8516502976417542
+        ],
+        "cell_m": 0.031799010932445526,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 10648,
+        "leaf_evals": 2040825,
+        "leaves": 43,
+        "name": "pumpkin#1",
+        "seconds": 0.153310041,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.0161511842161417,
+          "near": 0.0825914517045021
+        },
+        "tris": {
+          "far": 86,
+          "hi": 2454,
+          "near": 296
+        }
+      },
+      {
+        "bbox_max": [
+          0.770024836063385,
+          0.5635421276092529,
+          1.4218437671661377
+        ],
+        "bbox_min": [
+          -0.9056711792945862,
+          -0.049765828996896744,
+          -0.8451595306396484
+        ],
+        "cell_m": 0.04084019735455513,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 7776,
+        "leaf_evals": 2259865,
+        "leaves": 56,
+        "name": "pumpkin#2",
+        "seconds": 0.178907583,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.015892907977104187,
+          "near": 0.12320435047149658
+        },
+        "tris": {
+          "far": 89,
+          "hi": 2804,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.9261801242828369,
+          0.672703742980957,
+          0.8049752116203308
+        ],
+        "bbox_min": [
+          -1.1891956329345703,
+          -0.052961353212594986,
+          -0.6002238988876343
+        ],
+        "cell_m": 0.03841935843229294,
+        "closed_manifold": true,
+        "components": 5,
+        "dc_triangles": 9296,
+        "leaf_evals": 2008102,
+        "leaves": 43,
+        "name": "pumpkin#3",
+        "seconds": 0.185285,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.016119129955768585,
+          "near": 0.0989985316991806
+        },
+        "tris": {
+          "far": 66,
+          "hi": 2508,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.2772748470306396,
+          2.201009750366211,
+          1.7854502201080322
+        ],
+        "bbox_min": [
+          -1.2540949583053589,
+          -0.075636126101017,
+          -1.2522199153900146
+        ],
+        "cell_m": 0.0559321753680706,
+        "closed_manifold": true,
+        "components": 10,
+        "dc_triangles": 18100,
+        "leaf_evals": 1369732,
+        "leaves": 20,
+        "name": "haystack#2",
+        "seconds": 0.180979791,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02672223187983036,
+          "near": 0.16702935099601746
+        },
+        "tris": {
+          "far": 63,
+          "hi": 3014,
+          "near": 396
+        }
+      },
+      {
+        "bbox_max": [
+          1.7178313732147217,
+          2.236745595932007,
+          1.2925447225570679
+        ],
+        "bbox_min": [
+          -1.255495548248291,
+          -0.07787225395441055,
+          -1.346039056777954
+        ],
+        "cell_m": 0.05534789338707924,
+        "closed_manifold": true,
+        "components": 10,
+        "dc_triangles": 19132,
+        "leaf_evals": 1343476,
+        "leaves": 20,
+        "name": "haystack#1",
+        "seconds": 0.132242459,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.026610493659973145,
+          "near": 0.15930917859077454
+        },
+        "tris": {
+          "far": 70,
+          "hi": 3172,
+          "near": 420
+        }
+      },
+      {
+        "bbox_max": [
+          0.30919456481933594,
+          0.831951916217804,
+          0.8201670050621033
+        ],
+        "bbox_min": [
+          -0.30919456481933594,
+          -0.05625531077384949,
+          -1.1665761470794678
+        ],
+        "cell_m": 0.03603922203183174,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 7828,
+        "leaf_evals": 704603,
+        "leaves": 21,
+        "name": "wheelbarrow#1",
+        "seconds": 0.066501584,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014399551786482334,
+          "near": 0.10220704972743988
+        },
+        "tris": {
+          "far": 64,
+          "hi": 2494,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.32078590989112854,
+          1.4973145723342896,
+          0.3464861810207367
+        ],
+        "bbox_min": [
+          -0.32078590989112854,
+          -0.03253130242228508,
+          -0.2873428463935852
+        ],
+        "cell_m": 0.027636609971523285,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 11520,
+        "leaf_evals": 800357,
+        "leaves": 22,
+        "name": "beehive#1",
+        "seconds": 0.091481041,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012285198085010052,
+          "near": 0.07137659937143326
+        },
+        "tris": {
+          "far": 80,
+          "hi": 1896,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.32381701469421387,
+          1.3161635398864746,
+          0.3467343747615814
+        ],
+        "bbox_min": [
+          -0.32381701469421387,
+          -0.03071977011859417,
+          -0.2875375747680664
+        ],
+        "cell_m": 0.024503452703356743,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 13188,
+        "leaf_evals": 880627,
+        "leaves": 21,
+        "name": "beehive#2",
+        "seconds": 0.083429875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012587218545377254,
+          "near": 0.06160682812333107
+        },
+        "tris": {
+          "far": 77,
+          "hi": 1920,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.3238306939601898,
+          1.3206117153167725,
+          0.348198801279068
+        ],
+        "bbox_min": [
+          -0.3238306939601898,
+          -0.031834207475185394,
+          -0.2875538468360901
+        ],
+        "cell_m": 0.02458040788769722,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 13188,
+        "leaf_evals": 852012,
+        "leaves": 21,
+        "name": "beehive#3",
+        "seconds": 0.100656834,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01253753062337637,
+          "near": 0.06914733350276947
+        },
+        "tris": {
+          "far": 70,
+          "hi": 1876,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.2802295684814453,
+          1.0680627822875977,
+          0.13949012756347656
+        ],
+        "bbox_min": [
+          -1.279177188873291,
+          -0.06641919165849686,
+          -0.13268998265266418
+        ],
+        "cell_m": 0.04455547407269478,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 4180,
+        "leaf_evals": 174222,
+        "leaves": 13,
+        "name": "fence#1",
+        "seconds": 0.01647675,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017877982929348946,
+          "near": 0.050863925367593765
+        },
+        "tris": {
+          "far": 84,
+          "hi": 950,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.2716494798660278,
+          1.1057531833648682,
+          0.13665029406547546
+        ],
+        "bbox_min": [
+          -1.27707839012146,
+          -0.06186718866229057,
+          -0.17821717262268066
+        ],
+        "cell_m": 0.04456527903676033,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 3896,
+        "leaf_evals": 171141,
+        "leaves": 13,
+        "name": "fence#2",
+        "seconds": 0.022401917,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017915785312652588,
+          "near": 0.04707920923829079
+        },
+        "tris": {
+          "far": 62,
+          "hi": 860,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          4.9231858253479,
+          9.357128143310547,
+          4.6957621574401855
+        ],
+        "bbox_min": [
+          -4.928348541259766,
+          -0.07122127711772919,
+          -2.8525779247283936
+        ],
+        "cell_m": 0.08198033273220062,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 115256,
+        "leaf_evals": 8993016,
+        "leaves": 131,
+        "name": "school#1",
+        "seconds": 0.971752334,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.03721468150615692,
+          "near": 0.21750381588935852
+        },
+        "tris": {
+          "far": 346,
+          "hi": 14406,
+          "near": 2534
+        }
+      },
+      {
+        "bbox_max": [
+          0.5600000023841858,
+          1.666313648223877,
+          0.2986030578613281
+        ],
+        "bbox_min": [
+          -0.5600000023841858,
+          -0.06997862458229065,
+          -0.6381164789199829
+        ],
+        "cell_m": 0.030977945774793625,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 9408,
+        "leaf_evals": 1133929,
+        "leaves": 34,
+        "name": "blackboard#1",
+        "seconds": 0.048615334,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012568201869726181,
+          "near": 0.10471398383378983
+        },
+        "tris": {
+          "far": 76,
+          "hi": 1998,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          0.6531743407249451,
+          0.9493541121482849,
+          0.23074690997600555
+        ],
+        "bbox_min": [
+          -0.6397481560707092,
+          -0.029668321833014488,
+          -0.33210480213165283
+        ],
+        "cell_m": 0.023449916392564774,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 13548,
+        "leaf_evals": 562046,
+        "leaves": 12,
+        "name": "bench#2",
+        "seconds": 0.033941042,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014339020475745201,
+          "near": 0.06840363889932632
+        },
+        "tris": {
+          "far": 25,
+          "hi": 1792,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.333098292350769,
+          2.2870032787323,
+          0.6836451888084412
+        ],
+        "bbox_min": [
+          -1.3346753120422363,
+          -0.10470300167798996,
+          -0.6850075721740723
+        ],
+        "cell_m": 0.04817432537674904,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 7640,
+        "leaf_evals": 258900,
+        "leaves": 13,
+        "name": "swing#1",
+        "seconds": 0.027332833,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01787920854985714,
+          "near": 0.08125969022512436
+        },
+        "tris": {
+          "far": 84,
+          "hi": 1988,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          0.5439696311950684,
+          2.140000104904175,
+          2.1807172298431396
+        ],
+        "bbox_min": [
+          -0.5439697504043579,
+          -0.12000000476837158,
+          -1.1905194520950317
+        ],
+        "cell_m": 0.028631489723920822,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 34444,
+        "leaf_evals": 1482764,
+        "leaves": 39,
+        "name": "slide#1",
+        "seconds": 0.136555083,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.011108447797596455,
+          "near": 0.06834491342306137
+        },
+        "tris": {
+          "far": 53,
+          "hi": 4304,
+          "near": 754
+        }
+      },
+      {
+        "bbox_max": [
+          3.8647587299346924,
+          11.916258811950684,
+          2.745178699493408
+        ],
+        "bbox_min": [
+          -3.8629608154296875,
+          -0.09162699431180954,
+          -4.713726043701172
+        ],
+        "cell_m": 0.09951814264059067,
+        "closed_manifold": true,
+        "components": 52,
+        "dc_triangles": 47420,
+        "leaf_evals": 2855045,
+        "leaves": 99,
+        "name": "windmill#1",
+        "seconds": 0.245852625,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.04462123662233353,
+          "near": 0.3746212124824524
+        },
+        "tris": {
+          "far": 183,
+          "hi": 13560,
+          "near": 1358
+        }
+      },
+      {
+        "bbox_max": [
+          5.60164213180542,
+          7.182840347290039,
+          4.400000095367432
+        ],
+        "bbox_min": [
+          -3.8892312049865723,
+          -0.13120999932289124,
+          -3.8269505500793457
+        ],
+        "cell_m": 0.07933510094881058,
+        "closed_manifold": true,
+        "components": 10,
+        "dc_triangles": 150840,
+        "leaf_evals": 7065240,
+        "leaves": 106,
+        "name": "lab#1",
+        "seconds": 0.720068792,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.03588723763823509,
+          "near": 0.29623332619667053
+        },
+        "tris": {
+          "far": 423,
+          "hi": 24464,
+          "near": 3706
+        }
+      },
+      {
+        "bbox_max": [
+          1.8965933322906494,
+          2.8668248653411865,
+          1.9725834131240845
+        ],
+        "bbox_min": [
+          -1.896593451499939,
+          -0.006930245552212,
+          -1.2200000286102295
+        ],
+        "cell_m": 0.06665517389774323,
+        "closed_manifold": true,
+        "components": 8,
+        "dc_triangles": 44176,
+        "leaf_evals": 3616699,
+        "leaves": 76,
+        "name": "greenhouse#1",
+        "seconds": 0.386694958,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02696615271270275,
+          "near": 0.22092968225479126
+        },
+        "tris": {
+          "far": 159,
+          "hi": 6722,
+          "near": 1280
+        }
+      },
+      {
+        "bbox_max": [
+          0.764602780342102,
+          3.0641047954559326,
+          0.7979632019996643
+        ],
+        "bbox_min": [
+          -0.7211766242980957,
+          -0.06749867647886276,
+          -0.36384865641593933
+        ],
+        "cell_m": 0.057521723210811615,
+        "closed_manifold": true,
+        "components": 16,
+        "dc_triangles": 6176,
+        "leaf_evals": 306209,
+        "leaves": 15,
+        "name": "dish#1",
+        "seconds": 0.022386083,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01765875518321991,
+          "near": 0.11149870604276657
+        },
+        "tris": {
+          "far": 75,
+          "hi": 2130,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.29088687896728516,
+          1.7111401557922363,
+          0.49132269620895386
+        ],
+        "bbox_min": [
+          -0.53679358959198,
+          -0.06093938648700714,
+          -0.6253208518028259
+        ],
+        "cell_m": 0.031948480755090714,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 4704,
+        "leaf_evals": 251534,
+        "leaves": 15,
+        "name": "telescope#1",
+        "seconds": 0.023736708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01423512864857912,
+          "near": 0.06892169266939163
+        },
+        "tris": {
+          "far": 40,
+          "hi": 1782,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          0.9477804899215698,
+          2.1682748794555664,
+          0.8190518617630005
+        ],
+        "bbox_min": [
+          -0.5925764441490173,
+          -0.1240224540233612,
+          -0.7743408679962158
+        ],
+        "cell_m": 0.04045708104968071,
+        "closed_manifold": true,
+        "components": 4,
+        "dc_triangles": 6796,
+        "leaf_evals": 476088,
+        "leaves": 26,
+        "name": "solar#1",
+        "seconds": 0.030142291,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017996447160840034,
+          "near": 0.14868898689746857
+        },
+        "tris": {
+          "far": 74,
+          "hi": 2566,
+          "near": 406
+        }
+      },
+      {
+        "bbox_max": [
+          0.22493018209934235,
+          2.4586544036865234,
+          0.21040384471416473
+        ],
+        "bbox_min": [
+          -0.21570344269275665,
+          -0.06821472942829132,
+          -0.23025086522102356
+        ],
+        "cell_m": 0.0447467677295208,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 2848,
+        "leaf_evals": 221722,
+        "leaves": 19,
+        "name": "lantern#3",
+        "seconds": 0.023114542,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017746765166521072,
+          "near": 0.045150406658649445
+        },
+        "tris": {
+          "far": 77,
+          "hi": 902,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.7081899642944336,
+          1.6423159837722778,
+          0.6254881024360657
+        ],
+        "bbox_min": [
+          -0.6031531095504761,
+          -0.20280304551124573,
+          -0.727070152759552
+        ],
+        "cell_m": 0.034773945808410645,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 11600,
+        "leaf_evals": 1012189,
+        "leaves": 46,
+        "name": "crystal#2",
+        "seconds": 0.072790458,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01439867913722992,
+          "near": 0.08359135687351227
+        },
+        "tris": {
+          "far": 66,
+          "hi": 3142,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          6.53326940536499,
+          3.6910223960876465,
+          5.166746139526367
+        ],
+        "bbox_min": [
+          -6.515517234802246,
+          -0.10457254201173782,
+          -6.530698776245117
+        ],
+        "cell_m": 0.10791755467653275,
+        "closed_manifold": true,
+        "components": 19,
+        "dc_triangles": 39808,
+        "leaf_evals": 2991026,
+        "leaves": 120,
+        "name": "arena#1",
+        "seconds": 0.326191791,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.03598932549357414,
+          "near": 0.2966795265674591
+        },
+        "tris": {
+          "far": 65,
+          "hi": 13690,
+          "near": 824
+        }
+      },
+      {
+        "bbox_max": [
+          0.5414527058601379,
+          1.7498157024383545,
+          0.473830908536911
+        ],
+        "bbox_min": [
+          -0.7517991662025452,
+          -0.22179323434829712,
+          -0.7315841317176819
+        ],
+        "cell_m": 0.037101875990629196,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 9784,
+        "leaf_evals": 1060404,
+        "leaves": 52,
+        "name": "crystal#1",
+        "seconds": 0.061511375,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014392081648111343,
+          "near": 0.08058874309062958
+        },
+        "tris": {
+          "far": 85,
+          "hi": 2922,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.5240312814712524,
+          1.5892369747161865,
+          0.6303940415382385
+        ],
+        "bbox_min": [
+          -0.6907070279121399,
+          -0.20718839764595032,
+          -0.7597694396972656
+        ],
+        "cell_m": 0.0338822640478611,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 13088,
+        "leaf_evals": 1055140,
+        "leaves": 46,
+        "name": "crystal#3",
+        "seconds": 0.044069,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01432170532643795,
+          "near": 0.09054633229970932
+        },
+        "tris": {
+          "far": 59,
+          "hi": 3358,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.5281442999839783,
+          0.6341369152069092,
+          0.4978833496570587
+        ],
+        "bbox_min": [
+          -0.5278399586677551,
+          -0.0637156069278717,
+          -1.1888993978500366
+        ],
+        "cell_m": 0.030719641596078873,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 9028,
+        "leaf_evals": 857900,
+        "leaves": 22,
+        "name": "campfire#1",
+        "seconds": 0.061512042,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014313630759716034,
+          "near": 0.11735045909881592
+        },
+        "tris": {
+          "far": 74,
+          "hi": 2478,
+          "near": 310
+        }
+      },
+      {
+        "bbox_max": [
+          1.16415274143219,
+          0.8366681933403015,
+          0.35988423228263855
+        ],
+        "bbox_min": [
+          -1.2959305047988892,
+          -0.05808500573039055,
+          -0.2894756495952606
+        ],
+        "cell_m": 0.04442352429032326,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 6036,
+        "leaf_evals": 1541705,
+        "leaves": 41,
+        "name": "log#1",
+        "seconds": 0.08549025,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017949309200048447,
+          "near": 0.07042568922042847
+        },
+        "tris": {
+          "far": 80,
+          "hi": 1620,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.1633445024490356,
+          0.9503596425056458,
+          0.4232770502567291
+        ],
+        "bbox_min": [
+          -1.3371726274490356,
+          -0.059947773814201355,
+          -0.330752432346344
+        ],
+        "cell_m": 0.04531369358301163,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 7056,
+        "leaf_evals": 1458772,
+        "leaves": 41,
+        "name": "log#2",
+        "seconds": 0.116466083,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017933178693056107,
+          "near": 0.07907918095588684
+        },
+        "tris": {
+          "far": 76,
+          "hi": 1822,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.6310824155807495,
+          1.0623854398727417,
+          0.713499128818512
+        ],
+        "bbox_min": [
+          -0.6561691761016846,
+          -0.12205856293439865,
+          -0.5341657996177673
+        ],
+        "cell_m": 0.02989048883318901,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 11576,
+        "leaf_evals": 1050709,
+        "leaves": 24,
+        "name": "stump#1",
+        "seconds": 0.086495292,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.016192957758903503,
+          "near": 0.08225671947002411
+        },
+        "tris": {
+          "far": 86,
+          "hi": 1916,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.62086421251297,
+          0.5525087118148804,
+          0.6995463371276855
+        ],
+        "bbox_min": [
+          -0.6827208399772644,
+          -0.12282697856426239,
+          -0.6417067646980286
+        ],
+        "cell_m": 0.030332664027810097,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 9860,
+        "leaf_evals": 979743,
+        "leaves": 24,
+        "name": "stump#2",
+        "seconds": 0.058568166,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.016147706657648087,
+          "near": 0.0689280554652214
+        },
+        "tris": {
+          "far": 66,
+          "hi": 1440,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.3054399490356445,
+          2.899956226348877,
+          0.9809358716011047
+        ],
+        "bbox_min": [
+          -0.9329559206962585,
+          -0.16399464011192322,
+          -1.1896504163742065
+        ],
+        "cell_m": 0.05793202295899391,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 16572,
+        "leaf_evals": 1494562,
+        "leaves": 61,
+        "name": "giant_mushroom#1",
+        "seconds": 0.111875542,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02237500436604023,
+          "near": 0.18452070653438568
+        },
+        "tris": {
+          "far": 86,
+          "hi": 4970,
+          "near": 364
+        }
+      },
+      {
+        "bbox_max": [
+          1.2828938961029053,
+          3.4275546073913574,
+          1.4902069568634033
+        ],
+        "bbox_min": [
+          -1.6280924081802368,
+          -0.16324417293071747,
+          -1.4691755771636963
+        ],
+        "cell_m": 0.06977982819080353,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 16036,
+        "leaf_evals": 1323964,
+        "leaves": 52,
+        "name": "giant_mushroom#2",
+        "seconds": 0.12301175,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022165151312947273,
+          "near": 0.18605944514274597
+        },
+        "tris": {
+          "far": 72,
+          "hi": 5282,
+          "near": 384
+        }
+      },
+      {
+        "bbox_max": [
+          1.2051784992218018,
+          3.0802767276763916,
+          1.3821865320205688
+        ],
+        "bbox_min": [
+          -1.4076920747756958,
+          -0.1650867909193039,
+          -1.2001246213912964
+        ],
+        "cell_m": 0.06068752706050873,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 18212,
+        "leaf_evals": 1545213,
+        "leaves": 61,
+        "name": "giant_mushroom#3",
+        "seconds": 0.134592458,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02235841006040573,
+          "near": 0.17482773959636688
+        },
+        "tris": {
+          "far": 57,
+          "hi": 5338,
+          "near": 398
+        }
+      },
+      {
+        "bbox_max": [
+          2.3464982509613037,
+          10.335041999816895,
+          2.32344126701355
+        ],
+        "bbox_min": [
+          -2.3486289978027344,
+          -0.11379026621580124,
+          -2.329312324523926
+        ],
+        "cell_m": 0.08665574342012405,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 48872,
+        "leaf_evals": 3364380,
+        "leaves": 84,
+        "name": "watchtower#1",
+        "seconds": 0.28754025,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.04006265476346016,
+          "near": 0.3353026211261749
+        },
+        "tris": {
+          "far": 105,
+          "hi": 11878,
+          "near": 1064
+        }
+      },
+      {
+        "bbox_max": [
+          0.3644452691078186,
+          0.7286521196365356,
+          0.26999998092651367
+        ],
+        "bbox_min": [
+          -0.3653802275657654,
+          -0.008000011555850506,
+          -0.3055706024169922
+        ],
+        "cell_m": 0.03253708779811859,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 8184,
+        "leaf_evals": 539637,
+        "leaves": 15,
+        "name": "chest#1",
+        "seconds": 0.0485545,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012534636072814465,
+          "near": 0.10307319462299347
+        },
+        "tris": {
+          "far": 52,
+          "hi": 2120,
+          "near": 346
+        }
+      },
+      {
+        "bbox_max": [
+          2.544437885284424,
+          5.630997180938721,
+          2.909510612487793
+        ],
+        "bbox_min": [
+          -2.7778825759887695,
+          -0.10184162855148315,
+          -2.232713222503662
+        ],
+        "cell_m": 0.052561018615961075,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 84972,
+        "leaf_evals": 5630471,
+        "leaves": 43,
+        "name": "oak#3",
+        "seconds": 0.658373417,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.023738110437989235,
+          "near": 0.26101037859916687
+        },
+        "tris": {
+          "far": 232,
+          "hi": 10620,
+          "near": 1864
+        }
+      },
+      {
+        "bbox_max": [
+          1.322645902633667,
+          5.507104873657227,
+          1.1588057279586792
+        ],
+        "bbox_min": [
+          -1.2127971649169922,
+          -0.07564385235309601,
+          -1.234535813331604
+        ],
+        "cell_m": 0.04823178052902222,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 23160,
+        "leaf_evals": 2743540,
+        "leaves": 61,
+        "name": "birch#1",
+        "seconds": 0.25959325,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02669978328049183,
+          "near": 0.19886907935142517
+        },
+        "tris": {
+          "far": 86,
+          "hi": 4230,
+          "near": 508
+        }
+      },
+      {
+        "bbox_max": [
+          1.7955451011657715,
+          6.144366264343262,
+          2.2003517150878906
+        ],
+        "bbox_min": [
+          -2.485935926437378,
+          -0.08494231849908829,
+          -2.270141124725342
+        ],
+        "cell_m": 0.056598786264657974,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 58456,
+        "leaf_evals": 4316670,
+        "leaves": 38,
+        "name": "maple#1",
+        "seconds": 0.539447375,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.029521571472287178,
+          "near": 0.18182998895645142
+        },
+        "tris": {
+          "far": 156,
+          "hi": 8146,
+          "near": 1286
+        }
+      },
+      {
+        "bbox_max": [
+          3.1086947917938232,
+          5.721220016479492,
+          2.7575840950012207
+        ],
+        "bbox_min": [
+          -2.415248394012451,
+          -0.10343693941831589,
+          -2.3480629920959473
+        ],
+        "cell_m": 0.05300399288535118,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 87016,
+        "leaf_evals": 5523865,
+        "leaves": 45,
+        "name": "oak#2",
+        "seconds": 0.702582292,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022355781868100166,
+          "near": 0.22658835351467133
+        },
+        "tris": {
+          "far": 219,
+          "hi": 10876,
+          "near": 1914
+        }
+      },
+      {
+        "bbox_max": [
+          1.4231131076812744,
+          7.313199520111084,
+          1.4756864309310913
+        ],
+        "bbox_min": [
+          -1.5032382011413574,
+          -0.07660473883152008,
+          -1.4832608699798584
+        ],
+        "cell_m": 0.06347911059856415,
+        "closed_manifold": true,
+        "components": 11,
+        "dc_triangles": 40436,
+        "leaf_evals": 6195788,
+        "leaves": 70,
+        "name": "pine#2",
+        "seconds": 0.623324917,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.03002755530178547,
+          "near": 0.1379651427268982
+        },
+        "tris": {
+          "far": 83,
+          "hi": 6268,
+          "near": 888
+        }
+      },
+      {
+        "bbox_max": [
+          1.251830816268921,
+          5.991201400756836,
+          1.2699533700942993
+        ],
+        "bbox_min": [
+          -1.4566833972930908,
+          -0.07443826645612717,
+          -1.317483901977539
+        ],
+        "cell_m": 0.05286281555891037,
+        "closed_manifold": true,
+        "components": 4,
+        "dc_triangles": 37644,
+        "leaf_evals": 5562703,
+        "leaves": 61,
+        "name": "pine#1",
+        "seconds": 0.389243042,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.030552374199032784,
+          "near": 0.10267691314220428
+        },
+        "tris": {
+          "far": 85,
+          "hi": 4762,
+          "near": 826
+        }
+      },
+      {
+        "bbox_max": [
+          1.9263650178909302,
+          7.205447673797607,
+          1.988267421722412
+        ],
+        "bbox_min": [
+          -2.0900967121124268,
+          -0.07158666104078293,
+          -1.983278512954712
+        ],
+        "cell_m": 0.06272125244140625,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 47296,
+        "leaf_evals": 3875720,
+        "leaves": 52,
+        "name": "pine#4",
+        "seconds": 0.411008875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02780977077782154,
+          "near": 0.10432533919811249
+        },
+        "tris": {
+          "far": 108,
+          "hi": 5912,
+          "near": 1040
+        }
+      },
+      {
+        "bbox_max": [
+          2.7166402339935303,
+          5.316606521606445,
+          2.6730873584747314
+        ],
+        "bbox_min": [
+          -2.8428571224212646,
+          -0.10310432314872742,
+          -2.237532615661621
+        ],
+        "cell_m": 0.0521116741001606,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 84660,
+        "leaf_evals": 5468376,
+        "leaves": 44,
+        "name": "oak#1",
+        "seconds": 0.52109825,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02486681193113327,
+          "near": 0.25989678502082825
+        },
+        "tris": {
+          "far": 225,
+          "hi": 10582,
+          "near": 1962
+        }
+      },
+      {
+        "bbox_max": [
+          2.0717861652374268,
+          5.810418128967285,
+          2.4206576347351074
+        ],
+        "bbox_min": [
+          -1.9418500661849976,
+          -0.08341239392757416,
+          -1.7186715602874756
+        ],
+        "cell_m": 0.053901080042123795,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 57576,
+        "leaf_evals": 4435045,
+        "leaves": 38,
+        "name": "maple#2",
+        "seconds": 0.369801584,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02933516912162304,
+          "near": 0.17185693979263306
+        },
+        "tris": {
+          "far": 153,
+          "hi": 7476,
+          "near": 1266
+        }
+      },
+      {
+        "bbox_max": [
+          1.1063134670257568,
+          6.092885494232178,
+          1.2386975288391113
+        ],
+        "bbox_min": [
+          -0.9909740686416626,
+          -0.07701669633388519,
+          -1.1544476747512817
+        ],
+        "cell_m": 0.05286473035812378,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 21056,
+        "leaf_evals": 3348646,
+        "leaves": 63,
+        "name": "birch#2",
+        "seconds": 0.25702,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02694036066532135,
+          "near": 0.21391551196575165
+        },
+        "tris": {
+          "far": 44,
+          "hi": 4168,
+          "near": 478
+        }
+      },
+      {
+        "bbox_max": [
+          0.28333646059036255,
+          0.5142509341239929,
+          0.2516500949859619
+        ],
+        "bbox_min": [
+          -0.28290459513664246,
+          -0.07782690227031708,
+          -0.2862832844257355
+        ],
+        "cell_m": 0.02474237233400345,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 3200,
+        "leaf_evals": 324014,
+        "leaves": 13,
+        "name": "sapling#3",
+        "seconds": 0.025203709,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012546681798994541,
+          "near": 0.023498253896832466
+        },
+        "tris": {
+          "far": 70,
+          "hi": 916,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.3575915098190308,
+          6.2010393142700195,
+          1.332226276397705
+        ],
+        "bbox_min": [
+          -1.2169939279556274,
+          -0.0700225904583931,
+          -1.2883973121643066
+        ],
+        "cell_m": 0.05412915349006653,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 35948,
+        "leaf_evals": 5728193,
+        "leaves": 67,
+        "name": "pine#3",
+        "seconds": 0.383829792,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.030596433207392693,
+          "near": 0.18326811492443085
+        },
+        "tris": {
+          "far": 110,
+          "hi": 7236,
+          "near": 790
+        }
+      },
+      {
+        "bbox_max": [
+          0.2881559431552887,
+          0.8495474457740784,
+          0.2297973781824112
+        ],
+        "bbox_min": [
+          -0.2895357012748718,
+          -0.09198632836341858,
+          -0.2719387710094452
+        ],
+        "cell_m": 0.01924825832247734,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 9096,
+        "leaf_evals": 629186,
+        "leaves": 12,
+        "name": "sapling#1",
+        "seconds": 0.082258708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.00989620853215456,
+          "near": 0.05647585168480873
+        },
+        "tris": {
+          "far": 79,
+          "hi": 1136,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.2840919494628906,
+          5.620764255523682,
+          1.2387404441833496
+        ],
+        "bbox_min": [
+          -0.9915228486061096,
+          -0.06481905281543732,
+          -1.344080924987793
+        ],
+        "cell_m": 0.04914349690079689,
+        "closed_manifold": true,
+        "components": 6,
+        "dc_triangles": 22792,
+        "leaf_evals": 3148008,
+        "leaves": 63,
+        "name": "birch#3",
+        "seconds": 0.289610667,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02698240429162979,
+          "near": 0.21106235682964325
+        },
+        "tris": {
+          "far": 70,
+          "hi": 4170,
+          "near": 500
+        }
+      },
+      {
+        "bbox_max": [
+          2.083003520965576,
+          5.848549842834473,
+          2.1975860595703125
+        ],
+        "bbox_min": [
+          -2.354188919067383,
+          -0.0753888487815857,
+          -1.7928142547607422
+        ],
+        "cell_m": 0.0529073104262352,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 68240,
+        "leaf_evals": 4438543,
+        "leaves": 38,
+        "name": "maple#3",
+        "seconds": 0.531818375,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.029619993641972542,
+          "near": 0.16919611394405365
+        },
+        "tris": {
+          "far": 172,
+          "hi": 8746,
+          "near": 1500
+        }
+      },
+      {
+        "bbox_max": [
+          0.3509186804294586,
+          1.152665615081787,
+          0.2962231934070587
+        ],
+        "bbox_min": [
+          -0.3710194528102875,
+          -0.10326837003231049,
+          -0.377109557390213
+        ],
+        "cell_m": 0.02499370463192463,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 8844,
+        "leaf_evals": 737743,
+        "leaves": 14,
+        "name": "sapling#2",
+        "seconds": 0.061005875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012488051317632198,
+          "near": 0.10377923399209976
+        },
+        "tris": {
+          "far": 81,
+          "hi": 1320,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          1.7654454708099365,
+          7.251388072967529,
+          1.9119609594345093
+        ],
+        "bbox_min": [
+          -1.7441813945770264,
+          -0.07328841835260391,
+          -1.6877721548080444
+        ],
+        "cell_m": 0.06294316053390503,
+        "closed_manifold": true,
+        "components": 9,
+        "dc_triangles": 46096,
+        "leaf_evals": 5937982,
+        "leaves": 64,
+        "name": "pine#7",
+        "seconds": 0.491391,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.030346756801009178,
+          "near": 0.20094946026802063
+        },
+        "tris": {
+          "far": 101,
+          "hi": 9240,
+          "near": 1014
+        }
+      },
+      {
+        "bbox_max": [
+          0.9078207015991211,
+          1.1783525943756104,
+          0.918682336807251
+        ],
+        "bbox_min": [
+          -1.017515778541565,
+          -0.09400024265050888,
+          -0.8977019786834717
+        ],
+        "cell_m": 0.04348772019147873,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 12536,
+        "leaf_evals": 1256497,
+        "leaves": 29,
+        "name": "bush#3",
+        "seconds": 0.10331275,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022457484155893326,
+          "near": 0.18726876378059387
+        },
+        "tris": {
+          "far": 75,
+          "hi": 2258,
+          "near": 276
+        }
+      },
+      {
+        "bbox_max": [
+          0.8147793412208557,
+          0.9462103843688965,
+          0.7164809107780457
+        ],
+        "bbox_min": [
+          -0.7551704049110413,
+          -0.09420735388994217,
+          -0.7044216990470886
+        ],
+        "cell_m": 0.03544927388429642,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 12864,
+        "leaf_evals": 1467824,
+        "leaves": 31,
+        "name": "bush#1",
+        "seconds": 0.160912041,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02246510609984398,
+          "near": 0.1855410635471344
+        },
+        "tris": {
+          "far": 78,
+          "hi": 1802,
+          "near": 416
+        }
+      },
+      {
+        "bbox_max": [
+          0.9061194062232971,
+          1.0576378107070923,
+          0.9299650192260742
+        ],
+        "bbox_min": [
+          -1.0048165321350098,
+          -0.09269832819700241,
+          -0.9122062921524048
+        ],
+        "cell_m": 0.04454654082655907,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 11716,
+        "leaf_evals": 1313273,
+        "leaves": 17,
+        "name": "bush#2",
+        "seconds": 0.110921334,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022364597767591476,
+          "near": 0.1859479695558548
+        },
+        "tris": {
+          "far": 86,
+          "hi": 2002,
+          "near": 288
+        }
+      },
+      {
+        "bbox_max": [
+          0.8817644715309143,
+          1.0974476337432861,
+          1.0029618740081787
+        ],
+        "bbox_min": [
+          -0.8294697999954224,
+          -0.02000000700354576,
+          -0.7780325412750244
+        ],
+        "cell_m": 0.035434167832136154,
+        "closed_manifold": true,
+        "components": 4,
+        "dc_triangles": 17192,
+        "leaf_evals": 1956664,
+        "leaves": 54,
+        "name": "berry_bush#1",
+        "seconds": 0.162810708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017968544736504555,
+          "near": 0.1497722715139389
+        },
+        "tris": {
+          "far": 56,
+          "hi": 3772,
+          "near": 342
+        }
+      },
+      {
+        "bbox_max": [
+          0.9420542120933533,
+          1.0313688516616821,
+          1.095487117767334
+        ],
+        "bbox_min": [
+          -0.9763331413269043,
+          -0.048012588173151016,
+          -0.7898601293563843
+        ],
+        "cell_m": 0.04195832833647728,
+        "closed_manifold": true,
+        "components": 7,
+        "dc_triangles": 14392,
+        "leaf_evals": 2272588,
+        "leaves": 63,
+        "name": "berry_bush#3",
+        "seconds": 0.155198875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017951656132936478,
+          "near": 0.1496625393629074
+        },
+        "tris": {
+          "far": 80,
+          "hi": 3506,
+          "near": 303
+        }
+      },
+      {
+        "bbox_max": [
+          0.8305495977401733,
+          0.9893900752067566,
+          1.0512372255325317
+        ],
+        "bbox_min": [
+          -0.7789323925971985,
+          -0.042378995567560196,
+          -0.7443342208862305
+        ],
+        "cell_m": 0.036625105887651443,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 15396,
+        "leaf_evals": 2026980,
+        "leaves": 55,
+        "name": "berry_bush#2",
+        "seconds": 0.1551775,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017887160181999207,
+          "near": 0.148482546210289
+        },
+        "tris": {
+          "far": 75,
+          "hi": 3630,
+          "near": 336
+        }
+      },
+      {
+        "bbox_max": [
+          0.4621915817260742,
+          0.3842528462409973,
+          0.48293930292129517
+        ],
+        "bbox_min": [
+          -0.45170775055885315,
+          -0.18672636151313782,
+          -0.5722385048866272
+        ],
+        "cell_m": 0.05427093058824539,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 2040,
+        "leaf_evals": 460836,
+        "leaves": 25,
+        "name": "rock#3",
+        "seconds": 0.034109875,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01790688931941986,
+          "near": 0.04037575051188469
+        },
+        "tris": {
+          "far": 66,
+          "hi": 870,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.31941497325897217,
+          0.20831884443759918,
+          0.3429500460624695
+        ],
+        "bbox_min": [
+          -0.3634922206401825,
+          -0.13018597662448883,
+          -0.27070295810699463
+        ],
+        "cell_m": 0.03635285794734955,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 1792,
+        "leaf_evals": 215864,
+        "leaves": 13,
+        "name": "rock#1",
+        "seconds": 0.0200345,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017645323649048805,
+          "near": 0.01689855568110943
+        },
+        "tris": {
+          "far": 82,
+          "hi": 456,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.33321261405944824,
+          0.30056846141815186,
+          0.36125341057777405
+        ],
+        "bbox_min": [
+          -0.39615392684936523,
+          -0.15335120260715485,
+          -0.35223329067230225
+        ],
+        "cell_m": 0.04227763041853905,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 1928,
+        "leaf_evals": 201051,
+        "leaves": 12,
+        "name": "rock#2",
+        "seconds": 0.022099375,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.017607951536774635,
+          "near": 0.021641386672854424
+        },
+        "tris": {
+          "far": 61,
+          "hi": 518,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.995165228843689,
+          1.0622692108154297,
+          1.1564990282058716
+        ],
+        "bbox_min": [
+          -1.0374691486358643,
+          -0.4084985554218292,
+          -1.167223334312439
+        ],
+        "cell_m": 0.05998574569821358,
+        "closed_manifold": true,
+        "components": 4,
+        "dc_triangles": 9312,
+        "leaf_evals": 1279090,
+        "leaves": 28,
+        "name": "boulder#1",
+        "seconds": 0.117326584,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.024733729660511017,
+          "near": 0.10786227136850357
+        },
+        "tris": {
+          "far": 74,
+          "hi": 1598,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          1.1281818151474,
+          1.0500653982162476,
+          1.0188192129135132
+        ],
+        "bbox_min": [
+          -0.8704149723052979,
+          -0.4988773465156555,
+          -1.080553650856018
+        ],
+        "cell_m": 0.05921081826090813,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 7972,
+        "leaf_evals": 1127286,
+        "leaves": 28,
+        "name": "boulder#3",
+        "seconds": 0.105450583,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.02518320269882679,
+          "near": 0.09834922105073929
+        },
+        "tris": {
+          "far": 78,
+          "hi": 1448,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.9716064929962158,
+          1.3030714988708496,
+          1.0541330575942993
+        ],
+        "bbox_min": [
+          -0.865543007850647,
+          -0.4989582896232605,
+          -0.952275276184082
+        ],
+        "cell_m": 0.04783140495419502,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 12416,
+        "leaf_evals": 1108942,
+        "leaves": 19,
+        "name": "boulder#2",
+        "seconds": 0.108489625,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.022827528417110443,
+          "near": 0.08257786184549332
+        },
+        "tris": {
+          "far": 84,
+          "hi": 1552,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.24645523726940155,
+          0.4963589310646057,
+          0.19294574856758118
+        ],
+        "bbox_min": [
+          -0.24311047792434692,
+          -0.08761797100305557,
+          -0.2101038694381714
+        ],
+        "cell_m": 0.02516663260757923,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 2988,
+        "leaf_evals": 600791,
+        "leaves": 34,
+        "name": "mushroom#3",
+        "seconds": 0.035131083,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.010695673525333405,
+          "near": 0.03512100502848625
+        },
+        "tris": {
+          "far": 88,
+          "hi": 1356,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.26172947883605957,
+          0.4426220655441284,
+          0.17802248895168304
+        ],
+        "bbox_min": [
+          -0.2196139693260193,
+          -0.08322088420391083,
+          -0.2125363051891327
+        ],
+        "cell_m": 0.022007863968610764,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 4112,
+        "leaf_evals": 1095155,
+        "leaves": 52,
+        "name": "mushroom#1",
+        "seconds": 0.059071625,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.010655289515852928,
+          "near": 0.049945179373025894
+        },
+        "tris": {
+          "far": 56,
+          "hi": 1866,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.26266929507255554,
+          0.4127466678619385,
+          0.21229515969753265
+        ],
+        "bbox_min": [
+          -0.24525102972984314,
+          -0.0879487618803978,
+          -0.19264177978038788
+        ],
+        "cell_m": 0.02262894995510578,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 4244,
+        "leaf_evals": 930458,
+        "leaves": 43,
+        "name": "mushroom#2",
+        "seconds": 0.06354975,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.010758047923445702,
+          "near": 0.04576494172215462
+        },
+        "tris": {
+          "far": 71,
+          "hi": 1860,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          0.44165942072868347,
+          0.44608378410339355,
+          0.4334809184074402
+        ],
+        "bbox_min": [
+          -0.5256385207176208,
+          -0.07501542568206787,
+          -0.4993966817855835
+        ],
+        "cell_m": 0.020927682518959045,
+        "closed_manifold": true,
+        "components": 3,
+        "dc_triangles": 11568,
+        "leaf_evals": 1251832,
+        "leaves": 32,
+        "name": "flowers#2",
+        "seconds": 0.093911708,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.01245963852852583,
+          "near": 0.10482339560985565
+        },
+        "tris": {
+          "far": 79,
+          "hi": 2484,
+          "near": 336
+        }
+      },
+      {
+        "bbox_max": [
+          0.3589443266391754,
+          0.49333181977272034,
+          0.44309666752815247
+        ],
+        "bbox_min": [
+          -0.5363784432411194,
+          -0.07315194606781006,
+          -0.4916687309741974
+        ],
+        "cell_m": 0.019835373386740685,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 12440,
+        "leaf_evals": 1334601,
+        "leaves": 32,
+        "name": "flowers#1",
+        "seconds": 0.105042,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012599307112395763,
+          "near": 0.10258936882019043
+        },
+        "tris": {
+          "far": 78,
+          "hi": 2144,
+          "near": 298
+        }
+      },
+      {
+        "bbox_max": [
+          0.35102808475494385,
+          0.5180427432060242,
+          0.5146064162254333
+        ],
+        "bbox_min": [
+          -0.5246976613998413,
+          -0.078066386282444,
+          -0.4734584391117096
+        ],
+        "cell_m": 0.01945273019373417,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 14684,
+        "leaf_evals": 1684815,
+        "leaves": 39,
+        "name": "flowers#4",
+        "seconds": 0.122506292,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012485431507229805,
+          "near": 0.10181824117898941
+        },
+        "tris": {
+          "far": 78,
+          "hi": 2670,
+          "near": 350
+        }
+      },
+      {
+        "bbox_max": [
+          0.3938424587249756,
+          0.46356087923049927,
+          0.5274547934532166
+        ],
+        "bbox_min": [
+          -0.47896209359169006,
+          -0.07133816182613373,
+          -0.4873894453048706
+        ],
+        "cell_m": 0.021533310413360596,
+        "closed_manifold": true,
+        "components": 2,
+        "dc_triangles": 10800,
+        "leaf_evals": 1149156,
+        "leaves": 32,
+        "name": "flowers#3",
+        "seconds": 0.094686541,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.012459191493690014,
+          "near": 0.10205043107271194
+        },
+        "tris": {
+          "far": 82,
+          "hi": 2366,
+          "near": 400
+        }
+      },
+      {
+        "bbox_max": [
+          0.5463467240333557,
+          1.808143138885498,
+          0.5321053266525269
+        ],
+        "bbox_min": [
+          -0.421426385641098,
+          -0.08444111794233322,
+          -0.37398627400398254
+        ],
+        "cell_m": 0.03353658318519592,
+        "closed_manifold": true,
+        "components": 11,
+        "dc_triangles": 8948,
+        "leaf_evals": 1428251,
+        "leaves": 37,
+        "name": "reeds#2",
+        "seconds": 0.089975333,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014305883087217808,
+          "near": 0.11816653609275818
+        },
+        "tris": {
+          "far": 63,
+          "hi": 4740,
+          "near": 294
+        }
+      },
+      {
+        "bbox_max": [
+          0.5084531903266907,
+          1.8696482181549072,
+          0.43601635098457336
+        ],
+        "bbox_min": [
+          -0.5656672120094299,
+          -0.08412953466176987,
+          -0.5759894251823425
+        ],
+        "cell_m": 0.03462442383170128,
+        "closed_manifold": true,
+        "components": 15,
+        "dc_triangles": 8144,
+        "leaf_evals": 1287622,
+        "leaves": 38,
+        "name": "reeds#1",
+        "seconds": 0.106829542,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.014351852238178253,
+          "near": 0.11576297134160995
+        },
+        "tris": {
+          "far": 60,
+          "hi": 4488,
+          "near": 294
+        }
+      },
+      {
+        "bbox_max": [
+          0.5109269618988037,
+          1.8630081415176392,
+          0.38010141253471375
+        ],
+        "bbox_min": [
+          -0.40546372532844543,
+          -0.08205287903547287,
+          -0.5562187433242798
+        ],
+        "cell_m": 0.03451656922698021,
+        "closed_manifold": true,
+        "components": 11,
+        "dc_triangles": 8328,
+        "leaf_evals": 1226864,
+        "leaves": 34,
+        "name": "reeds#3",
+        "seconds": 0.060734,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.0143636679276824,
+          "near": 0.11518481373786926
+        },
+        "tris": {
+          "far": 75,
+          "hi": 4470,
+          "near": 290
+        }
+      },
+      {
+        "bbox_max": [
+          2.9293670654296875,
+          1.7510358095169067,
+          1.16227126121521
+        ],
+        "bbox_min": [
+          -3.0996601581573486,
+          -0.5647748708724976,
+          -1.1686323881149292
+        ],
+        "cell_m": 0.11741326004266739,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 7260,
+        "leaf_evals": 747156,
+        "leaves": 11,
+        "name": "cloud#1",
+        "seconds": 0.051758583,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.027579208835959435,
+          "near": 0.09187058359384537
+        },
+        "tris": {
+          "far": 82,
+          "hi": 906,
+          "near": 300
+        }
+      },
+      {
+        "bbox_max": [
+          3.1273226737976074,
+          1.6579035520553589,
+          1.3287785053253174
+        ],
+        "bbox_min": [
+          -2.9151675701141357,
+          -0.5696895718574524,
+          -1.256568193435669
+        ],
+        "cell_m": 0.11717995256185532,
+        "closed_manifold": true,
+        "components": 1,
+        "dc_triangles": 7216,
+        "leaf_evals": 732417,
+        "leaves": 11,
+        "name": "cloud#2",
+        "seconds": 0.054164959,
+        "simplify_error_m": {
+          "far": 0.0,
+          "hi": 0.028249233961105347,
+          "near": 0.09119503945112228
+        },
+        "tris": {
+          "far": 82,
+          "hi": 902,
+          "near": 300
+        }
+      }
+    ],
+    "puppet_parts": [
+      {
+        "info": {
+          "bbox_max": [
+            0.16558751463890076,
+            0.4079442322254181,
+            0.15699999034404755
+          ],
+          "bbox_min": [
+            -0.16505450010299683,
+            -0.10918339341878891,
+            -0.1403598040342331
+          ],
+          "cell_m": 0.023846153169870377,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2452,
+          "leaf_evals": 362028,
+          "leaves": 14,
+          "seconds": 0.02800525
+        },
+        "name": "puppet/villager/torso",
+        "tris_hi": 1426
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.19582241773605347,
+            0.4403676688671112,
+            0.18362312018871307
+          ],
+          "bbox_min": [
+            -0.23097987473011017,
+            -0.08109970390796661,
+            -0.23574163019657135
+          ],
+          "cell_m": 0.02474714070558548,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2676,
+          "leaf_evals": 617038,
+          "leaves": 28,
+          "seconds": 0.043348166
+        },
+        "name": "puppet/villager/head",
+        "tris_hi": 1590
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.004093917
+        },
+        "name": "puppet/villager/thigh_l",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.005624833
+        },
+        "name": "puppet/villager/shin_l",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08385168761014938,
+            0.14139343798160553,
+            0.13084976375102997
+          ],
+          "bbox_min": [
+            -0.08468876034021378,
+            -0.06844766438007355,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 536,
+          "leaf_evals": 33778,
+          "leaves": 5,
+          "seconds": 0.002991584
+        },
+        "name": "puppet/villager/foot_l",
+        "tris_hi": 500
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.004104
+        },
+        "name": "puppet/villager/thigh_r",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.004384916
+        },
+        "name": "puppet/villager/shin_r",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08468876034021378,
+            0.14139343798160553,
+            0.13077636063098907
+          ],
+          "bbox_min": [
+            -0.08385168761014938,
+            -0.06666295975446701,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 532,
+          "leaf_evals": 33545,
+          "leaves": 5,
+          "seconds": 0.003654875
+        },
+        "name": "puppet/villager/foot_r",
+        "tris_hi": 502
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.000877541
+        },
+        "name": "puppet/villager/upper_l",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.05205865949392319,
+            0.05250563472509384,
+            0.05217142775654793
+          ],
+          "bbox_min": [
+            -0.052226435393095016,
+            -0.2309563159942627,
+            -0.051982518285512924
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.001381833
+        },
+        "name": "puppet/villager/fore_l",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.001307333
+        },
+        "name": "puppet/villager/upper_r",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.052226435393095016,
+            0.05250563099980354,
+            0.05217142403125763
+          ],
+          "bbox_min": [
+            -0.05205865576863289,
+            -0.2309563159942627,
+            -0.051982514560222626
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.001286625
+        },
+        "name": "puppet/villager/fore_r",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.1605992168188095,
+            0.40791699290275574,
+            0.18563544750213623
+          ],
+          "bbox_min": [
+            -0.16397801041603088,
+            -0.14442870020866394,
+            -0.16848988831043243
+          ],
+          "cell_m": 0.02519230917096138,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2388,
+          "leaf_evals": 605619,
+          "leaves": 20,
+          "seconds": 0.036296792
+        },
+        "name": "puppet/villager@1/torso",
+        "tris_hi": 1644
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.2685756981372833,
+            0.46896031498908997,
+            0.24790476262569427
+          ],
+          "bbox_min": [
+            -0.3300938904285431,
+            -0.09355271607637405,
+            -0.34243887662887573
+          ],
+          "cell_m": 0.027761032804846764,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 3520,
+          "leaf_evals": 869272,
+          "leaves": 35,
+          "seconds": 0.0557285
+        },
+        "name": "puppet/villager@1/head",
+        "tris_hi": 2636
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.00537825
+        },
+        "name": "puppet/villager@1/thigh_l",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.004002125
+        },
+        "name": "puppet/villager@1/shin_l",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08385168761014938,
+            0.14139343798160553,
+            0.12933601438999176
+          ],
+          "bbox_min": [
+            -0.08468876034021378,
+            -0.06632039695978165,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 528,
+          "leaf_evals": 33400,
+          "leaves": 5,
+          "seconds": 0.002973291
+        },
+        "name": "puppet/villager@1/foot_l",
+        "tris_hi": 488
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.004241375
+        },
+        "name": "puppet/villager@1/thigh_r",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.004139125
+        },
+        "name": "puppet/villager@1/shin_r",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08468876034021378,
+            0.14139343798160553,
+            0.13003893196582794
+          ],
+          "bbox_min": [
+            -0.08385168761014938,
+            -0.062388718128204346,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 524,
+          "leaf_evals": 33350,
+          "leaves": 5,
+          "seconds": 0.003228875
+        },
+        "name": "puppet/villager@1/foot_r",
+        "tris_hi": 490
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.00277675
+        },
+        "name": "puppet/villager@1/upper_l",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.05205865949392319,
+            0.05250563472509384,
+            0.05217142775654793
+          ],
+          "bbox_min": [
+            -0.052226435393095016,
+            -0.2309563159942627,
+            -0.051982518285512924
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.002129291
+        },
+        "name": "puppet/villager@1/fore_l",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.000876458
+        },
+        "name": "puppet/villager@1/upper_r",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.052226435393095016,
+            0.05250563099980354,
+            0.05217142403125763
+          ],
+          "bbox_min": [
+            -0.05205865576863289,
+            -0.2309563159942627,
+            -0.051982514560222626
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.001262583
+        },
+        "name": "puppet/villager@1/fore_r",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.16443894803524017,
+            0.4079442322254181,
+            0.15699999034404755
+          ],
+          "bbox_min": [
+            -0.1647375226020813,
+            -0.10723885148763657,
+            -0.13416330516338348
+          ],
+          "cell_m": 0.023846153169870377,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2440,
+          "leaf_evals": 361897,
+          "leaves": 14,
+          "seconds": 0.023183416
+        },
+        "name": "puppet/villager@2/torso",
+        "tris_hi": 1374
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.20695699751377106,
+            0.37096139788627625,
+            0.18587622046470642
+          ],
+          "bbox_min": [
+            -0.20489464700222015,
+            -0.08025600761175156,
+            -0.2366812378168106
+          ],
+          "cell_m": 0.022745458409190178,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 3608,
+          "leaf_evals": 782839,
+          "leaves": 27,
+          "seconds": 0.050054792
+        },
+        "name": "puppet/villager@2/head",
+        "tris_hi": 1676
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.004168584
+        },
+        "name": "puppet/villager@2/thigh_l",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.003959291
+        },
+        "name": "puppet/villager@2/shin_l",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08385168761014938,
+            0.14139343798160553,
+            0.1267913579940796
+          ],
+          "bbox_min": [
+            -0.08468876034021378,
+            -0.062151577323675156,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 524,
+          "leaf_evals": 33300,
+          "leaves": 5,
+          "seconds": 0.002929875
+        },
+        "name": "puppet/villager@2/foot_l",
+        "tris_hi": 494
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.003088625
+        },
+        "name": "puppet/villager@2/thigh_r",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.004289042
+        },
+        "name": "puppet/villager@2/shin_r",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08468876034021378,
+            0.14139343798160553,
+            0.1312820166349411
+          ],
+          "bbox_min": [
+            -0.08385168761014938,
+            -0.06305498629808426,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 532,
+          "leaf_evals": 33560,
+          "leaves": 5,
+          "seconds": 0.003053125
+        },
+        "name": "puppet/villager@2/foot_r",
+        "tris_hi": 498
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.000858541
+        },
+        "name": "puppet/villager@2/upper_l",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.05205865949392319,
+            0.05250563472509384,
+            0.05217142775654793
+          ],
+          "bbox_min": [
+            -0.052226435393095016,
+            -0.2309563159942627,
+            -0.051982518285512924
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.001304917
+        },
+        "name": "puppet/villager@2/fore_l",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.000838959
+        },
+        "name": "puppet/villager@2/upper_r",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.052226435393095016,
+            0.05250563099980354,
+            0.05217142403125763
+          ],
+          "bbox_min": [
+            -0.05205865576863289,
+            -0.2309563159942627,
+            -0.051982514560222626
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.00128275
+        },
+        "name": "puppet/villager@2/fore_r",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.16706334054470062,
+            0.4074772596359253,
+            0.1903306543827057
+          ],
+          "bbox_min": [
+            -0.1662416309118271,
+            -0.1435803771018982,
+            -0.17625044286251068
+          ],
+          "cell_m": 0.02519732527434826,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2592,
+          "leaf_evals": 444591,
+          "leaves": 19,
+          "seconds": 0.029170834
+        },
+        "name": "puppet/villager@3/torso",
+        "tris_hi": 1730
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.19544263184070587,
+            0.39801570773124695,
+            0.18887774646282196
+          ],
+          "bbox_min": [
+            -0.19544263184070587,
+            -0.08041348308324814,
+            -0.18521660566329956
+          ],
+          "cell_m": 0.022653846070170403,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2712,
+          "leaf_evals": 417262,
+          "leaves": 22,
+          "seconds": 0.025433583
+        },
+        "name": "puppet/villager@3/head",
+        "tris_hi": 1250
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.004045
+        },
+        "name": "puppet/villager@3/thigh_l",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.004073375
+        },
+        "name": "puppet/villager@3/shin_l",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08385168761014938,
+            0.14139343798160553,
+            0.13117246329784393
+          ],
+          "bbox_min": [
+            -0.08468876034021378,
+            -0.06304597854614258,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 532,
+          "leaf_evals": 33525,
+          "leaves": 5,
+          "seconds": 0.003551167
+        },
+        "name": "puppet/villager@3/foot_l",
+        "tris_hi": 500
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07890870422124863,
+            0.07873785495758057,
+            0.07890870422124863
+          ],
+          "bbox_min": [
+            -0.07890869677066803,
+            -0.34286782145500183,
+            -0.07890869677066803
+          ],
+          "cell_m": 0.016653846949338913,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1820,
+          "leaf_evals": 34146,
+          "leaves": 2,
+          "seconds": 0.003939583
+        },
+        "name": "puppet/villager@3/thigh_r",
+        "tris_hi": 606
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.07465794682502747,
+            0.07443708926439285,
+            0.07465794682502747
+          ],
+          "bbox_min": [
+            -0.07465794682502747,
+            -0.30494174361228943,
+            -0.07465794682502747
+          ],
+          "cell_m": 0.015038460493087769,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1804,
+          "leaf_evals": 34106,
+          "leaves": 2,
+          "seconds": 0.005118958
+        },
+        "name": "puppet/villager@3/shin_r",
+        "tris_hi": 600
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.08468876034021378,
+            0.14139343798160553,
+            0.1304704248905182
+          ],
+          "bbox_min": [
+            -0.08385168761014938,
+            -0.06189515069127083,
+            -0.09136465191841125
+          ],
+          "cell_m": 0.026820173487067223,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 528,
+          "leaf_evals": 33475,
+          "leaves": 5,
+          "seconds": 0.002860334
+        },
+        "name": "puppet/villager@3/foot_r",
+        "tris_hi": 496
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.0008675
+        },
+        "name": "puppet/villager@3/upper_l",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.05205865949392319,
+            0.05250563472509384,
+            0.05217142775654793
+          ],
+          "bbox_min": [
+            -0.052226435393095016,
+            -0.2309563159942627,
+            -0.051982518285512924
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.001312167
+        },
+        "name": "puppet/villager@3/fore_l",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.06382054090499878,
+            0.0605851374566555,
+            0.06382054090499878
+          ],
+          "bbox_min": [
+            -0.06382054090499878,
+            -0.22376152873039246,
+            -0.06382054090499878
+          ],
+          "cell_m": 0.030500000342726707,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 300,
+          "leaf_evals": 7322,
+          "leaves": 2,
+          "seconds": 0.002444583
+        },
+        "name": "puppet/villager@3/upper_r",
+        "tris_hi": 236
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.052226435393095016,
+            0.05250563099980354,
+            0.05217142403125763
+          ],
+          "bbox_min": [
+            -0.05205865576863289,
+            -0.2309563159942627,
+            -0.051982514560222626
+          ],
+          "cell_m": 0.029750000685453415,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 260,
+          "leaf_evals": 17955,
+          "leaves": 5,
+          "seconds": 0.00136125
+        },
+        "name": "puppet/villager@3/fore_r",
+        "tris_hi": 234
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.10792649537324905,
+            0.20584829151630402,
+            0.3932298421859741
+          ],
+          "bbox_min": [
+            -0.11299873143434525,
+            -0.10251139104366302,
+            -0.3269991874694824
+          ],
+          "cell_m": 0.01577250473201275,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 5812,
+          "leaf_evals": 348910,
+          "leaves": 9,
+          "seconds": 0.029453375
+        },
+        "name": "puppet/fox/body",
+        "tris_hi": 1936
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.10100137442350388,
+            0.2374739646911621,
+            0.23282472789287567
+          ],
+          "bbox_min": [
+            -0.10133872181177139,
+            -0.07909314334392548,
+            -0.07433445006608963
+          ],
+          "cell_m": 0.01712997443974018,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1700,
+          "leaf_evals": 319666,
+          "leaves": 23,
+          "seconds": 0.024193458
+        },
+        "name": "puppet/fox/head",
+        "tris_hi": 1006
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.09707766026258469,
+            0.04358247295022011,
+            0.12563802301883698
+          ],
+          "bbox_min": [
+            -0.08712182939052582,
+            -0.5160084962844849,
+            -0.05896230414509773
+          ],
+          "cell_m": 0.025832869112491608,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1044,
+          "leaf_evals": 45494,
+          "leaves": 4,
+          "seconds": 0.00580375
+        },
+        "name": "puppet/fox/tail",
+        "tris_hi": 562
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.042639799416065216,
+            0.060158632695674896,
+            0.047519005835056305
+          ],
+          "bbox_min": [
+            -0.04263979196548462,
+            -0.21507984399795532,
+            -0.047519005835056305
+          ],
+          "cell_m": 0.030900001525878906,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 188,
+          "leaf_evals": 6442,
+          "leaves": 2,
+          "seconds": 0.00075975
+        },
+        "name": "puppet/fox/fl_upper",
+        "tris_hi": 152
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.03181833773851395,
+            0.030059780925512314,
+            0.05636466294527054
+          ],
+          "bbox_min": [
+            -0.03181833773851395,
+            -0.17473247647285461,
+            -0.032483216375112534
+          ],
+          "cell_m": 0.022999998182058334,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 208,
+          "leaf_evals": 13071,
+          "leaves": 3,
+          "seconds": 0.001133625
+        },
+        "name": "puppet/fox/fl_lower",
+        "tris_hi": 192
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.042639799416065216,
+            0.060158632695674896,
+            0.047519005835056305
+          ],
+          "bbox_min": [
+            -0.04263979196548462,
+            -0.21507984399795532,
+            -0.047519005835056305
+          ],
+          "cell_m": 0.030900001525878906,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 188,
+          "leaf_evals": 6442,
+          "leaves": 2,
+          "seconds": 0.001356959
+        },
+        "name": "puppet/fox/fr_upper",
+        "tris_hi": 152
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.03181833773851395,
+            0.030059780925512314,
+            0.05636466294527054
+          ],
+          "bbox_min": [
+            -0.03181833773851395,
+            -0.17473247647285461,
+            -0.032483216375112534
+          ],
+          "cell_m": 0.022999998182058334,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 208,
+          "leaf_evals": 13071,
+          "leaves": 3,
+          "seconds": 0.001138292
+        },
+        "name": "puppet/fox/fr_lower",
+        "tris_hi": 192
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.04902210831642151,
+            0.06477436423301697,
+            0.05628714710474014
+          ],
+          "bbox_min": [
+            -0.04902210831642151,
+            -0.21828733384609222,
+            -0.06848070025444031
+          ],
+          "cell_m": 0.03189999982714653,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 216,
+          "leaf_evals": 7778,
+          "leaves": 2,
+          "seconds": 0.000881375
+        },
+        "name": "puppet/fox/bl_upper",
+        "tris_hi": 196
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.03137824311852455,
+            0.03001384437084198,
+            0.05869967117905617
+          ],
+          "bbox_min": [
+            -0.03137824311852455,
+            -0.17434220016002655,
+            -0.03209300711750984
+          ],
+          "cell_m": 0.022999998182058334,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 208,
+          "leaf_evals": 13071,
+          "leaves": 3,
+          "seconds": 0.00109175
+        },
+        "name": "puppet/fox/bl_lower",
+        "tris_hi": 196
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.04902210831642151,
+            0.06477436423301697,
+            0.05628714710474014
+          ],
+          "bbox_min": [
+            -0.04902210831642151,
+            -0.21828733384609222,
+            -0.06848070025444031
+          ],
+          "cell_m": 0.03189999982714653,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 216,
+          "leaf_evals": 7778,
+          "leaves": 2,
+          "seconds": 0.000853667
+        },
+        "name": "puppet/fox/br_upper",
+        "tris_hi": 196
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.03137824311852455,
+            0.03001384437084198,
+            0.05869967117905617
+          ],
+          "bbox_min": [
+            -0.03137824311852455,
+            -0.17434220016002655,
+            -0.03209300711750984
+          ],
+          "cell_m": 0.022999998182058334,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 208,
+          "leaf_evals": 13071,
+          "leaves": 3,
+          "seconds": 0.001231041
+        },
+        "name": "puppet/fox/br_lower",
+        "tris_hi": 196
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.051831912249326706,
+            0.10082881152629852,
+            0.09637186676263809
+          ],
+          "bbox_min": [
+            -0.051831912249326706,
+            -0.08407251536846161,
+            -0.12913627922534943
+          ],
+          "cell_m": 0.01060765516012907,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1764,
+          "leaf_evals": 247823,
+          "leaves": 12,
+          "seconds": 0.01895175
+        },
+        "name": "puppet/bird/body",
+        "tris_hi": 788
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.1165408343076706,
+            0.020418517291545868,
+            0.026548434048891068
+          ],
+          "bbox_min": [
+            -0.02253808081150055,
+            -0.020307665690779686,
+            -0.04828887805342674
+          ],
+          "cell_m": 0.015799997374415398,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 224,
+          "leaf_evals": 21720,
+          "leaves": 4,
+          "seconds": 0.001458084
+        },
+        "name": "puppet/bird/wing_l",
+        "tris_hi": 184
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.02253808081150055,
+            0.02041851542890072,
+            0.026548437774181366
+          ],
+          "bbox_min": [
+            -0.1165408343076706,
+            -0.020307663828134537,
+            -0.04828887805342674
+          ],
+          "cell_m": 0.015799997374415398,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 224,
+          "leaf_evals": 21720,
+          "leaves": 4,
+          "seconds": 0.001400792
+        },
+        "name": "puppet/bird/wing_r",
+        "tris_hi": 184
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.051831912249326706,
+            0.10082881152629852,
+            0.09637186676263809
+          ],
+          "bbox_min": [
+            -0.051831912249326706,
+            -0.08407251536846161,
+            -0.12913627922534943
+          ],
+          "cell_m": 0.01060765516012907,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 1764,
+          "leaf_evals": 290636,
+          "leaves": 14,
+          "seconds": 0.016487833
+        },
+        "name": "puppet/bird@1/body",
+        "tris_hi": 822
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.1165408343076706,
+            0.020418517291545868,
+            0.026548434048891068
+          ],
+          "bbox_min": [
+            -0.02253808081150055,
+            -0.020307665690779686,
+            -0.04828887805342674
+          ],
+          "cell_m": 0.015799997374415398,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 224,
+          "leaf_evals": 21720,
+          "leaves": 4,
+          "seconds": 0.001460208
+        },
+        "name": "puppet/bird@1/wing_l",
+        "tris_hi": 190
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.02253808081150055,
+            0.02041851542890072,
+            0.026548437774181366
+          ],
+          "bbox_min": [
+            -0.1165408343076706,
+            -0.020307663828134537,
+            -0.04828887805342674
+          ],
+          "cell_m": 0.015799997374415398,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 224,
+          "leaf_evals": 21720,
+          "leaves": 4,
+          "seconds": 0.00141875
+        },
+        "name": "puppet/bird@1/wing_r",
+        "tris_hi": 190
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.25711408257484436,
+            0.18000000715255737,
+            0.15723179280757904
+          ],
+          "bbox_min": [
+            -0.25711408257484436,
+            -0.23857644200325012,
+            -0.15722045302391052
+          ],
+          "cell_m": 0.02198226936161518,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 2512,
+          "leaf_evals": 237955,
+          "leaves": 14,
+          "seconds": 0.027166334
+        },
+        "name": "puppet/bot/body",
+        "tris_hi": 1578
+      },
+      {
+        "info": {
+          "bbox_max": [
+            0.18700000643730164,
+            0.3897704780101776,
+            0.16660894453525543
+          ],
+          "bbox_min": [
+            -0.18700000643730164,
+            -0.0357353501021862,
+            -0.14867302775382996
+          ],
+          "cell_m": 0.016961541026830673,
+          "closed_manifold": true,
+          "components": 1,
+          "dc_triangles": 3536,
+          "leaf_evals": 162940,
+          "leaves": 9,
+          "seconds": 0.017131042
+        },
+        "name": "puppet/bot/head",
+        "tris_hi": 1214
+      }
+    ],
+    "threads": 2,
+    "triangles_drawn": {
+      "hi": 2837640,
+      "web_far": 269434,
+      "web_near": 626727
+    },
+    "unique_meshes": {
+      "hi": 195,
+      "web": 321
+    },
+    "water": {
+      "cell_m": 0.2549999952316284,
+      "closed_manifold": true,
+      "dc_triangles": 38316,
+      "seconds": 0.898083542
+    }
+  },
+  "sun": {
+    "azimuth_deg": -25.0,
+    "dir": [
+      -0.33302775025367737,
+      0.6156615018844604,
+      0.7141802906990051
+    ],
+    "elevation_deg": 38.0
+  }
+}

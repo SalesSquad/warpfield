@@ -1,0 +1,48 @@
+{
+  "schema": "warpfield.omnigenesis-runtime-source/v1",
+  "repository": "SalesSquad/savi",
+  "revision": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+  "files": [
+    {
+      "path": "omnigenesis/runtime/src/render/stage.js",
+      "blob": "a1f14746ef826e79c09cad9938c503c2caeae76f",
+      "modified": false
+    },
+    {
+      "path": "omnigenesis/runtime/src/render/world.js",
+      "blob": "2aa567596362f3744b63425265f2f8270f9a54f0",
+      "modified": false
+    },
+    {
+      "path": "omnigenesis/runtime/src/render/materials.js",
+      "blob": "4ba0f947509ed0bfd2f7094e1af655e1867b1922",
+      "modified": false
+    },
+    {
+      "path": "omnigenesis/runtime/src/render/atmosphere.js",
+      "blob": "7ec5f17f66918a3f0cbb220e1edf314d9b17d7ae",
+      "modified": false
+    },
+    {
+      "path": "omnigenesis/runtime/src/render/post.js",
+      "blob": "436abc2f7a5afac5526df558f89d8c18e4f90f75",
+      "modified": false
+    },
+    {
+      "path": "omnigenesis/runtime/src/package.js",
+      "blob": "b8eed230568fede13f8b50c86af28f36ad3721aa",
+      "modified": true
+    },
+    {
+      "path": "omnigenesis/runtime/src/sim/stub.js",
+      "blob": "197b443adb39f9c9fdfa5eecba715e63f5faa011",
+      "modified": false
+    },
+    {
+      "path": "omnigenesis/runtime/src/sim/wasm.js",
+      "blob": "a8904d12c5b7fe232081eb80944617bd0b60c684",
+      "modified": true
+    }
+  ],
+  "qualification": "Original renderer/LOD/materials/stub source kept; Warpfield only invokes grid parsing, not stub sim. Package decoder accepts preverified bytes; WASM adapter accepts preverified bytes and rejects all imports. Runtime changes are confined to the two adapted files."
+}
