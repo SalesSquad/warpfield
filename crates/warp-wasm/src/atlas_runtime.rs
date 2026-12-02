@@ -28,6 +28,7 @@ struct Pending {
     expected: u64,
     active: bool,
     done: bool,
+    cancelled: bool,
 }
 pub(crate) fn reset() {
     ATLAS.with(|s| *s.borrow_mut() = None);
@@ -210,6 +211,7 @@ fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)]) -> Option<Pen
         expected: start,
         active: false,
         done: false,
+        cancelled: false,
     })
 }
 #[unsafe(no_mangle)]
@@ -232,6 +234,7 @@ pub extern "C" fn wf_atlas_program_add(i: i32, dwell: i32) -> i32 {
             return 0;
         }
         r.push((i as usize, dwell as u32));
+        PENDING.with(|p| *p.borrow_mut() = None);
         1
     })
 }
@@ -316,7 +319,13 @@ pub extern "C" fn wf_atlas_commit(start: i64, end: i64) -> i32 {
     PENDING.with(|p| {
         let mut p = p.borrow_mut();
         let Some(p) = p.as_mut() else { return 0 };
-        if p.active || p.done || p.cursor != 0 || p.start != start as u64 || p.end != end as u64 {
+        if p.active
+            || p.done
+            || p.cancelled
+            || p.cursor != 0
+            || p.start != start as u64
+            || p.end != end as u64
+        {
             return 0;
         }
         let ok = ATLAS.with(|a| {
@@ -382,6 +391,7 @@ pub extern "C" fn wf_atlas_step() -> i32 {
         });
         let Some(r) = r else {
             p.active = false;
+            p.cancelled = true;
             return 0;
         };
         p.expected = r.after_digest;
@@ -400,7 +410,8 @@ pub extern "C" fn wf_atlas_step() -> i32 {
 pub extern "C" fn wf_atlas_cancel() {
     PENDING.with(|p| {
         if let Some(p) = p.borrow_mut().as_mut() {
-            p.active = false
+            p.active = false;
+            p.cancelled = true;
         }
     });
     REQUEST.with(|r| r.borrow_mut().clear())
