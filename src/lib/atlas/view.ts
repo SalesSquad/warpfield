@@ -7,7 +7,8 @@ import {
   type ResidentSim,
 } from "../../../vendor/omnigenesis/runtime/bridge.js";
 import { type AtlasAssets, type Vec3, toMeters } from "./assets";
-import { AtlasFlight, type MissionPreview } from "./authority";
+import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authority";
+import { ResidentTimeline } from "./timeline";
 export type { ResidentSnapshot };
 const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
 function disposeStage(stage: Stage) {
@@ -37,6 +38,7 @@ function disposeStage(stage: Stage) {
 export class AtlasView {
   readonly stage: Stage;
   readonly sim: ResidentSim | null;
+  readonly timeline: ResidentTimeline | null;
   readonly assets: AtlasAssets;
   readonly flight: AtlasFlight;
   private marker: THREE.Group;
@@ -71,9 +73,11 @@ export class AtlasView {
     assets: AtlasAssets,
     flight: AtlasFlight,
     canvas: HTMLCanvasElement,
+    timeline: ResidentTimeline | null,
   ) {
     this.stage = stage;
     this.sim = sim;
+    this.timeline = timeline;
     this.assets = assets;
     this.flight = flight;
     this.snapshotValue = sim?.snapshot() ?? null;
@@ -124,15 +128,27 @@ export class AtlasView {
       stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
     }
   }
-  static async create(canvas: HTMLCanvasElement, assets: AtlasAssets, flight: AtlasFlight) {
+  static async create(
+    canvas: HTMLCanvasElement,
+    assets: AtlasAssets,
+    flight: AtlasFlight,
+    residentHistory?: unknown,
+  ) {
     const pkg = await decodeVerifiedPackage(assets, "");
     // No fallback to a stub simulation. The original source adapter accepts only verified bytes.
     const sim = assets.residentBytes
       ? await createWasmSim(pkg, { verifiedBytes: assets.residentBytes, seed: assets.world.seed })
       : null;
+    const timeline = sim
+      ? new ResidentTimeline(sim, assets.destinations, flight.history().length)
+      : null;
+    if (residentHistory !== undefined) {
+      if (!timeline) throw Error("Saved resident runtime unavailable");
+      timeline.restore(residentHistory, flight.history());
+    }
     const stage = new Stage(canvas, pkg);
     try {
-      return new AtlasView(stage, sim, assets, flight, canvas);
+      return new AtlasView(stage, sim, assets, flight, canvas, timeline);
     } catch (e) {
       disposeStage(stage);
       throw e;
@@ -183,13 +199,42 @@ export class AtlasView {
     if (this.viewMode !== "follow") this.setCamera("aerial");
   }
   callResident(agent: number, poiId: string) {
-    const s = this.snapshotValue,
-      p = this.assets.destinations.find((d) => d.id === poiId);
-    if (!this.sim || !s || !p || !s.agents.some((a) => a.id === agent))
-      throw Error("Resident or destination unavailable");
-    const receipt = this.sim.command({ cmd: "call", agent, x: p.poi.pos[0], z: p.poi.pos[2] });
-    if (!receipt.ok) throw Error("Resident command rejected");
-    return { agent, poiId, tick: this.sim.tickCount(), code: receipt.code };
+    if (!this.timeline || !this.sim || this.flight.running)
+      throw Error("Resident runtime unavailable or flight in progress");
+    const result = this.timeline.call(agent, poiId);
+    this.snapshotValue = this.sim.snapshot();
+    return result;
+  }
+  dispatchSurvey(missionId: string) {
+    if (!this.timeline || !this.sim || this.flight.running)
+      throw Error("Resident runtime unavailable");
+    const r = this.flight.history().find((r) => r.id === missionId);
+    if (!r) throw Error("Unknown accepted survey");
+    const result = this.timeline.dispatchSurvey(r);
+    this.snapshotValue = this.sim.snapshot();
+    return result;
+  }
+  approve(p: MissionPreview) {
+    this.timeline?.validateFlight(p);
+    this.flight.approve(p.id);
+    this.timeline?.startFlight(p);
+    this.fixedResident = 0;
+  }
+  private recordFlight(r: MissionReceipt) {
+    if (this.timeline) {
+      this.timeline.endFlight(r);
+      this.flight.annotateResident(r, this.timeline.tick, this.timeline.hash);
+    }
+    return r;
+  }
+  cancelFlight() {
+    const r = this.flight.cancel();
+    return r ? this.recordFlight(r) : null;
+  }
+  serialize() {
+    const value = JSON.parse(this.flight.serialize());
+    if (this.timeline) value.residentTimeline = this.timeline.serialize();
+    return JSON.stringify(value);
   }
   start(
     onUpdate: () => void,
@@ -210,21 +255,26 @@ export class AtlasView {
         this.fixedFlight += dt * 60 * this.playbackRate;
         const steps = Math.floor(this.fixedFlight);
         this.fixedFlight -= steps;
-        if (this.flight.running && steps) {
-          const r = this.flight.advance(steps);
-          if (r) onTerminal(r);
+        const wasFlying = this.flight.running;
+        let terminal: MissionReceipt | null = null;
+        if (wasFlying && steps) {
+          const before = this.flight.pose().tick;
+          terminal = this.flight.advance(steps);
+          this.timeline?.flightTicks(this.flight.pose().tick - before);
         }
-        if (this.sim) {
-          this.fixedResident += dt * 30;
-          const n = Math.floor(this.fixedResident);
-          this.fixedResident -= n;
-          if (n) {
-            this.sim.tick(n);
-            this.snapshotValue = this.sim.snapshot();
-            this.stage.world.updateDynamic(this.snapshotValue);
-            this.stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
+        if (this.timeline && this.sim) {
+          if (wasFlying) this.fixedResident = 0;
+          else {
+            this.fixedResident += dt * 30;
+            const n = Math.floor(this.fixedResident);
+            this.fixedResident -= n;
+            if (n) this.timeline.idle(n);
           }
+          this.snapshotValue = this.sim.snapshot();
+          this.stage.world.updateDynamic(this.snapshotValue);
+          this.stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
         }
+        if (terminal) onTerminal(this.recordFlight(terminal));
         this.updateMarker();
         this.stage.controls.update();
         const snap = this.snapshotValue ?? this.fallback;
@@ -235,7 +285,7 @@ export class AtlasView {
         this.frame = requestAnimationFrame(draw);
       } catch (e) {
         try {
-          if (this.flight.running) this.flight.cancel();
+          if (this.flight.running) this.cancelFlight();
         } catch {
           /* Fail closed. */
         }

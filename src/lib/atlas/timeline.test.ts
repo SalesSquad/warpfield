@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { AtlasFlight } from "./authority.ts";
+import { ResidentTimeline, remainingVisits } from "./timeline.ts";
+import { atlasPin } from "./pin.ts";
+import { residentPin } from "./resident-pin.ts";
+import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
+import type { AtlasWorld, Destination, Vec3 } from "./assets.ts";
+const root = new URL("../../../", import.meta.url);
+const bytes = (p: string) => Uint8Array.from(readFileSync(new URL(p, root))).buffer;
+const sha = (b: ArrayBuffer) => createHash("sha256").update(new Uint8Array(b)).digest("hex");
+async function setup() {
+  const dir = "public/living-atlas/";
+  const worldText = new TextDecoder().decode(bytes(dir + "world.json"));
+  const world = JSON.parse(worldText) as AtlasWorld;
+  const residentBytes = bytes(dir + "og_sim.wasm"),
+    flightBytes = bytes("src/lib/authority/warp_core.wasm"),
+    pack = bytes(dir + "world.wfa"),
+    gridBytes = bytes(dir + "grid.bin");
+  assert.equal(sha(residentBytes), residentPin!.sha256);
+  assert.equal(sha(flightBytes), atlasPin.flightSha256);
+  assert.equal(sha(pack), atlasPin.packSha256);
+  assert.equal(sha(gridBytes), atlasPin.gridSha256);
+  const destinations = atlasPin.destinations.map((d) => ({
+    ...d,
+    position: d.position as Vec3,
+    poi: world.pois.find((p) => p.id.toLowerCase().replaceAll("_", "-") === d.id)!,
+  })) as Destination[];
+  const sim = await createWasmSim(
+    { world, worldText, gridBytes },
+    { verifiedBytes: residentBytes, seed: world.seed },
+  );
+  const flight = await AtlasFlight.create({ flightBytes, pack, destinations });
+  return { sim, flight, timeline: new ResidentTimeline(sim, destinations), destinations };
+}
+const visits = [
+  { id: "barn", dwell: 3 },
+  { id: "berries-1", dwell: 3 },
+  { id: "berries-2", dwell: 3 },
+];
+async function drive(batch: number, cut?: number) {
+  const a = await setup();
+  a.timeline.idle(15);
+  const plan = a.flight.preview(visits);
+  a.timeline.startFlight(plan);
+  a.flight.approve(plan.id);
+  let receipt = null;
+  while (a.flight.running) {
+    const before = a.flight.pose().tick;
+    const n = cut === undefined ? batch : Math.min(batch, cut - (before - 1));
+    if (n <= 0) {
+      receipt = a.flight.cancel();
+      break;
+    }
+    receipt = a.flight.advance(n);
+    a.timeline.flightTicks(a.flight.pose().tick - before);
+  }
+  assert.ok(receipt);
+  a.timeline.endFlight(receipt);
+  a.flight.annotateResident(receipt, a.timeline.tick, a.timeline.hash);
+  return { ...a, receipt, plan };
+}
+test("joint source runtimes deterministic across flight batches and exact replay", async () => {
+  const a = await drive(7),
+    b = await drive(120);
+  assert.equal(a.receipt.actualEnd, "36f3596972efa2d6");
+  assert.equal(a.timeline.tick, 15 + Math.floor(415 / 2));
+  assert.deepEqual(a.flight.history(), b.flight.history());
+  assert.deepEqual(a.timeline.serialize(), b.timeline.serialize());
+  const restored = await setup();
+  restored.flight.restore(a.flight.serialize());
+  restored.timeline.restore(a.timeline.serialize(), restored.flight.history());
+  assert.deepEqual(restored.flight.pose(), a.flight.pose());
+  assert.equal(restored.timeline.hash, a.timeline.hash);
+  const bad = structuredClone(a.timeline.serialize());
+  const event = bad.events[1];
+  assert.ok(event.kind === "flight-end");
+  event.residentHash = "0000000000000000";
+  const fresh = await setup();
+  fresh.flight.restore(a.flight.serialize());
+  assert.throws(() => fresh.timeline.restore(bad, fresh.flight.history()), /mismatch/);
+});
+test("interrupted prefix remains durable; resume never repeats completed visits", async () => {
+  const a = await drive(17, 180);
+  assert.equal(a.receipt.status, "interrupted");
+  const remaining = remainingVisits(a.receipt);
+  assert.ok(a.receipt.completedVisits.length > 0 && remaining.length > 0);
+  assert.deepEqual(remaining, visits.slice(a.receipt.completedVisits.length));
+  const restored = await setup();
+  restored.flight.restore(a.flight.serialize());
+  restored.timeline.restore(a.timeline.serialize(), restored.flight.history());
+  const p = restored.flight.preview(remaining);
+  restored.timeline.startFlight(p);
+  restored.flight.approve(p.id);
+  let r = null;
+  while (restored.flight.running) {
+    const before = restored.flight.pose().tick;
+    r = restored.flight.advance(120);
+    restored.timeline.flightTicks(restored.flight.pose().tick - before);
+  }
+  assert.ok(r);
+  restored.timeline.endFlight(r);
+  restored.flight.annotateResident(r, restored.timeline.tick, restored.timeline.hash);
+  assert.deepEqual(
+    [...a.receipt.completedVisits, ...r.completedVisits],
+    visits.map((v) => v.id),
+  );
+  const fresh = await setup();
+  fresh.flight.restore(restored.flight.serialize());
+  fresh.timeline.restore(restored.timeline.serialize(), fresh.flight.history());
+  assert.equal(fresh.timeline.hash, restored.timeline.hash);
+});
+test("real resident call: arrival event and proximity, deterministic reconstruction", async () => {
+  const a = await setup();
+  const actor = a.sim.snapshot().agents.find((a) => a.kind === "villager")!;
+  // Use actual nearest authored point from current snapshot, not invented coordinates.
+  const candidates = [...a.destinations].sort(
+    (x, y) =>
+      Math.hypot(x.poi.pos[0] - actor.pos[0], x.poi.pos[2] - actor.pos[2]) -
+      Math.hypot(y.poi.pos[0] - actor.pos[0], y.poi.pos[2] - actor.pos[2]),
+  );
+  const dest = candidates.find(
+    (p) => Math.hypot(p.poi.pos[0] - actor.pos[0], p.poi.pos[2] - actor.pos[2]) > 4,
+  )!;
+  const t = a.timeline.call(actor.id, dest.id);
+  assert.equal(t.status, "traveling");
+  assert.throws(() => a.timeline.call(actor.id, dest.id), /active assignment/);
+  for (let i = 0; i < 20 && a.timeline.history()[0].status === "traveling"; i++)
+    a.timeline.idle(120);
+  const h = a.timeline.history()[0];
+  assert.equal(h.status, "arrived");
+  assert.ok(
+    h.observed &&
+      Math.hypot(h.observed.position[0] - actor.pos[0], h.observed.position[2] - actor.pos[2]) > 3,
+  );
+  const fresh = await setup();
+  fresh.timeline.restore(a.timeline.serialize(), []);
+  assert.deepEqual(fresh.timeline.history(), a.timeline.history());
+  assert.equal(fresh.timeline.hash, a.timeline.hash);
+  console.log("RESIDENT_RESULT", JSON.stringify(h));
+});
+
+test("joint expedition dispatches real ground checks and independently restores outcomes", async () => {
+  const a = await drive(31);
+  const assigned = a.timeline.dispatchSurvey(a.receipt);
+  assert.equal(assigned.length, 3);
+  assert.equal(new Set(assigned.map((x) => x.task.agent)).size, 3);
+  assert.deepEqual(new Set(assigned.map((x) => x.task.poiId)), new Set(visits.map((v) => v.id)));
+  for (let i = 0; i < 20 && a.timeline.history().some((t) => t.status === "traveling"); i++)
+    a.timeline.idle(120);
+  const h = a.timeline.history();
+  assert.ok(h.every((t) => t.status !== "traveling"));
+  assert.ok(h.some((t) => t.status === "arrived"));
+  const fresh = await setup();
+  fresh.flight.restore(a.flight.serialize());
+  fresh.timeline.restore(a.timeline.serialize(), fresh.flight.history());
+  assert.deepEqual(fresh.timeline.history(), h);
+  assert.equal(fresh.timeline.hash, a.timeline.hash);
+  assert.throws(() => a.timeline.dispatchSurvey(a.receipt), /No unchecked/);
+  const bad = structuredClone(a.timeline.serialize());
+  const call = bad.events.find((e) => e.kind === "call")!;
+  assert.ok(call.kind === "call" && call.survey);
+  call.survey.flightDigest = "0000000000000000";
+  const reject = await setup();
+  reject.flight.restore(a.flight.serialize());
+  assert.throws(() => reject.timeline.restore(bad, reject.flight.history()), /unverified survey/);
+  console.log(
+    "GROUND_EXPEDITION",
+    JSON.stringify({
+      assigned,
+      h,
+      residentHash: a.timeline.hash,
+      flightHash: a.receipt.actualEnd,
+      tick: a.timeline.tick,
+    }),
+  );
+});

@@ -10,6 +10,7 @@ import {
 import { loadAtlasAssets, type AtlasAssets, toMeters } from "@/lib/atlas/assets";
 import { atlasPin } from "@/lib/atlas/pin";
 import type { AtlasView, ResidentSnapshot } from "@/lib/atlas/view";
+import { remainingVisits, type GroundTask } from "@/lib/atlas/timeline";
 import "./atlas.css";
 type Session = { assets: AtlasAssets; flight: AtlasFlight; view: AtlasView };
 type Mode = "loading" | "ready" | "flying" | "verified" | "interrupted" | "fault";
@@ -57,15 +58,13 @@ export function AtlasExplorer() {
   const [rate, setRate] = useState(1);
   const [reload, setReload] = useState(0),
     [resident, setResident] = useState<number | null>(null),
-    [residentRequest, setResidentRequest] = useState<{
-      agent: number;
-      poiId: string;
-      tick: number;
-      code: number;
-    } | null>(null);
+    [groundTasks, setGroundTasks] = useState<GroundTask[]>([]);
+  const skipSave = useRef(false);
   useEffect(() => {
     let disposed = false;
     let local: Session | null = null;
+    let lastSave = 0;
+    skipSave.current = false;
     const abort = new AbortController();
     const update = () => {
       if (disposed || !local) return;
@@ -75,14 +74,20 @@ export function AtlasExplorer() {
       setTick(p.tick);
       setMetrics(local.view.metrics());
       setSnap(local.view.snapshot);
+      setGroundTasks(local.view.timeline?.history() ?? []);
+      if (!local.flight.running && performance.now() - lastSave > 5000) {
+        lastSave = performance.now();
+        save();
+      }
       if (f) {
         setProgress(f.executed / f.total);
         setVisited(f.completed);
       }
     };
-    const save = (flight: AtlasFlight) => {
+    const save = () => {
+      if (!local || skipSave.current) return;
       try {
-        localStorage.setItem(STORE_KEY, flight.serialize());
+        localStorage.setItem(STORE_KEY, local.view.serialize());
         if (!disposed) setPersistent(true);
       } catch {
         if (!disposed) setPersistent(false);
@@ -90,9 +95,7 @@ export function AtlasExplorer() {
     };
     const finish = (r: MissionReceipt) => {
       if (!local) return;
-      if (local.view.sim)
-        local.flight.annotateResident(r, local.view.sim.tickCount(), local.view.sim.hash());
-      save(local.flight);
+      save();
       if (disposed) return;
       setHistory(local.flight.history());
       setPending(null);
@@ -126,7 +129,8 @@ export function AtlasExplorer() {
         if (disposed || !canvas.current) return;
         setStatus("Opening the original Atlas renderer");
         const { AtlasView } = await import("@/lib/atlas/view");
-        const view = await AtlasView.create(canvas.current, a, flight);
+        const residentHistory = saved ? JSON.parse(saved).residentTimeline : undefined;
+        const view = await AtlasView.create(canvas.current, a, flight, residentHistory);
         if (disposed) {
           view.dispose();
           return;
@@ -138,6 +142,7 @@ export function AtlasExplorer() {
         setAssets(a);
         setHistory(flight.history());
         setSnap(view.snapshot);
+        setGroundTasks(view.timeline?.history() ?? []);
         setDigest(flight.pose().digest);
         setTick(flight.pose().tick);
         setMode("ready");
@@ -163,19 +168,23 @@ export function AtlasExplorer() {
         }
       }
     }
+    const checkpoint = () => {
+      if (!local || skipSave.current) return;
+      try {
+        if (local.flight.running) local.view.cancelFlight();
+        save();
+      } catch {
+        /* Preserve last valid checkpoint. */
+      }
+    };
+    window.addEventListener("pagehide", checkpoint);
     void init();
     return () => {
       disposed = true;
       abort.abort();
+      window.removeEventListener("pagehide", checkpoint);
       if (local) {
-        if (local.flight.running) {
-          try {
-            const r = local.flight.cancel();
-            if (r) save(local.flight);
-          } catch {
-            /* No invalid receipt is saved. */
-          }
-        }
+        checkpoint();
         local.view.dispose();
       }
       if (session.current === local) session.current = null;
@@ -219,7 +228,7 @@ export function AtlasExplorer() {
     const s = session.current;
     if (!s || !pending || !editable) return;
     try {
-      s.flight.approve(pending.id);
+      s.view.approve(pending);
       setMode("flying");
       setStatus("Executing approved expedition");
       setError("");
@@ -232,11 +241,10 @@ export function AtlasExplorer() {
     const s = session.current;
     if (!s || !s.flight.running) return;
     try {
-      const r = s.flight.cancel();
+      const r = s.view.cancelFlight();
       if (!r) return;
-      if (s.view.sim) s.flight.annotateResident(r, s.view.sim.tickCount(), s.view.sim.hash());
       try {
-        localStorage.setItem(STORE_KEY, s.flight.serialize());
+        localStorage.setItem(STORE_KEY, s.view.serialize());
         setPersistent(true);
       } catch {
         setPersistent(false);
@@ -254,6 +262,8 @@ export function AtlasExplorer() {
     }
   }
   function reopen(discard: boolean) {
+    skipSave.current = true;
+    setGroundTasks([]);
     if (discard)
       try {
         localStorage.removeItem(STORE_KEY);
@@ -275,34 +285,47 @@ export function AtlasExplorer() {
   function call() {
     if (!resident) return;
     try {
-      const receipt = session.current?.view.callResident(resident, selected);
-      if (receipt) setResidentRequest(receipt);
+      const s = session.current;
+      if (!s) return;
+      s.view.callResident(resident, selected);
+      setGroundTasks(s.view.timeline?.history() ?? []);
+      try {
+        localStorage.setItem(STORE_KEY, s.view.serialize());
+        setPersistent(true);
+      } catch {
+        setPersistent(false);
+      }
+      setError("");
+    } catch (e) {
+      setError(msg(e));
+    }
+  }
+  function dispatchSurvey() {
+    try {
+      const s = session.current,
+        r = history.at(-1);
+      if (!s || !r) return;
+      s.view.dispatchSurvey(r.id);
+      setGroundTasks(s.view.timeline?.history() ?? []);
+      try {
+        localStorage.setItem(STORE_KEY, s.view.serialize());
+        setPersistent(true);
+      } catch {
+        setPersistent(false);
+      }
+      setError("");
     } catch (e) {
       setError(msg(e));
     }
   }
   const currentResident = snap?.agents.find((a) => a.id === resident);
-  const requestedResident =
-    residentRequest && snap?.agents.find((a) => a.id === residentRequest.agent);
-  const requestedPoi =
-    residentRequest && assets?.destinations.find((d) => d.id === residentRequest.poiId)?.poi;
-  const near = !!(
-    residentRequest &&
-    requestedResident &&
-    requestedPoi &&
-    snap &&
-    snap.tick > residentRequest.tick &&
-    Math.hypot(
-      requestedResident.pos[0] - requestedPoi.pos[0],
-      requestedResident.pos[2] - requestedPoi.pos[2],
-    ) < 0.75
-  );
   const choices = (assets?.destinations ?? []).filter(
     (d) =>
       label(d.label).toLowerCase().includes(search.toLowerCase()) ||
       d.poi.kind.includes(search.toLowerCase()),
   );
   const last = history.at(-1),
+    suffix = last?.status === "interrupted" ? remainingVisits(last) : [],
     worldPos = session.current ? toMeters(session.current.flight.pose().position) : null;
   return (
     <main className="atlas-explorer">
@@ -500,6 +523,11 @@ export function AtlasExplorer() {
                 <option value={4}>4×</option>
               </select>
             </label>
+            {suffix.length && editable ? (
+              <button data-testid="atlas-resume" onClick={() => edit(suffix)}>
+                Resume {suffix.length} unfinished stops
+              </button>
+            ) : null}
             <p className="atlas-footnote">
               Survey altitude {atlasPin.altitude} m. Original POI locations, static geometry
               clearance. No landing.
@@ -563,11 +591,13 @@ export function AtlasExplorer() {
                     onChange={(e) => setResident(e.target.value ? Number(e.target.value) : null)}
                   >
                     <option value="">Choose resident</option>
-                    {snap.agents.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} · {a.kind}
-                      </option>
-                    ))}
+                    {snap.agents
+                      .filter((a) => a.kind === "villager")
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name} · {a.kind}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 {currentResident ? (
@@ -578,23 +608,73 @@ export function AtlasExplorer() {
                     </span>
                     <button
                       onClick={call}
-                      disabled={!assets?.destinations.some((d) => d.id === selected)}
+                      disabled={
+                        !editable ||
+                        !assets?.destinations.some((d) => d.id === selected) ||
+                        groundTasks.some((t) => t.agent === resident && t.status === "traveling")
+                      }
                     >
                       Call to {label(selected)}
                     </button>
                   </div>
                 ) : null}
-                {residentRequest ? (
-                  <p className="atlas-footnote" data-testid="resident-command">
-                    {near
-                      ? "Observed within 0.75 m of destination"
-                      : "Call accepted · arrival not yet observed"}{" "}
-                    · tick {residentRequest.tick}
-                  </p>
+                {last && last.completedVisits.length > 0 && editable ? (
+                  <button
+                    data-testid="atlas-ground-dispatch"
+                    onClick={dispatchSurvey}
+                    disabled={last.completedVisits.every((id) =>
+                      groundTasks.some((t) => t.survey?.missionId === last.id && t.poiId === id),
+                    )}
+                  >
+                    Dispatch surveyed-site checks
+                  </button>
+                ) : null}
+                {groundTasks.length ? (
+                  <div data-testid="resident-command" className="atlas-resident-task-list">
+                    {groundTasks
+                      .slice(-8)
+                      .reverse()
+                      .map((t) => (
+                        <div key={t.id} className="atlas-proof">
+                          <strong>
+                            {snap.agents.find((a) => a.id === t.agent)?.name ?? t.agent} →{" "}
+                            {label(t.poiId)}
+                          </strong>
+                          <span>
+                            {t.status === "arrived"
+                              ? "Arrival verified"
+                              : t.status === "traveling"
+                                ? "Call accepted · en route"
+                                : t.status === "off-target"
+                                  ? "Call completed outside tolerance"
+                                  : "Arrival not verified by deadline"}
+                          </span>
+                          {t.survey ? (
+                            <small>
+                              Survey {t.survey.missionId} · {t.survey.flightDigest}
+                            </small>
+                          ) : null}
+                          <small>
+                            Issued at tick {t.tick}
+                            {t.observed
+                              ? " · observed " +
+                                t.observed.tick +
+                                " · " +
+                                t.observed.distance.toFixed(2) +
+                                " m"
+                              : ""}
+                          </small>
+                        </div>
+                      ))}
+                  </div>
                 ) : null}
                 <p className="atlas-footnote">
-                  Live original simulation. Resident movement is not included in the static flight
-                  collision certificate.
+                  Original residents and flight share a deterministic clock during expeditions.
+                  Joint history is replayed after reload. Resident movement is not included in the
+                  static flight collision certificate.
+                  {session.current?.view.timeline?.exhausted
+                    ? " Resident timeline is full; export and reopen."
+                    : ""}
                 </p>
               </>
             ) : (
@@ -630,7 +710,7 @@ export function AtlasExplorer() {
             <button
               disabled={!history.length}
               onClick={() =>
-                download("living-atlas-journal.json", session.current?.flight.serialize() ?? "")
+                download("living-atlas-journal.json", session.current?.view.serialize() ?? "")
               }
             >
               Export journal
