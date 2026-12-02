@@ -6,6 +6,7 @@ mod macros;
 mod world_program;
 pub mod atlas_binding;
 pub mod atlas_runtime;
+pub use atlas_runtime::*;
 pub use counterfactual::*;
 pub use macros::{compile_repeat, scalar_repeat};
 use warp_core::{
