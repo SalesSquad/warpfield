@@ -1,0 +1,367 @@
+{
+  "schema": "warpfield.atlas.wasm-qualification.v1",
+  "sourceRevision": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+  "packageId": "03e8de9b60c3089db641f7d941d76cbf7a82938fd23a6e82b0f188eb3d9ff165",
+  "packSha256": "834260f60c64f767351e216724add20e2fdcb827b7ff07e2b0e398a7250411db",
+  "wasmSha256": "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f",
+  "runtime": "v26.8.2",
+  "multi": {
+    "ids": [
+      "barn",
+      "berries-1",
+      "berries-2"
+    ],
+    "ticks": 415,
+    "start": "c2849eb362970dab",
+    "end": "36f3596972efa2d6",
+    "candidateTicks": 5203
+  },
+  "singles": [
+    {
+      "ids": [
+        "barn"
+      ],
+      "ticks": 128,
+      "start": "c2849eb362970dab",
+      "end": "766ae0bdf8c3156e",
+      "candidateTicks": 1600
+    },
+    {
+      "ids": [
+        "berries-1"
+      ],
+      "ticks": 21,
+      "start": "c2849eb362970dab",
+      "end": "a8f823f12bd76e90",
+      "candidateTicks": 300
+    },
+    {
+      "ids": [
+        "berries-2"
+      ],
+      "ticks": 93,
+      "start": "c2849eb362970dab",
+      "end": "00ab2ee5e6d5b260",
+      "candidateTicks": 1145
+    },
+    {
+      "ids": [
+        "berries-3"
+      ],
+      "ticks": 147,
+      "start": "c2849eb362970dab",
+      "end": "d41c6bcb51408529",
+      "candidateTicks": 1847
+    },
+    {
+      "ids": [
+        "berries-4"
+      ],
+      "ticks": 98,
+      "start": "c2849eb362970dab",
+      "end": "9b745bfcf70e6b7a",
+      "candidateTicks": 1210
+    },
+    {
+      "ids": [
+        "berries-5"
+      ],
+      "ticks": 143,
+      "start": "c2849eb362970dab",
+      "end": "09603b37362384e5",
+      "candidateTicks": 1795
+    },
+    {
+      "ids": [
+        "campfire"
+      ],
+      "ticks": 59,
+      "start": "c2849eb362970dab",
+      "end": "5d57532407af6477",
+      "candidateTicks": 703
+    },
+    {
+      "ids": [
+        "circuit-grove"
+      ],
+      "ticks": 67,
+      "start": "c2849eb362970dab",
+      "end": "f6c9c3967d16b53c",
+      "candidateTicks": 807
+    },
+    {
+      "ids": [
+        "empty-lot-east"
+      ],
+      "ticks": 78,
+      "start": "c2849eb362970dab",
+      "end": "d63494c3048545c6",
+      "candidateTicks": 950
+    },
+    {
+      "ids": [
+        "empty-lot-south"
+      ],
+      "ticks": 125,
+      "start": "c2849eb362970dab",
+      "end": "67ae0a5dc6638524",
+      "candidateTicks": 1561
+    },
+    {
+      "ids": [
+        "farm"
+      ],
+      "ticks": 129,
+      "start": "c2849eb362970dab",
+      "end": "0a74a1172577c6c0",
+      "candidateTicks": 1613
+    },
+    {
+      "ids": [
+        "ford"
+      ],
+      "ticks": 86,
+      "start": "c2849eb362970dab",
+      "end": "dc3e1afdbac75919",
+      "candidateTicks": 1054
+    },
+    {
+      "ids": [
+        "greenhouse"
+      ],
+      "ticks": 139,
+      "start": "c2849eb362970dab",
+      "end": "5c4303b740f71833",
+      "candidateTicks": 1743
+    },
+    {
+      "ids": [
+        "grotto"
+      ],
+      "ticks": 89,
+      "start": "c2849eb362970dab",
+      "end": "b1a1fb8e4de78ede",
+      "candidateTicks": 1093
+    },
+    {
+      "ids": [
+        "house-01"
+      ],
+      "ticks": 87,
+      "start": "c2849eb362970dab",
+      "end": "6898da7dbbbb9c4b",
+      "candidateTicks": 1067
+    },
+    {
+      "ids": [
+        "house-02"
+      ],
+      "ticks": 105,
+      "start": "c2849eb362970dab",
+      "end": "eb5c2b060b280631",
+      "candidateTicks": 1301
+    },
+    {
+      "ids": [
+        "house-03"
+      ],
+      "ticks": 86,
+      "start": "c2849eb362970dab",
+      "end": "edea1639d7148391",
+      "candidateTicks": 1054
+    },
+    {
+      "ids": [
+        "house-04"
+      ],
+      "ticks": 45,
+      "start": "c2849eb362970dab",
+      "end": "f392a29c73f99fe8",
+      "candidateTicks": 521
+    },
+    {
+      "ids": [
+        "house-05"
+      ],
+      "ticks": 13,
+      "start": "c2849eb362970dab",
+      "end": "0a2860b93408ffa1",
+      "candidateTicks": 148
+    },
+    {
+      "ids": [
+        "house-06"
+      ],
+      "ticks": 12,
+      "start": "c2849eb362970dab",
+      "end": "8ffafb73876ca58f",
+      "candidateTicks": 141
+    },
+    {
+      "ids": [
+        "house-07"
+      ],
+      "ticks": 55,
+      "start": "c2849eb362970dab",
+      "end": "f1b1cee22cdef3ba",
+      "candidateTicks": 651
+    },
+    {
+      "ids": [
+        "house-08"
+      ],
+      "ticks": 73,
+      "start": "c2849eb362970dab",
+      "end": "ba2863e294999d60",
+      "candidateTicks": 885
+    },
+    {
+      "ids": [
+        "lab"
+      ],
+      "ticks": 132,
+      "start": "c2849eb362970dab",
+      "end": "8436559006b41c1f",
+      "candidateTicks": 1652
+    },
+    {
+      "ids": [
+        "market-1"
+      ],
+      "ticks": 28,
+      "start": "c2849eb362970dab",
+      "end": "8cfeed9e2db26831",
+      "candidateTicks": 305
+    },
+    {
+      "ids": [
+        "market-2"
+      ],
+      "ticks": 45,
+      "start": "c2849eb362970dab",
+      "end": "99ccca83cc830597",
+      "candidateTicks": 521
+    },
+    {
+      "ids": [
+        "market-3"
+      ],
+      "ticks": 9,
+      "start": "c2849eb362970dab",
+      "end": "0716a7b8b9879339",
+      "candidateTicks": 78
+    },
+    {
+      "ids": [
+        "mill"
+      ],
+      "ticks": 167,
+      "start": "c2849eb362970dab",
+      "end": "95f57301b58c1cc8",
+      "candidateTicks": 2107
+    },
+    {
+      "ids": [
+        "mushroom-ring"
+      ],
+      "ticks": 69,
+      "start": "c2849eb362970dab",
+      "end": "aadc71a2322b50c5",
+      "candidateTicks": 833
+    },
+    {
+      "ids": [
+        "plank-bridge"
+      ],
+      "ticks": 165,
+      "start": "c2849eb362970dab",
+      "end": "acf00d00e7af2372",
+      "candidateTicks": 2081
+    },
+    {
+      "ids": [
+        "school"
+      ],
+      "ticks": 145,
+      "start": "c2849eb362970dab",
+      "end": "d3ad7a6d93b02db3",
+      "candidateTicks": 1821
+    },
+    {
+      "ids": [
+        "seedling"
+      ],
+      "ticks": 41,
+      "start": "c2849eb362970dab",
+      "end": "4134cd3c362eebd0",
+      "candidateTicks": 469
+    },
+    {
+      "ids": [
+        "shrine"
+      ],
+      "ticks": 134,
+      "start": "c2849eb362970dab",
+      "end": "6ecb50f0ca0ee0da",
+      "candidateTicks": 1678
+    },
+    {
+      "ids": [
+        "stone-bridge"
+      ],
+      "ticks": 97,
+      "start": "c2849eb362970dab",
+      "end": "bd3ade3e84b46b77",
+      "candidateTicks": 1197
+    },
+    {
+      "ids": [
+        "tarn"
+      ],
+      "ticks": 70,
+      "start": "c2849eb362970dab",
+      "end": "d3dfcec5dd230e61",
+      "candidateTicks": 846
+    },
+    {
+      "ids": [
+        "timber"
+      ],
+      "ticks": 60,
+      "start": "c2849eb362970dab",
+      "end": "0849f3df311421de",
+      "candidateTicks": 716
+    },
+    {
+      "ids": [
+        "watchtower"
+      ],
+      "ticks": 107,
+      "start": "c2849eb362970dab",
+      "end": "5c30f9345a703bab",
+      "candidateTicks": 1327
+    },
+    {
+      "ids": [
+        "well"
+      ],
+      "ticks": 4,
+      "start": "c2849eb362970dab",
+      "end": "48cf43229208832f",
+      "candidateTicks": 0
+    },
+    {
+      "ids": [
+        "windmill"
+      ],
+      "ticks": 105,
+      "start": "c2849eb362970dab",
+      "end": "e72d7eb3250e8085",
+      "candidateTicks": 1301
+    }
+  ],
+  "failures": [],
+  "singleDestinationsPassed": 38,
+  "cancelledPreviewRejected": true,
+  "qualification": "Actual WASM, Node on Apple Silicon; static aerial observation only; browser rendering not tested."
+}

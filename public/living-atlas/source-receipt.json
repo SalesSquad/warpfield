@@ -1,0 +1,594 @@
+{
+  "schema": "warpfield.omnigenesis-observation.v1",
+  "sourceRevision": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+  "worldManifestSha256": "78208d4754582ba4b70ca55a1a81b96757dd9cb65f573033e740eec84ee10e50",
+  "packageId": "03e8de9b60c3089db641f7d941d76cbf7a82938fd23a6e82b0f188eb3d9ff165",
+  "programId": "bbed333fa01b33ea8db5f7d29ccc0d55f6630145a41a820e8d5385e5e7ff99c4",
+  "geometrySha256": "65671c10ba7bda41b6e7e01c3c187169ba1b7d3a2f5ace19a7e0c8242d2572d5",
+  "gridSha256": "48d02adfcf364dbf6fb8d1f3cded4370c8b01b01c3752d1871c38e9bb1eec6c8",
+  "gridCells": 147456,
+  "originalWorldName": "The Living Atlas",
+  "authoredPOIs": [
+    {
+      "id": "seedling",
+      "sourceId": "seedling",
+      "kind": "viewpoint",
+      "authoredPosition": [
+        14.199999809265137,
+        2.0015392303466797,
+        6.0
+      ],
+      "observationPosition": [
+        14.199999809265137,
+        39,
+        6.0
+      ]
+    },
+    {
+      "id": "house-01",
+      "sourceId": "house_01",
+      "kind": "home",
+      "authoredPosition": [
+        18.97498893737793,
+        1.9584579467773438,
+        9.02701187133789
+      ],
+      "observationPosition": [
+        18.97498893737793,
+        39,
+        9.02701187133789
+      ]
+    },
+    {
+      "id": "house-02",
+      "sourceId": "house_02",
+      "kind": "home",
+      "authoredPosition": [
+        12.906525611877441,
+        2.0343642234802246,
+        12.38305377960205
+      ],
+      "observationPosition": [
+        12.906525611877441,
+        39,
+        12.38305377960205
+      ]
+    },
+    {
+      "id": "house-03",
+      "sourceId": "house_03",
+      "kind": "home",
+      "authoredPosition": [
+        5.449159145355225,
+        1.9584051370620728,
+        10.496808052062988
+      ],
+      "observationPosition": [
+        5.449159145355225,
+        39,
+        10.496808052062988
+      ]
+    },
+    {
+      "id": "house-04",
+      "sourceId": "house_04",
+      "kind": "home",
+      "authoredPosition": [
+        4.72099494934082,
+        2.0334672927856445,
+        2.205852508544922
+      ],
+      "observationPosition": [
+        4.72099494934082,
+        39,
+        2.205852508544922
+      ]
+    },
+    {
+      "id": "house-05",
+      "sourceId": "house_05",
+      "kind": "home",
+      "authoredPosition": [
+        7.634259223937988,
+        1.9628150463104248,
+        -1.9866440296173096
+      ],
+      "observationPosition": [
+        7.634259223937988,
+        39,
+        -1.9866440296173096
+      ]
+    },
+    {
+      "id": "house-06",
+      "sourceId": "house_06",
+      "kind": "home",
+      "authoredPosition": [
+        12.0,
+        2.0881028175354004,
+        -3.115835666656494
+      ],
+      "observationPosition": [
+        12.0,
+        39,
+        -3.115835666656494
+      ]
+    },
+    {
+      "id": "house-07",
+      "sourceId": "house_07",
+      "kind": "home",
+      "authoredPosition": [
+        18.33442497253418,
+        2.026796579360962,
+        0.05100607872009277
+      ],
+      "observationPosition": [
+        18.33442497253418,
+        39,
+        0.05100607872009277
+      ]
+    },
+    {
+      "id": "house-08",
+      "sourceId": "house_08",
+      "kind": "home",
+      "authoredPosition": [
+        20.763961791992188,
+        1.962958574295044,
+        3.1371612548828125
+      ],
+      "observationPosition": [
+        20.763961791992188,
+        39,
+        3.1371612548828125
+      ]
+    },
+    {
+      "id": "well",
+      "sourceId": "well",
+      "kind": "water_source",
+      "authoredPosition": [
+        10.344522476196289,
+        2.0517289638519287,
+        8.382183074951172
+      ],
+      "observationPosition": [
+        10.344522476196289,
+        39,
+        8.382183074951172
+      ]
+    },
+    {
+      "id": "market-1",
+      "sourceId": "market_1",
+      "kind": "market",
+      "authoredPosition": [
+        13.998568534851074,
+        2.0095295906066895,
+        3.3541200160980225
+      ],
+      "observationPosition": [
+        13.998568534851074,
+        39,
+        3.3541200160980225
+      ]
+    },
+    {
+      "id": "market-2",
+      "sourceId": "market_2",
+      "kind": "market",
+      "authoredPosition": [
+        14.301663398742676,
+        2.002279043197632,
+        6.574822425842285
+      ],
+      "observationPosition": [
+        14.301663398742676,
+        39,
+        6.574822425842285
+      ]
+    },
+    {
+      "id": "market-3",
+      "sourceId": "market_3",
+      "kind": "market",
+      "authoredPosition": [
+        10.425177574157715,
+        2.007964611053467,
+        2.698336601257324
+      ],
+      "observationPosition": [
+        10.425177574157715,
+        39,
+        2.698336601257324
+      ]
+    },
+    {
+      "id": "empty-lot-east",
+      "sourceId": "empty_lot_east",
+      "kind": "build_site",
+      "authoredPosition": [
+        24.0,
+        1.958696722984314,
+        0.5
+      ],
+      "observationPosition": [
+        24.0,
+        39,
+        0.5
+      ]
+    },
+    {
+      "id": "empty-lot-south",
+      "sourceId": "empty_lot_south",
+      "kind": "build_site",
+      "authoredPosition": [
+        4.5,
+        1.2469372749328613,
+        16.5
+      ],
+      "observationPosition": [
+        4.5,
+        39,
+        16.5
+      ]
+    },
+    {
+      "id": "stone-bridge",
+      "sourceId": "stone_bridge",
+      "kind": "bridge",
+      "authoredPosition": [
+        -5.400000095367432,
+        2.868752956390381,
+        7.5
+      ],
+      "observationPosition": [
+        -5.400000095367432,
+        39,
+        7.5
+      ]
+    },
+    {
+      "id": "plank-bridge",
+      "sourceId": "plank_bridge",
+      "kind": "bridge",
+      "authoredPosition": [
+        7.300000190734863,
+        1.5267491340637207,
+        32.400001525878906
+      ],
+      "observationPosition": [
+        7.300000190734863,
+        39,
+        32.400001525878906
+      ]
+    },
+    {
+      "id": "ford",
+      "sourceId": "ford",
+      "kind": "bridge_site",
+      "authoredPosition": [
+        -6.900000095367432,
+        0.48674753308296204,
+        0.20000000298023224
+      ],
+      "observationPosition": [
+        -6.900000095367432,
+        39,
+        0.20000000298023224
+      ]
+    },
+    {
+      "id": "shrine",
+      "sourceId": "shrine",
+      "kind": "shrine",
+      "authoredPosition": [
+        1.2931201457977295,
+        1.5777734518051147,
+        20.10725212097168
+      ],
+      "observationPosition": [
+        1.2931201457977295,
+        39,
+        20.10725212097168
+      ]
+    },
+    {
+      "id": "mill",
+      "sourceId": "mill",
+      "kind": "workshop",
+      "authoredPosition": [
+        10.146355628967285,
+        1.271662712097168,
+        29.7435359954834
+      ],
+      "observationPosition": [
+        10.146355628967285,
+        39,
+        29.7435359954834
+      ]
+    },
+    {
+      "id": "barn",
+      "sourceId": "barn",
+      "kind": "workshop",
+      "authoredPosition": [
+        26.081008911132812,
+        2.1919615268707275,
+        19.416845321655273
+      ],
+      "observationPosition": [
+        26.081008911132812,
+        39,
+        19.416845321655273
+      ]
+    },
+    {
+      "id": "farm",
+      "sourceId": "farm",
+      "kind": "food_source",
+      "authoredPosition": [
+        25.0,
+        2.1499128341674805,
+        19.899999618530273
+      ],
+      "observationPosition": [
+        25.0,
+        39,
+        19.899999618530273
+      ]
+    },
+    {
+      "id": "school",
+      "sourceId": "school",
+      "kind": "school",
+      "authoredPosition": [
+        25.97553253173828,
+        2.4156250953674316,
+        28.375530242919922
+      ],
+      "observationPosition": [
+        25.97553253173828,
+        39,
+        28.375530242919922
+      ]
+    },
+    {
+      "id": "windmill",
+      "sourceId": "windmill",
+      "kind": "workshop",
+      "authoredPosition": [
+        29.28499984741211,
+        4.786285877227783,
+        9.0
+      ],
+      "observationPosition": [
+        29.28499984741211,
+        39,
+        9.0
+      ]
+    },
+    {
+      "id": "lab",
+      "sourceId": "lab",
+      "kind": "lab",
+      "authoredPosition": [
+        -25.327085494995117,
+        5.244952201843262,
+        21.98166847229004
+      ],
+      "observationPosition": [
+        -25.327085494995117,
+        39,
+        21.98166847229004
+      ]
+    },
+    {
+      "id": "greenhouse",
+      "sourceId": "greenhouse",
+      "kind": "food_source",
+      "authoredPosition": [
+        -21.240325927734375,
+        3.9704978466033936,
+        27.98065185546875
+      ],
+      "observationPosition": [
+        -21.240325927734375,
+        39,
+        27.98065185546875
+      ]
+    },
+    {
+      "id": "circuit-grove",
+      "sourceId": "circuit_grove",
+      "kind": "viewpoint",
+      "authoredPosition": [
+        30.600000381469727,
+        2.6608104705810547,
+        -18.799999237060547
+      ],
+      "observationPosition": [
+        30.600000381469727,
+        39,
+        -18.799999237060547
+      ]
+    },
+    {
+      "id": "campfire",
+      "sourceId": "campfire",
+      "kind": "campfire",
+      "authoredPosition": [
+        22.899999618530273,
+        2.5730748176574707,
+        -8.199999809265137
+      ],
+      "observationPosition": [
+        22.899999618530273,
+        39,
+        -8.199999809265137
+      ]
+    },
+    {
+      "id": "timber",
+      "sourceId": "timber",
+      "kind": "wood_source",
+      "authoredPosition": [
+        25.5,
+        1.7087676525115967,
+        -13.5
+      ],
+      "observationPosition": [
+        25.5,
+        39,
+        -13.5
+      ]
+    },
+    {
+      "id": "mushroom-ring",
+      "sourceId": "mushroom_ring",
+      "kind": "viewpoint",
+      "authoredPosition": [
+        41.0,
+        2.4360456466674805,
+        -38.5
+      ],
+      "observationPosition": [
+        41.0,
+        39,
+        -38.5
+      ]
+    },
+    {
+      "id": "watchtower",
+      "sourceId": "watchtower",
+      "kind": "viewpoint",
+      "authoredPosition": [
+        -29.80620002746582,
+        5.294109344482422,
+        -5.279421329498291
+      ],
+      "observationPosition": [
+        -29.80620002746582,
+        39,
+        -5.279421329498291
+      ]
+    },
+    {
+      "id": "grotto",
+      "sourceId": "grotto",
+      "kind": "grotto",
+      "authoredPosition": [
+        -14.018600463867188,
+        1.9049612283706665,
+        -7.331299781799316
+      ],
+      "observationPosition": [
+        -14.018600463867188,
+        39,
+        -7.331299781799316
+      ]
+    },
+    {
+      "id": "tarn",
+      "sourceId": "tarn",
+      "kind": "viewpoint",
+      "authoredPosition": [
+        -7.749199867248535,
+        1.8786325454711914,
+        -12.458600044250488
+      ],
+      "observationPosition": [
+        -7.749199867248535,
+        39,
+        -12.458600044250488
+      ]
+    },
+    {
+      "id": "berries-1",
+      "sourceId": "berries_1",
+      "kind": "food_source",
+      "authoredPosition": [
+        21.95294761657715,
+        1.8341319561004639,
+        -41.669044494628906
+      ],
+      "observationPosition": [
+        21.95294761657715,
+        39,
+        -41.669044494628906
+      ]
+    },
+    {
+      "id": "berries-2",
+      "sourceId": "berries_2",
+      "kind": "food_source",
+      "authoredPosition": [
+        36.666107177734375,
+        2.2626776695251465,
+        -6.211690425872803
+      ],
+      "observationPosition": [
+        36.666107177734375,
+        39,
+        -6.211690425872803
+      ]
+    },
+    {
+      "id": "berries-3",
+      "sourceId": "berries_3",
+      "kind": "food_source",
+      "authoredPosition": [
+        -30.951940536499023,
+        1.7545933723449707,
+        37.42314147949219
+      ],
+      "observationPosition": [
+        -30.951940536499023,
+        39,
+        37.42314147949219
+      ]
+    },
+    {
+      "id": "berries-4",
+      "sourceId": "berries_4",
+      "kind": "food_source",
+      "authoredPosition": [
+        38.08271026611328,
+        1.9989815950393677,
+        -2.6202445030212402
+      ],
+      "observationPosition": [
+        38.08271026611328,
+        39,
+        -2.6202445030212402
+      ]
+    },
+    {
+      "id": "berries-5",
+      "sourceId": "berries_5",
+      "kind": "food_source",
+      "authoredPosition": [
+        -40.734127044677734,
+        2.0763661861419678,
+        32.279884338378906
+      ],
+      "observationPosition": [
+        -40.734127044677734,
+        39,
+        32.279884338378906
+      ]
+    }
+  ],
+  "staticMeshNodes": 695,
+  "hiddenLibraryMeshNodes": 193,
+  "observationalAltitudeMeters": 39,
+  "originFixed": [
+    -10593,
+    -39936,
+    -8583
+  ],
+  "packSha256": "834260f60c64f767351e216724add20e2fdcb827b7ff07e2b0e398a7250411db",
+  "packBytes": 35142,
+  "qualification": "Original compiled high-detail static geometry, conservative aerial observation plane; no landing, dynamic inhabitants, physics contact or full browser activation claim."
+}

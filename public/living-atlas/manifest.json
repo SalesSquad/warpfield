@@ -1,0 +1,11579 @@
+{
+  "schema": "warpfield.atlas-pack.v1",
+  "source": {
+    "repository": "SalesSquad/savi",
+    "revision": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+    "assetPath": "omnigenesis/generated/world_hi.glb",
+    "assetSha256": "65671c10ba7bda41b6e7e01c3c187169ba1b7d3a2f5ace19a7e0c8242d2572d5",
+    "mappingSha256": "e528fd9f713bde5e480ce4478cc561c092eedffc286553cba38237f008422b26"
+  },
+  "packSha256": "834260f60c64f767351e216724add20e2fdcb827b7ff07e2b0e398a7250411db",
+  "packBytes": 35142,
+  "sceneIndex": 0,
+  "fixedUnitsPerWorldUnit": 1024,
+  "axisMap": [
+    1,
+    2,
+    3
+  ],
+  "unitsPerMeter": {
+    "denominator": 1,
+    "numerator": 1
+  },
+  "originFixed": [
+    -10593,
+    -39936,
+    -8583
+  ],
+  "meshNodeCount": 888,
+  "classifiedMeshNodes": 888,
+  "proxyCount": 695,
+  "ignoredNodes": [
+    {
+      "node": 696,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 697,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 698,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 699,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 700,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 701,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 702,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 703,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 704,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 705,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 706,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 707,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 708,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 709,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 710,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 711,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 712,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 713,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 714,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 715,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 716,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 717,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 718,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 719,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 720,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 721,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 722,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 723,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 724,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 725,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 726,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 727,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 728,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 729,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 730,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 731,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 732,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 733,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 734,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 735,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 736,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 737,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 738,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 739,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 740,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 741,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 742,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 743,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 744,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 745,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 746,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 747,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 748,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 749,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 750,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 751,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 752,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 753,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 754,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 755,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 756,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 757,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 758,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 759,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 760,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 761,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 762,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 764,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 765,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 766,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 767,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 768,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 769,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 770,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 771,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 772,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 773,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 774,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 775,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 776,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 777,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 778,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 779,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 780,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 781,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 782,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 783,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 784,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 785,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 786,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 787,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 788,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 789,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 790,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 791,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 792,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 793,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 794,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 795,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 796,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 797,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 798,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 799,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 800,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 801,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 802,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 803,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 804,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 805,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 806,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 807,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 808,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 809,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 810,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 811,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 812,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 813,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 814,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 815,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 816,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 817,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 818,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 819,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 820,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 821,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 822,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 823,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 824,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 825,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 826,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 827,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 828,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 829,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 830,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 831,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 832,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 833,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 834,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 835,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 836,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 837,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 838,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 839,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 840,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 841,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 842,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 843,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 844,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 845,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 846,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 847,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 848,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 849,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 850,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 851,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 852,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 853,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 854,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 855,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 856,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 857,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 858,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 859,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 860,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 861,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 862,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 863,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 864,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 865,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 866,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 867,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 868,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 869,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 870,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 871,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 872,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 873,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 874,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 875,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 876,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 877,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 878,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 879,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 880,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 881,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 882,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 883,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 884,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 885,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 886,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 887,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 888,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    },
+    {
+      "node": 889,
+      "reason": "Canonical hidden prototype/puppet/LOD library; not a placed static object."
+    }
+  ],
+  "destinations": [
+    {
+      "id": "barn",
+      "label": "barn",
+      "position": [
+        16114,
+        0,
+        11300
+      ]
+    },
+    {
+      "id": "berries-1",
+      "label": "berries_1",
+      "position": [
+        11887,
+        0,
+        -51252
+      ]
+    },
+    {
+      "id": "berries-2",
+      "label": "berries_2",
+      "position": [
+        26953,
+        0,
+        -14944
+      ]
+    },
+    {
+      "id": "berries-3",
+      "label": "berries_3",
+      "position": [
+        -42288,
+        0,
+        29738
+      ]
+    },
+    {
+      "id": "berries-4",
+      "label": "berries_4",
+      "position": [
+        28404,
+        0,
+        -11266
+      ]
+    },
+    {
+      "id": "berries-5",
+      "label": "berries_5",
+      "position": [
+        -52305,
+        0,
+        24472
+      ]
+    },
+    {
+      "id": "campfire",
+      "label": "campfire",
+      "position": [
+        12857,
+        0,
+        -16980
+      ]
+    },
+    {
+      "id": "circuit-grove",
+      "label": "circuit_grove",
+      "position": [
+        20741,
+        0,
+        -27834
+      ]
+    },
+    {
+      "id": "empty-lot-east",
+      "label": "empty_lot_east",
+      "position": [
+        13983,
+        0,
+        -8071
+      ]
+    },
+    {
+      "id": "empty-lot-south",
+      "label": "empty_lot_south",
+      "position": [
+        -5985,
+        0,
+        8313
+      ]
+    },
+    {
+      "id": "farm",
+      "label": "farm",
+      "position": [
+        15007,
+        0,
+        11795
+      ]
+    },
+    {
+      "id": "ford",
+      "label": "ford",
+      "position": [
+        -17659,
+        0,
+        -8378
+      ]
+    },
+    {
+      "id": "greenhouse",
+      "label": "greenhouse",
+      "position": [
+        -32343,
+        0,
+        20069
+      ]
+    },
+    {
+      "id": "grotto",
+      "label": "grotto",
+      "position": [
+        -24948,
+        0,
+        -16090
+      ]
+    },
+    {
+      "id": "house-01",
+      "label": "house_01",
+      "position": [
+        8837,
+        0,
+        661
+      ]
+    },
+    {
+      "id": "house-02",
+      "label": "house_02",
+      "position": [
+        2623,
+        0,
+        4097
+      ]
+    },
+    {
+      "id": "house-03",
+      "label": "house_03",
+      "position": [
+        -5013,
+        0,
+        2166
+      ]
+    },
+    {
+      "id": "house-04",
+      "label": "house_04",
+      "position": [
+        -5759,
+        0,
+        -6324
+      ]
+    },
+    {
+      "id": "house-05",
+      "label": "house_05",
+      "position": [
+        -2776,
+        0,
+        -10617
+      ]
+    },
+    {
+      "id": "house-06",
+      "label": "house_06",
+      "position": [
+        1695,
+        0,
+        -11774
+      ]
+    },
+    {
+      "id": "house-07",
+      "label": "house_07",
+      "position": [
+        8181,
+        0,
+        -8531
+      ]
+    },
+    {
+      "id": "house-08",
+      "label": "house_08",
+      "position": [
+        10669,
+        0,
+        -5371
+      ]
+    },
+    {
+      "id": "lab",
+      "label": "lab",
+      "position": [
+        -36528,
+        0,
+        13926
+      ]
+    },
+    {
+      "id": "market-1",
+      "label": "market_1",
+      "position": [
+        3742,
+        0,
+        -5148
+      ]
+    },
+    {
+      "id": "market-2",
+      "label": "market_2",
+      "position": [
+        4052,
+        0,
+        -1850
+      ]
+    },
+    {
+      "id": "market-3",
+      "label": "market_3",
+      "position": [
+        82,
+        0,
+        -5820
+      ]
+    },
+    {
+      "id": "mill",
+      "label": "mill",
+      "position": [
+        -203,
+        0,
+        21874
+      ]
+    },
+    {
+      "id": "mushroom-ring",
+      "label": "mushroom_ring",
+      "position": [
+        31391,
+        0,
+        -48007
+      ]
+    },
+    {
+      "id": "plank-bridge",
+      "label": "plank_bridge",
+      "position": [
+        -3118,
+        0,
+        24595
+      ]
+    },
+    {
+      "id": "school",
+      "label": "school",
+      "position": [
+        16006,
+        0,
+        20474
+      ]
+    },
+    {
+      "id": "seedling",
+      "label": "seedling",
+      "position": [
+        3948,
+        0,
+        -2439
+      ]
+    },
+    {
+      "id": "shrine",
+      "label": "shrine",
+      "position": [
+        -9269,
+        0,
+        12007
+      ]
+    },
+    {
+      "id": "stone-bridge",
+      "label": "stone_bridge",
+      "position": [
+        -16123,
+        0,
+        -903
+      ]
+    },
+    {
+      "id": "tarn",
+      "label": "tarn",
+      "position": [
+        -18528,
+        0,
+        -21341
+      ]
+    },
+    {
+      "id": "timber",
+      "label": "timber",
+      "position": [
+        15519,
+        0,
+        -22407
+      ]
+    },
+    {
+      "id": "watchtower",
+      "label": "watchtower",
+      "position": [
+        -41115,
+        0,
+        -13989
+      ]
+    },
+    {
+      "id": "well",
+      "label": "well",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "windmill",
+      "label": "windmill",
+      "position": [
+        19395,
+        0,
+        633
+      ]
+    }
+  ],
+  "linkPolicy": "visibility",
+  "links": [],
+  "proxies": [
+    {
+      "node": 0,
+      "name": "terrain",
+      "min": [
+        -59747,
+        -47105,
+        -57737
+      ],
+      "max": [
+        38561,
+        -15891,
+        40571
+      ],
+      "sourceVertices": 101405
+    },
+    {
+      "node": 1,
+      "name": "water",
+      "min": [
+        -28446,
+        -40888,
+        -26167
+      ],
+      "max": [
+        3794,
+        -30671,
+        40571
+      ],
+      "sourceVertices": 8870
+    },
+    {
+      "node": 2,
+      "name": "seedling",
+      "min": [
+        -239,
+        -37905,
+        -5397
+      ],
+      "max": [
+        3649,
+        -34843,
+        -1513
+      ],
+      "sourceVertices": 1590
+    },
+    {
+      "node": 3,
+      "name": "house_01",
+      "min": [
+        8468,
+        -37988,
+        -999
+      ],
+      "max": [
+        15079,
+        -32909,
+        5704
+      ],
+      "sourceVertices": 6562
+    },
+    {
+      "node": 4,
+      "name": "house_02",
+      "min": [
+        660,
+        -37871,
+        4790
+      ],
+      "max": [
+        5924,
+        -30046,
+        10715
+      ],
+      "sourceVertices": 13274
+    },
+    {
+      "node": 5,
+      "name": "house_03",
+      "min": [
+        -10984,
+        -38357,
+        694
+      ],
+      "max": [
+        -4002,
+        -32943,
+        7807
+      ],
+      "sourceVertices": 15066
+    },
+    {
+      "node": 6,
+      "name": "house_04",
+      "min": [
+        -12143,
+        -37932,
+        -10771
+      ],
+      "max": [
+        -5790,
+        -32424,
+        -4348
+      ],
+      "sourceVertices": 15402
+    },
+    {
+      "node": 7,
+      "name": "house_05",
+      "min": [
+        -8356,
+        -37985,
+        -17182
+      ],
+      "max": [
+        -1476,
+        -29654,
+        -10099
+      ],
+      "sourceVertices": 13005
+    },
+    {
+      "node": 8,
+      "name": "house_06",
+      "min": [
+        -1080,
+        -37860,
+        -17323
+      ],
+      "max": [
+        4466,
+        -32875,
+        -12767
+      ],
+      "sourceVertices": 13426
+    },
+    {
+      "node": 9,
+      "name": "house_07",
+      "min": [
+        7659,
+        -37921,
+        -14140
+      ],
+      "max": [
+        14803,
+        -29958,
+        -7113
+      ],
+      "sourceVertices": 12408
+    },
+    {
+      "node": 10,
+      "name": "house_08",
+      "min": [
+        11139,
+        -37982,
+        -8930
+      ],
+      "max": [
+        16595,
+        -32908,
+        -3173
+      ],
+      "sourceVertices": 9053
+    },
+    {
+      "node": 11,
+      "name": "well_01",
+      "min": [
+        -2098,
+        -37976,
+        -2837
+      ],
+      "max": [
+        842,
+        -35103,
+        -213
+      ],
+      "sourceVertices": 9557
+    },
+    {
+      "node": 12,
+      "name": "stall_01",
+      "min": [
+        3235,
+        -37964,
+        -8317
+      ],
+      "max": [
+        7217,
+        -35220,
+        -4081
+      ],
+      "sourceVertices": 11021
+    },
+    {
+      "node": 13,
+      "name": "stall_02",
+      "min": [
+        3567,
+        -37980,
+        -2867
+      ],
+      "max": [
+        7384,
+        -35235,
+        1436
+      ],
+      "sourceVertices": 11455
+    },
+    {
+      "node": 14,
+      "name": "stall_03",
+      "min": [
+        -2985,
+        -37988,
+        -9302
+      ],
+      "max": [
+        1318,
+        -35243,
+        -5484
+      ],
+      "sourceVertices": 11569
+    },
+    {
+      "node": 15,
+      "name": "lantern_01",
+      "min": [
+        7993,
+        -37954,
+        -1404
+      ],
+      "max": [
+        8628,
+        -35360,
+        -767
+      ],
+      "sourceVertices": 1306
+    },
+    {
+      "node": 16,
+      "name": "lantern_02",
+      "min": [
+        4381,
+        -37910,
+        2661
+      ],
+      "max": [
+        4978,
+        -35320,
+        3251
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 17,
+      "name": "lantern_03",
+      "min": [
+        214,
+        -37961,
+        3178
+      ],
+      "max": [
+        791,
+        -35367,
+        3751
+      ],
+      "sourceVertices": 1306
+    },
+    {
+      "node": 18,
+      "name": "lantern_04",
+      "min": [
+        -5019,
+        -37921,
+        -777
+      ],
+      "max": [
+        -4429,
+        -35330,
+        -180
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 19,
+      "name": "lantern_05",
+      "min": [
+        -4409,
+        -37964,
+        -7841
+      ],
+      "max": [
+        -3789,
+        -35374,
+        -7218
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 20,
+      "name": "lantern_06",
+      "min": [
+        -405,
+        -37876,
+        -10574
+      ],
+      "max": [
+        147,
+        -35286,
+        -10031
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 21,
+      "name": "lantern_07",
+      "min": [
+        4846,
+        -37965,
+        -9903
+      ],
+      "max": [
+        5524,
+        -35371,
+        -9227
+      ],
+      "sourceVertices": 1306
+    },
+    {
+      "node": 22,
+      "name": "lantern_08",
+      "min": [
+        7819,
+        -37912,
+        -6746
+      ],
+      "max": [
+        8409,
+        -35322,
+        -6149
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 23,
+      "name": "bench_01",
+      "min": [
+        5042,
+        -37905,
+        -120
+      ],
+      "max": [
+        6546,
+        -36895,
+        1383
+      ],
+      "sourceVertices": 1824
+    },
+    {
+      "node": 24,
+      "name": "bench_02",
+      "min": [
+        -2426,
+        -37901,
+        605
+      ],
+      "max": [
+        -824,
+        -36892,
+        1964
+      ],
+      "sourceVertices": 1824
+    },
+    {
+      "node": 25,
+      "name": "bench_03",
+      "min": [
+        -2663,
+        -37865,
+        -8730
+      ],
+      "max": [
+        -1086,
+        -36855,
+        -7323
+      ],
+      "sourceVertices": 1824
+    },
+    {
+      "node": 26,
+      "name": "bench_04",
+      "min": [
+        4800,
+        -37904,
+        -8503
+      ],
+      "max": [
+        6338,
+        -36895,
+        -7038
+      ],
+      "sourceVertices": 1824
+    },
+    {
+      "node": 27,
+      "name": "cart_01",
+      "min": [
+        6397,
+        -37914,
+        -4941
+      ],
+      "max": [
+        8853,
+        -36773,
+        -3096
+      ],
+      "sourceVertices": 6435
+    },
+    {
+      "node": 28,
+      "name": "barrel_01",
+      "min": [
+        6045,
+        -37891,
+        -7712
+      ],
+      "max": [
+        6763,
+        -36996,
+        -6997
+      ],
+      "sourceVertices": 5746
+    },
+    {
+      "node": 29,
+      "name": "barrel_02",
+      "min": [
+        6412,
+        -37885,
+        -7143
+      ],
+      "max": [
+        7423,
+        -36933,
+        -6132
+      ],
+      "sourceVertices": 4516
+    },
+    {
+      "node": 30,
+      "name": "crate_01",
+      "min": [
+        6231,
+        -37896,
+        104
+      ],
+      "max": [
+        7194,
+        -37409,
+        957
+      ],
+      "sourceVertices": 3016
+    },
+    {
+      "node": 31,
+      "name": "crate_02",
+      "min": [
+        -2561,
+        -37843,
+        -8370
+      ],
+      "max": [
+        -1627,
+        -37357,
+        -7567
+      ],
+      "sourceVertices": 3361
+    },
+    {
+      "node": 32,
+      "name": "bucket_01",
+      "min": [
+        44,
+        -37822,
+        -286
+      ],
+      "max": [
+        479,
+        -37273,
+        119
+      ],
+      "sourceVertices": 2990
+    },
+    {
+      "node": 33,
+      "name": "table_set_01",
+      "min": [
+        2254,
+        -37948,
+        311
+      ],
+      "max": [
+        4438,
+        -36858,
+        2165
+      ],
+      "sourceVertices": 2033
+    },
+    {
+      "node": 34,
+      "name": "gate_01",
+      "min": [
+        -8550,
+        -38118,
+        -4436
+      ],
+      "max": [
+        -6082,
+        -34264,
+        990
+      ],
+      "sourceVertices": 8930
+    },
+    {
+      "node": 35,
+      "name": "banner_01",
+      "min": [
+        -5101,
+        -37931,
+        -5491
+      ],
+      "max": [
+        -4399,
+        -33578,
+        -3833
+      ],
+      "sourceVertices": 1278
+    },
+    {
+      "node": 36,
+      "name": "banner_02",
+      "min": [
+        -5087,
+        -37965,
+        -1132
+      ],
+      "max": [
+        -4416,
+        -33621,
+        461
+      ],
+      "sourceVertices": 862
+    },
+    {
+      "node": 37,
+      "name": "mailbox_01",
+      "min": [
+        8126,
+        -37987,
+        2783
+      ],
+      "max": [
+        8734,
+        -36517,
+        3386
+      ],
+      "sourceVertices": 841
+    },
+    {
+      "node": 38,
+      "name": "mailbox_02",
+      "min": [
+        -4534,
+        -38016,
+        2965
+      ],
+      "max": [
+        -3940,
+        -36540,
+        3578
+      ],
+      "sourceVertices": 772
+    },
+    {
+      "node": 39,
+      "name": "mailbox_03",
+      "min": [
+        6346,
+        -38057,
+        -13376
+      ],
+      "max": [
+        6876,
+        -36586,
+        -12753
+      ],
+      "sourceVertices": 841
+    },
+    {
+      "node": 40,
+      "name": "blossom_tree_01",
+      "min": [
+        8240,
+        -38007,
+        -9636
+      ],
+      "max": [
+        13020,
+        -34296,
+        -4932
+      ],
+      "sourceVertices": 4399
+    },
+    {
+      "node": 41,
+      "name": "blossom_tree_02",
+      "min": [
+        -6020,
+        -38010,
+        -12753
+      ],
+      "max": [
+        -656,
+        -34460,
+        -7476
+      ],
+      "sourceVertices": 4054
+    },
+    {
+      "node": 42,
+      "name": "blossom_tree_03",
+      "min": [
+        -9763,
+        -38049,
+        -1194
+      ],
+      "max": [
+        -4389,
+        -34716,
+        4133
+      ],
+      "sourceVertices": 4069
+    },
+    {
+      "node": 43,
+      "name": "blossom_tree_04",
+      "min": [
+        7150,
+        -37989,
+        2455
+      ],
+      "max": [
+        12032,
+        -34802,
+        7270
+      ],
+      "sourceVertices": 4054
+    },
+    {
+      "node": 44,
+      "name": "signpost_01",
+      "min": [
+        -2243,
+        -37966,
+        -5120
+      ],
+      "max": [
+        -1295,
+        -35836,
+        -3444
+      ],
+      "sourceVertices": 1045
+    },
+    {
+      "node": 45,
+      "name": "signpost_02",
+      "min": [
+        -20813,
+        -38606,
+        662
+      ],
+      "max": [
+        -19192,
+        -36458,
+        1858
+      ],
+      "sourceVertices": 1342
+    },
+    {
+      "node": 46,
+      "name": "signpost_03",
+      "min": [
+        9653,
+        -37789,
+        7723
+      ],
+      "max": [
+        11329,
+        -35659,
+        8671
+      ],
+      "sourceVertices": 1045
+    },
+    {
+      "node": 47,
+      "name": "signpost_04",
+      "min": [
+        9954,
+        -37332,
+        -17474
+      ],
+      "max": [
+        11471,
+        -35202,
+        -16108
+      ],
+      "sourceVertices": 1045
+    },
+    {
+      "node": 48,
+      "name": "signpost_05",
+      "min": [
+        -27337,
+        -38473,
+        -5572
+      ],
+      "max": [
+        -25813,
+        -36325,
+        -4191
+      ],
+      "sourceVertices": 1342
+    },
+    {
+      "node": 49,
+      "name": "signpost_06",
+      "min": [
+        -753,
+        -38937,
+        25890
+      ],
+      "max": [
+        849,
+        -36803,
+        26362
+      ],
+      "sourceVertices": 1338
+    },
+    {
+      "node": 50,
+      "name": "bridge_stone_01",
+      "min": [
+        -21484,
+        -40102,
+        -3729
+      ],
+      "max": [
+        -10804,
+        -36288,
+        2057
+      ],
+      "sourceVertices": 11794
+    },
+    {
+      "node": 51,
+      "name": "bridge_plank_01",
+      "min": [
+        -6623,
+        -39704,
+        22609
+      ],
+      "max": [
+        330,
+        -37201,
+        26690
+      ],
+      "sourceVertices": 11793
+    },
+    {
+      "node": 52,
+      "name": "stepping_stone_01",
+      "min": [
+        -20104,
+        -38794,
+        -8594
+      ],
+      "max": [
+        -19355,
+        -38542,
+        -7829
+      ],
+      "sourceVertices": 538
+    },
+    {
+      "node": 53,
+      "name": "stepping_stone_02",
+      "min": [
+        -18908,
+        -38751,
+        -8468
+      ],
+      "max": [
+        -18429,
+        -38537,
+        -7951
+      ],
+      "sourceVertices": 555
+    },
+    {
+      "node": 54,
+      "name": "stepping_stone_03",
+      "min": [
+        -17851,
+        -38745,
+        -8611
+      ],
+      "max": [
+        -17251,
+        -38543,
+        -8036
+      ],
+      "sourceVertices": 479
+    },
+    {
+      "node": 55,
+      "name": "stepping_stone_04",
+      "min": [
+        -16833,
+        -38790,
+        -8904
+      ],
+      "max": [
+        -16188,
+        -38538,
+        -8288
+      ],
+      "sourceVertices": 538
+    },
+    {
+      "node": 56,
+      "name": "stepping_stone_05",
+      "min": [
+        -15640,
+        -38740,
+        -9139
+      ],
+      "max": [
+        -15089,
+        -38526,
+        -8558
+      ],
+      "sourceVertices": 555
+    },
+    {
+      "node": 57,
+      "name": "shrine_01",
+      "min": [
+        -11042,
+        -38433,
+        11497
+      ],
+      "max": [
+        -9735,
+        -36366,
+        12910
+      ],
+      "sourceVertices": 3252
+    },
+    {
+      "node": 58,
+      "name": "blossom_tree_05",
+      "min": [
+        -10782,
+        -38621,
+        8781
+      ],
+      "max": [
+        -6259,
+        -35742,
+        13324
+      ],
+      "sourceVertices": 4054
+    },
+    {
+      "node": 59,
+      "name": "stepping_stone_06",
+      "min": [
+        -7835,
+        -39148,
+        11503
+      ],
+      "max": [
+        -7062,
+        -38874,
+        12250
+      ],
+      "sourceVertices": 538
+    },
+    {
+      "node": 60,
+      "name": "stepping_stone_07",
+      "min": [
+        -6949,
+        -39103,
+        11516
+      ],
+      "max": [
+        -6271,
+        -38870,
+        12211
+      ],
+      "sourceVertices": 555
+    },
+    {
+      "node": 61,
+      "name": "stepping_stone_08",
+      "min": [
+        -6115,
+        -39090,
+        11103
+      ],
+      "max": [
+        -5494,
+        -38870,
+        11652
+      ],
+      "sourceVertices": 479
+    },
+    {
+      "node": 62,
+      "name": "stepping_stone_09",
+      "min": [
+        -5414,
+        -39144,
+        10877
+      ],
+      "max": [
+        -4547,
+        -38870,
+        11737
+      ],
+      "sourceVertices": 538
+    },
+    {
+      "node": 63,
+      "name": "stepping_stone_10",
+      "min": [
+        -4473,
+        -39096,
+        10998
+      ],
+      "max": [
+        -3763,
+        -38862,
+        11698
+      ],
+      "sourceVertices": 555
+    },
+    {
+      "node": 64,
+      "name": "stepping_stone_11",
+      "min": [
+        -3685,
+        -39090,
+        10451
+      ],
+      "max": [
+        -3036,
+        -38870,
+        11102
+      ],
+      "sourceVertices": 479
+    },
+    {
+      "node": 65,
+      "name": "stepping_stone_12",
+      "min": [
+        -2946,
+        -38803,
+        10340
+      ],
+      "max": [
+        -2108,
+        -38529,
+        11162
+      ],
+      "sourceVertices": 538
+    },
+    {
+      "node": 66,
+      "name": "dock_01",
+      "min": [
+        -5410,
+        -39785,
+        10012
+      ],
+      "max": [
+        -215,
+        -36597,
+        12352
+      ],
+      "sourceVertices": 9582
+    },
+    {
+      "node": 67,
+      "name": "boat_01",
+      "min": [
+        -8601,
+        -39307,
+        6391
+      ],
+      "max": [
+        -4600,
+        -38629,
+        10436
+      ],
+      "sourceVertices": 3703
+    },
+    {
+      "node": 68,
+      "name": "lily_01",
+      "min": [
+        -11943,
+        -39028,
+        7386
+      ],
+      "max": [
+        -9595,
+        -38612,
+        9681
+      ],
+      "sourceVertices": 4326
+    },
+    {
+      "node": 69,
+      "name": "lily_02",
+      "min": [
+        -14725,
+        -39002,
+        9308
+      ],
+      "max": [
+        -13116,
+        -38626,
+        10953
+      ],
+      "sourceVertices": 5280
+    },
+    {
+      "node": 70,
+      "name": "lily_03",
+      "min": [
+        -13413,
+        -39066,
+        8508
+      ],
+      "max": [
+        -10903,
+        -38568,
+        11052
+      ],
+      "sourceVertices": 5280
+    },
+    {
+      "node": 71,
+      "name": "lily_04",
+      "min": [
+        -7606,
+        -39094,
+        12462
+      ],
+      "max": [
+        -5223,
+        -38655,
+        14823
+      ],
+      "sourceVertices": 5280
+    },
+    {
+      "node": 72,
+      "name": "lily_05",
+      "min": [
+        -16458,
+        -39077,
+        10681
+      ],
+      "max": [
+        -13864,
+        -38623,
+        13145
+      ],
+      "sourceVertices": 4709
+    },
+    {
+      "node": 73,
+      "name": "lily_06",
+      "min": [
+        -7928,
+        -39049,
+        9771
+      ],
+      "max": [
+        -6090,
+        -38654,
+        11413
+      ],
+      "sourceVertices": 4709
+    },
+    {
+      "node": 74,
+      "name": "lily_07",
+      "min": [
+        -13823,
+        -39085,
+        12858
+      ],
+      "max": [
+        -10975,
+        -38616,
+        15694
+      ],
+      "sourceVertices": 4709
+    },
+    {
+      "node": 75,
+      "name": "lily_08",
+      "min": [
+        -8634,
+        -39086,
+        14932
+      ],
+      "max": [
+        -6374,
+        -38708,
+        17227
+      ],
+      "sourceVertices": 4709
+    },
+    {
+      "node": 76,
+      "name": "lily_09",
+      "min": [
+        -14265,
+        -39033,
+        9560
+      ],
+      "max": [
+        -12360,
+        -38626,
+        11541
+      ],
+      "sourceVertices": 4326
+    },
+    {
+      "node": 77,
+      "name": "lily_10",
+      "min": [
+        -11158,
+        -39148,
+        15110
+      ],
+      "max": [
+        -8092,
+        -38633,
+        18230
+      ],
+      "sourceVertices": 4709
+    },
+    {
+      "node": 78,
+      "name": "mill_01",
+      "min": [
+        -6356,
+        -39618,
+        13338
+      ],
+      "max": [
+        1952,
+        -32825,
+        22137
+      ],
+      "sourceVertices": 15110
+    },
+    {
+      "node": 79,
+      "name": "barn_01",
+      "min": [
+        16830,
+        -37670,
+        6834
+      ],
+      "max": [
+        25780,
+        -29516,
+        14457
+      ],
+      "sourceVertices": 16217
+    },
+    {
+      "node": 80,
+      "name": "scarecrow_01",
+      "min": [
+        11822,
+        -37839,
+        9544
+      ],
+      "max": [
+        13277,
+        -35670,
+        10564
+      ],
+      "sourceVertices": 2802
+    },
+    {
+      "node": 81,
+      "name": "pumpkin_01",
+      "min": [
+        14089,
+        -37801,
+        11855
+      ],
+      "max": [
+        16268,
+        -37149,
+        14024
+      ],
+      "sourceVertices": 2902
+    },
+    {
+      "node": 82,
+      "name": "pumpkin_02",
+      "min": [
+        15043,
+        -37756,
+        11306
+      ],
+      "max": [
+        18059,
+        -37072,
+        14438
+      ],
+      "sourceVertices": 3428
+    },
+    {
+      "node": 83,
+      "name": "pumpkin_03",
+      "min": [
+        16801,
+        -37716,
+        11016
+      ],
+      "max": [
+        18768,
+        -36867,
+        13685
+      ],
+      "sourceVertices": 2906
+    },
+    {
+      "node": 84,
+      "name": "pumpkin_04",
+      "min": [
+        18000,
+        -37618,
+        10774
+      ],
+      "max": [
+        19984,
+        -37011,
+        12749
+      ],
+      "sourceVertices": 2902
+    },
+    {
+      "node": 85,
+      "name": "pumpkin_05",
+      "min": [
+        14004,
+        -37820,
+        13469
+      ],
+      "max": [
+        16612,
+        -37123,
+        15428
+      ],
+      "sourceVertices": 3428
+    },
+    {
+      "node": 86,
+      "name": "pumpkin_06",
+      "min": [
+        15974,
+        -37854,
+        13139
+      ],
+      "max": [
+        18111,
+        -37240,
+        15123
+      ],
+      "sourceVertices": 2906
+    },
+    {
+      "node": 87,
+      "name": "pumpkin_07",
+      "min": [
+        17048,
+        -37695,
+        12677
+      ],
+      "max": [
+        19258,
+        -37062,
+        14889
+      ],
+      "sourceVertices": 2902
+    },
+    {
+      "node": 88,
+      "name": "haystack_01",
+      "min": [
+        17909,
+        -37650,
+        5032
+      ],
+      "max": [
+        21950,
+        -35324,
+        8985
+      ],
+      "sourceVertices": 3015
+    },
+    {
+      "node": 89,
+      "name": "haystack_02",
+      "min": [
+        19456,
+        -37695,
+        4693
+      ],
+      "max": [
+        23115,
+        -35325,
+        8112
+      ],
+      "sourceVertices": 3151
+    },
+    {
+      "node": 90,
+      "name": "haystack_03",
+      "min": [
+        16651,
+        -37829,
+        4073
+      ],
+      "max": [
+        20720,
+        -35459,
+        8116
+      ],
+      "sourceVertices": 3151
+    },
+    {
+      "node": 91,
+      "name": "wheelbarrow_01",
+      "min": [
+        13813,
+        -37860,
+        6109
+      ],
+      "max": [
+        15894,
+        -36948,
+        7677
+      ],
+      "sourceVertices": 2922
+    },
+    {
+      "node": 92,
+      "name": "beehive_01",
+      "min": [
+        8886,
+        -37822,
+        14151
+      ],
+      "max": [
+        9649,
+        -36255,
+        14908
+      ],
+      "sourceVertices": 1835
+    },
+    {
+      "node": 93,
+      "name": "beehive_02",
+      "min": [
+        10009,
+        -37826,
+        14458
+      ],
+      "max": [
+        10776,
+        -36444,
+        15216
+      ],
+      "sourceVertices": 1891
+    },
+    {
+      "node": 94,
+      "name": "beehive_03",
+      "min": [
+        11135,
+        -37817,
+        14764
+      ],
+      "max": [
+        11905,
+        -36430,
+        15523
+      ],
+      "sourceVertices": 1861
+    },
+    {
+      "node": 95,
+      "name": "fence_01",
+      "min": [
+        8367,
+        -37958,
+        7099
+      ],
+      "max": [
+        9048,
+        -36793,
+        9734
+      ],
+      "sourceVertices": 871
+    },
+    {
+      "node": 96,
+      "name": "fence_02",
+      "min": [
+        8880,
+        -37872,
+        10372
+      ],
+      "max": [
+        9595,
+        -36675,
+        12999
+      ],
+      "sourceVertices": 823
+    },
+    {
+      "node": 97,
+      "name": "fence_03",
+      "min": [
+        8837,
+        -37953,
+        5374
+      ],
+      "max": [
+        11451,
+        -36789,
+        6273
+      ],
+      "sourceVertices": 871
+    },
+    {
+      "node": 98,
+      "name": "fence_04",
+      "min": [
+        11595,
+        -37970,
+        4657
+      ],
+      "max": [
+        14205,
+        -36773,
+        5589
+      ],
+      "sourceVertices": 823
+    },
+    {
+      "node": 99,
+      "name": "fence_05",
+      "min": [
+        14367,
+        -37987,
+        4008
+      ],
+      "max": [
+        16980,
+        -36822,
+        4908
+      ],
+      "sourceVertices": 871
+    },
+    {
+      "node": 100,
+      "name": "school_01",
+      "min": [
+        13371,
+        -37543,
+        17874
+      ],
+      "max": [
+        25926,
+        -27889,
+        30428
+      ],
+      "sourceVertices": 15344
+    },
+    {
+      "node": 101,
+      "name": "blackboard_01",
+      "min": [
+        11668,
+        -37577,
+        20332
+      ],
+      "max": [
+        13143,
+        -35798,
+        21736
+      ],
+      "sourceVertices": 1965
+    },
+    {
+      "node": 102,
+      "name": "bench_05",
+      "min": [
+        10398,
+        -38035,
+        18032
+      ],
+      "max": [
+        11550,
+        -37230,
+        18944
+      ],
+      "sourceVertices": 1753
+    },
+    {
+      "node": 103,
+      "name": "bench_06",
+      "min": [
+        10603,
+        -37863,
+        16855
+      ],
+      "max": [
+        11755,
+        -37058,
+        17767
+      ],
+      "sourceVertices": 1753
+    },
+    {
+      "node": 104,
+      "name": "bench_07",
+      "min": [
+        10808,
+        -37778,
+        15677
+      ],
+      "max": [
+        11960,
+        -36973,
+        16589
+      ],
+      "sourceVertices": 1753
+    },
+    {
+      "node": 105,
+      "name": "swing_01",
+      "min": [
+        18988,
+        -37654,
+        16684
+      ],
+      "max": [
+        22033,
+        -35202,
+        18937
+      ],
+      "sourceVertices": 2519
+    },
+    {
+      "node": 106,
+      "name": "slide_01",
+      "min": [
+        16455,
+        -37839,
+        13646
+      ],
+      "max": [
+        20004,
+        -35522,
+        16339
+      ],
+      "sourceVertices": 3513
+    },
+    {
+      "node": 107,
+      "name": "lantern_09",
+      "min": [
+        17425,
+        -37605,
+        20445
+      ],
+      "max": [
+        17879,
+        -35014,
+        20886
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 108,
+      "name": "lantern_10",
+      "min": [
+        14149,
+        -37531,
+        20445
+      ],
+      "max": [
+        14603,
+        -34941,
+        20886
+      ],
+      "sourceVertices": 1162
+    },
+    {
+      "node": 109,
+      "name": "windmill_01",
+      "min": [
+        20423,
+        -35010,
+        -3324
+      ],
+      "max": [
+        28027,
+        -22713,
+        4592
+      ],
+      "sourceVertices": 19580
+    },
+    {
+      "node": 110,
+      "name": "lab_01",
+      "min": [
+        -47548,
+        -34708,
+        10131
+      ],
+      "max": [
+        -34896,
+        -27217,
+        22986
+      ],
+      "sourceVertices": 26230
+    },
+    {
+      "node": 111,
+      "name": "greenhouse_01",
+      "min": [
+        -35930,
+        -35965,
+        19972
+      ],
+      "max": [
+        -30991,
+        -33021,
+        24636
+      ],
+      "sourceVertices": 8474
+    },
+    {
+      "node": 112,
+      "name": "dish_01",
+      "min": [
+        -46329,
+        -34764,
+        12242
+      ],
+      "max": [
+        -44535,
+        -31558,
+        14158
+      ],
+      "sourceVertices": 3610
+    },
+    {
+      "node": 113,
+      "name": "telescope_01",
+      "min": [
+        -37226,
+        -34689,
+        11727
+      ],
+      "max": [
+        -35812,
+        -32872,
+        13031
+      ],
+      "sourceVertices": 2016
+    },
+    {
+      "node": 114,
+      "name": "solar_01",
+      "min": [
+        -46504,
+        -36036,
+        22165
+      ],
+      "max": [
+        -44664,
+        -33685,
+        24049
+      ],
+      "sourceVertices": 3538
+    },
+    {
+      "node": 115,
+      "name": "solar_02",
+      "min": [
+        -44763,
+        -35219,
+        22421
+      ],
+      "max": [
+        -42923,
+        -32869,
+        24305
+      ],
+      "sourceVertices": 3538
+    },
+    {
+      "node": 116,
+      "name": "solar_03",
+      "min": [
+        -43022,
+        -34973,
+        22677
+      ],
+      "max": [
+        -41183,
+        -32623,
+        24561
+      ],
+      "sourceVertices": 3538
+    },
+    {
+      "node": 117,
+      "name": "solar_04",
+      "min": [
+        -41282,
+        -34982,
+        22933
+      ],
+      "max": [
+        -39442,
+        -32631,
+        24817
+      ],
+      "sourceVertices": 3538
+    },
+    {
+      "node": 118,
+      "name": "lantern_11",
+      "min": [
+        -37030,
+        -34818,
+        18425
+      ],
+      "max": [
+        -36576,
+        -32227,
+        18865
+      ],
+      "sourceVertices": 1126
+    },
+    {
+      "node": 119,
+      "name": "crystal_01",
+      "min": [
+        -43441,
+        -34716,
+        20629
+      ],
+      "max": [
+        -42187,
+        -33201,
+        21910
+      ],
+      "sourceVertices": 3500
+    },
+    {
+      "node": 120,
+      "name": "arena_01",
+      "min": [
+        12997,
+        -37264,
+        -41139
+      ],
+      "max": [
+        30620,
+        -33375,
+        -23992
+      ],
+      "sourceVertices": 16045
+    },
+    {
+      "node": 121,
+      "name": "crystal_02",
+      "min": [
+        28412,
+        -37467,
+        -31584
+      ],
+      "max": [
+        30143,
+        -35510,
+        -29879
+      ],
+      "sourceVertices": 3406
+    },
+    {
+      "node": 122,
+      "name": "crystal_03",
+      "min": [
+        22797,
+        -37486,
+        -26311
+      ],
+      "max": [
+        24082,
+        -35721,
+        -24987
+      ],
+      "sourceVertices": 3500
+    },
+    {
+      "node": 123,
+      "name": "crystal_04",
+      "min": [
+        15559,
+        -37531,
+        -29046
+      ],
+      "max": [
+        17231,
+        -35873,
+        -27343
+      ],
+      "sourceVertices": 3740
+    },
+    {
+      "node": 124,
+      "name": "crystal_05",
+      "min": [
+        13978,
+        -37550,
+        -36730
+      ],
+      "max": [
+        15809,
+        -35352,
+        -34956
+      ],
+      "sourceVertices": 3406
+    },
+    {
+      "node": 125,
+      "name": "crystal_06",
+      "min": [
+        20169,
+        -37204,
+        -41237
+      ],
+      "max": [
+        21447,
+        -35573,
+        -39926
+      ],
+      "sourceVertices": 3500
+    },
+    {
+      "node": 126,
+      "name": "crystal_07",
+      "min": [
+        27047,
+        -37071,
+        -39057
+      ],
+      "max": [
+        28718,
+        -34810,
+        -37182
+      ],
+      "sourceVertices": 3740
+    },
+    {
+      "node": 127,
+      "name": "campfire_01",
+      "min": [
+        11393,
+        -37305,
+        -19014
+      ],
+      "max": [
+        12472,
+        -36594,
+        -17295
+      ],
+      "sourceVertices": 2743
+    },
+    {
+      "node": 128,
+      "name": "log_01",
+      "min": [
+        12588,
+        -37371,
+        -18147
+      ],
+      "max": [
+        14427,
+        -36459,
+        -15630
+      ],
+      "sourceVertices": 1788
+    },
+    {
+      "node": 129,
+      "name": "log_02",
+      "min": [
+        9511,
+        -37322,
+        -18264
+      ],
+      "max": [
+        11349,
+        -36410,
+        -15747
+      ],
+      "sourceVertices": 1788
+    },
+    {
+      "node": 130,
+      "name": "log_03",
+      "min": [
+        10380,
+        -37352,
+        -19991
+      ],
+      "max": [
+        13001,
+        -36321,
+        -18996
+      ],
+      "sourceVertices": 2034
+    },
+    {
+      "node": 131,
+      "name": "stump_01",
+      "min": [
+        15581,
+        -38277,
+        -23926
+      ],
+      "max": [
+        17370,
+        -37061,
+        -22150
+      ],
+      "sourceVertices": 1827
+    },
+    {
+      "node": 132,
+      "name": "stump_02",
+      "min": [
+        16443,
+        -38277,
+        -22264
+      ],
+      "max": [
+        18109,
+        -37586,
+        -20630
+      ],
+      "sourceVertices": 1317
+    },
+    {
+      "node": 133,
+      "name": "stump_03",
+      "min": [
+        13817,
+        -38325,
+        -24757
+      ],
+      "max": [
+        15532,
+        -37109,
+        -23025
+      ],
+      "sourceVertices": 1827
+    },
+    {
+      "node": 134,
+      "name": "giant_mushroom_01",
+      "min": [
+        32792,
+        -38041,
+        -49790
+      ],
+      "max": [
+        36598,
+        -34167,
+        -45953
+      ],
+      "sourceVertices": 6860
+    },
+    {
+      "node": 135,
+      "name": "giant_mushroom_02",
+      "min": [
+        30364,
+        -37236,
+        -46982
+      ],
+      "max": [
+        34016,
+        -33847,
+        -43308
+      ],
+      "sourceVertices": 7414
+    },
+    {
+      "node": 136,
+      "name": "giant_mushroom_03",
+      "min": [
+        27143,
+        -36785,
+        -48073
+      ],
+      "max": [
+        30942,
+        -33387,
+        -44266
+      ],
+      "sourceVertices": 7132
+    },
+    {
+      "node": 137,
+      "name": "giant_mushroom_04",
+      "min": [
+        27598,
+        -37737,
+        -51281
+      ],
+      "max": [
+        30095,
+        -34795,
+        -48735
+      ],
+      "sourceVertices": 6860
+    },
+    {
+      "node": 138,
+      "name": "giant_mushroom_05",
+      "min": [
+        30063,
+        -38175,
+        -53178
+      ],
+      "max": [
+        34877,
+        -33983,
+        -48374
+      ],
+      "sourceVertices": 7414
+    },
+    {
+      "node": 139,
+      "name": "watchtower_01",
+      "min": [
+        -46968,
+        -34292,
+        -16301
+      ],
+      "max": [
+        -41808,
+        -23591,
+        -11113
+      ],
+      "sourceVertices": 13746
+    },
+    {
+      "node": 140,
+      "name": "grotto_chest",
+      "min": [
+        -26912,
+        -38205,
+        -24094
+      ],
+      "max": [
+        -25973,
+        -37448,
+        -23152
+      ],
+      "sourceVertices": 2546
+    },
+    {
+      "node": 141,
+      "name": "grotto_crystal_1",
+      "min": [
+        -25641,
+        -38345,
+        -25264
+      ],
+      "max": [
+        -24147,
+        -36138,
+        -23553
+      ],
+      "sourceVertices": 3740
+    },
+    {
+      "node": 142,
+      "name": "grotto_crystal_2",
+      "min": [
+        -28301,
+        -38180,
+        -23140
+      ],
+      "max": [
+        -26765,
+        -36524,
+        -21717
+      ],
+      "sourceVertices": 3740
+    },
+    {
+      "node": 143,
+      "name": "grotto_crystal_3",
+      "min": [
+        -26114,
+        -38343,
+        -22249
+      ],
+      "max": [
+        -24852,
+        -37055,
+        -20943
+      ],
+      "sourceVertices": 3740
+    },
+    {
+      "node": 144,
+      "name": "grotto_crystal_4",
+      "min": [
+        -26997,
+        -35804,
+        -25196
+      ],
+      "max": [
+        -25489,
+        -34332,
+        -23683
+      ],
+      "sourceVertices": 3740
+    },
+    {
+      "node": 145,
+      "name": "oak_01",
+      "min": [
+        -2012,
+        -38293,
+        -48467
+      ],
+      "max": [
+        4792,
+        -31464,
+        -41857
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 146,
+      "name": "birch_01",
+      "min": [
+        9294,
+        -38035,
+        -37585
+      ],
+      "max": [
+        13514,
+        -31226,
+        -33397
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 147,
+      "name": "maple_01",
+      "min": [
+        -14970,
+        -38970,
+        -23053
+      ],
+      "max": [
+        -10812,
+        -33717,
+        -18761
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 148,
+      "name": "oak_02",
+      "min": [
+        17584,
+        -37984,
+        -53185
+      ],
+      "max": [
+        23196,
+        -32548,
+        -47929
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 149,
+      "name": "pine_01",
+      "min": [
+        5364,
+        -38165,
+        -46430
+      ],
+      "max": [
+        8740,
+        -30584,
+        -43092
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 150,
+      "name": "pine_02",
+      "min": [
+        -9697,
+        -38110,
+        -42573
+      ],
+      "max": [
+        -5667,
+        -31553,
+        -38529
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 151,
+      "name": "pine_03",
+      "min": [
+        33013,
+        -36730,
+        -21234
+      ],
+      "max": [
+        36680,
+        -29511,
+        -17543
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 152,
+      "name": "birch_02",
+      "min": [
+        26130,
+        -38530,
+        36270
+      ],
+      "max": [
+        28597,
+        -32966,
+        38872
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 153,
+      "name": "maple_02",
+      "min": [
+        14061,
+        -37565,
+        -42978
+      ],
+      "max": [
+        18191,
+        -32270,
+        -38993
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 154,
+      "name": "pine_04",
+      "min": [
+        -58443,
+        -37393,
+        30509
+      ],
+      "max": [
+        -52423,
+        -28693,
+        36563
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 155,
+      "name": "oak_03",
+      "min": [
+        31793,
+        -38563,
+        -6987
+      ],
+      "max": [
+        38485,
+        -32983,
+        -529
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 156,
+      "name": "birch_03",
+      "min": [
+        -54245,
+        -37136,
+        33935
+      ],
+      "max": [
+        -50536,
+        -30448,
+        37530
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 157,
+      "name": "oak_04",
+      "min": [
+        7044,
+        -37979,
+        -48434
+      ],
+      "max": [
+        15838,
+        -31418,
+        -39931
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 158,
+      "name": "oak_05",
+      "min": [
+        -19961,
+        -39073,
+        34068
+      ],
+      "max": [
+        -12686,
+        -32669,
+        41889
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 159,
+      "name": "pine_05",
+      "min": [
+        26310,
+        -37989,
+        -54988
+      ],
+      "max": [
+        30927,
+        -29521,
+        -50388
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 160,
+      "name": "oak_06",
+      "min": [
+        31628,
+        -38190,
+        -54788
+      ],
+      "max": [
+        40089,
+        -31620,
+        -46307
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 161,
+      "name": "pine_06",
+      "min": [
+        31843,
+        -38325,
+        -28732
+      ],
+      "max": [
+        35698,
+        -31836,
+        -24932
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 162,
+      "name": "maple_03",
+      "min": [
+        16048,
+        -37092,
+        -47378
+      ],
+      "max": [
+        22031,
+        -30182,
+        -41306
+      ],
+      "sourceVertices": 4771
+    },
+    {
+      "node": 163,
+      "name": "oak_07",
+      "min": [
+        1430,
+        -38149,
+        -43627
+      ],
+      "max": [
+        7656,
+        -33245,
+        -37512
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 164,
+      "name": "oak_08",
+      "min": [
+        26512,
+        -37134,
+        -17301
+      ],
+      "max": [
+        32242,
+        -31290,
+        -11984
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 165,
+      "name": "birch_04",
+      "min": [
+        12469,
+        -38106,
+        -51663
+      ],
+      "max": [
+        15801,
+        -31619,
+        -48333
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 166,
+      "name": "pine_07",
+      "min": [
+        25498,
+        -38682,
+        33095
+      ],
+      "max": [
+        29013,
+        -31917,
+        36497
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 167,
+      "name": "birch_05",
+      "min": [
+        28734,
+        -36452,
+        -45612
+      ],
+      "max": [
+        31567,
+        -31570,
+        -42846
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 168,
+      "name": "sapling_01",
+      "min": [
+        32357,
+        -37667,
+        -47674
+      ],
+      "max": [
+        32985,
+        -37071,
+        -47023
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 169,
+      "name": "pine_08",
+      "min": [
+        23944,
+        -38033,
+        -24208
+      ],
+      "max": [
+        28127,
+        -31220,
+        -20008
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 170,
+      "name": "birch_06",
+      "min": [
+        -56358,
+        -38348,
+        20212
+      ],
+      "max": [
+        -53087,
+        -31581,
+        23326
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 171,
+      "name": "pine_09",
+      "min": [
+        -50676,
+        -30774,
+        -26242
+      ],
+      "max": [
+        -48026,
+        -24882,
+        -23714
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 172,
+      "name": "birch_07",
+      "min": [
+        29207,
+        -36204,
+        -42816
+      ],
+      "max": [
+        32341,
+        -30347,
+        -39581
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 173,
+      "name": "pine_10",
+      "min": [
+        -47490,
+        -37649,
+        33864
+      ],
+      "max": [
+        -44750,
+        -32526,
+        36526
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 174,
+      "name": "pine_11",
+      "min": [
+        10783,
+        -38118,
+        -32688
+      ],
+      "max": [
+        13802,
+        -32306,
+        -29580
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 175,
+      "name": "birch_08",
+      "min": [
+        27657,
+        -38560,
+        29226
+      ],
+      "max": [
+        30827,
+        -32331,
+        32430
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 176,
+      "name": "pine_12",
+      "min": [
+        -49810,
+        -31237,
+        -23724
+      ],
+      "max": [
+        -46802,
+        -25521,
+        -20682
+      ],
+      "sourceVertices": 9308
+    },
+    {
+      "node": 177,
+      "name": "pine_13",
+      "min": [
+        -49307,
+        -37886,
+        25584
+      ],
+      "max": [
+        -44767,
+        -29290,
+        30099
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 178,
+      "name": "pine_14",
+      "min": [
+        27642,
+        -38510,
+        25435
+      ],
+      "max": [
+        32248,
+        -32325,
+        30027
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 179,
+      "name": "sapling_02",
+      "min": [
+        33853,
+        -37239,
+        -41935
+      ],
+      "max": [
+        34611,
+        -36264,
+        -41156
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 180,
+      "name": "birch_09",
+      "min": [
+        32928,
+        -38528,
+        26316
+      ],
+      "max": [
+        36156,
+        -32601,
+        29313
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 181,
+      "name": "oak_09",
+      "min": [
+        -3337,
+        -38226,
+        -52959
+      ],
+      "max": [
+        2131,
+        -33447,
+        -47092
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 182,
+      "name": "oak_10",
+      "min": [
+        -53347,
+        -36731,
+        -55819
+      ],
+      "max": [
+        -45883,
+        -30766,
+        -48528
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 183,
+      "name": "maple_04",
+      "min": [
+        27976,
+        -36931,
+        -40003
+      ],
+      "max": [
+        35053,
+        -29682,
+        -32772
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 184,
+      "name": "pine_15",
+      "min": [
+        -8995,
+        -38101,
+        -34964
+      ],
+      "max": [
+        -5787,
+        -31150,
+        -31725
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 185,
+      "name": "birch_10",
+      "min": [
+        6240,
+        -38053,
+        -51142
+      ],
+      "max": [
+        9472,
+        -31745,
+        -47899
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 186,
+      "name": "oak_11",
+      "min": [
+        -19746,
+        -36105,
+        -32166
+      ],
+      "max": [
+        -14666,
+        -30760,
+        -27245
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 187,
+      "name": "birch_11",
+      "min": [
+        -50687,
+        -36237,
+        31185
+      ],
+      "max": [
+        -48425,
+        -30292,
+        33684
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 188,
+      "name": "oak_12",
+      "min": [
+        -56887,
+        -35108,
+        -23959
+      ],
+      "max": [
+        -51831,
+        -30057,
+        -19045
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 189,
+      "name": "pine_16",
+      "min": [
+        -26530,
+        -38714,
+        31253
+      ],
+      "max": [
+        -23023,
+        -32374,
+        34751
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 190,
+      "name": "birch_12",
+      "min": [
+        -26158,
+        -38580,
+        -11582
+      ],
+      "max": [
+        -23540,
+        -32945,
+        -8835
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 191,
+      "name": "pine_17",
+      "min": [
+        18435,
+        -37912,
+        -25823
+      ],
+      "max": [
+        22515,
+        -31305,
+        -21750
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 192,
+      "name": "oak_13",
+      "min": [
+        -45996,
+        -36035,
+        -58511
+      ],
+      "max": [
+        -39271,
+        -30811,
+        -51843
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 193,
+      "name": "maple_05",
+      "min": [
+        -60128,
+        -38414,
+        4213
+      ],
+      "max": [
+        -53591,
+        -31657,
+        10719
+      ],
+      "sourceVertices": 4771
+    },
+    {
+      "node": 194,
+      "name": "birch_13",
+      "min": [
+        20488,
+        -36528,
+        -46389
+      ],
+      "max": [
+        23726,
+        -31294,
+        -43135
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 195,
+      "name": "pine_18",
+      "min": [
+        -37445,
+        -38305,
+        -305
+      ],
+      "max": [
+        -31080,
+        -29410,
+        6090
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 196,
+      "name": "maple_06",
+      "min": [
+        -53251,
+        -34494,
+        -13996
+      ],
+      "max": [
+        -47850,
+        -27137,
+        -8737
+      ],
+      "sourceVertices": 4771
+    },
+    {
+      "node": 197,
+      "name": "pine_19",
+      "min": [
+        -27263,
+        -38584,
+        23604
+      ],
+      "max": [
+        -20977,
+        -30115,
+        29911
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 198,
+      "name": "pine_20",
+      "min": [
+        7180,
+        -38026,
+        -43301
+      ],
+      "max": [
+        13058,
+        -30436,
+        -37427
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 199,
+      "name": "pine_21",
+      "min": [
+        -51981,
+        -37550,
+        35005
+      ],
+      "max": [
+        -46371,
+        -30171,
+        40602
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 200,
+      "name": "maple_07",
+      "min": [
+        28546,
+        -38063,
+        -26817
+      ],
+      "max": [
+        34570,
+        -31320,
+        -20926
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 201,
+      "name": "oak_14",
+      "min": [
+        -48712,
+        -38310,
+        -2110
+      ],
+      "max": [
+        -42491,
+        -33232,
+        4178
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 202,
+      "name": "pine_22",
+      "min": [
+        -6689,
+        -38008,
+        -35751
+      ],
+      "max": [
+        -2178,
+        -30650,
+        -31271
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 203,
+      "name": "sapling_03",
+      "min": [
+        2774,
+        -37891,
+        -55391
+      ],
+      "max": [
+        3339,
+        -37325,
+        -54801
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 204,
+      "name": "birch_14",
+      "min": [
+        -4802,
+        -38323,
+        -46323
+      ],
+      "max": [
+        -1128,
+        -31685,
+        -42891
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 205,
+      "name": "oak_15",
+      "min": [
+        -10383,
+        -39033,
+        28687
+      ],
+      "max": [
+        -2453,
+        -32562,
+        37042
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 206,
+      "name": "pine_23",
+      "min": [
+        -44661,
+        -38166,
+        34074
+      ],
+      "max": [
+        -40501,
+        -28990,
+        38278
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 207,
+      "name": "pine_24",
+      "min": [
+        -55284,
+        -37737,
+        -8285
+      ],
+      "max": [
+        -52177,
+        -30512,
+        -5217
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 208,
+      "name": "oak_16",
+      "min": [
+        -9441,
+        -38287,
+        -55023
+      ],
+      "max": [
+        -3668,
+        -33077,
+        -49545
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 209,
+      "name": "birch_15",
+      "min": [
+        -43210,
+        -33501,
+        -19695
+      ],
+      "max": [
+        -39138,
+        -26641,
+        -15764
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 210,
+      "name": "pine_25",
+      "min": [
+        -47323,
+        -30524,
+        -23115
+      ],
+      "max": [
+        -43721,
+        -22781,
+        -19579
+      ],
+      "sourceVertices": 9308
+    },
+    {
+      "node": 211,
+      "name": "pine_26",
+      "min": [
+        11352,
+        -37885,
+        -50292
+      ],
+      "max": [
+        17599,
+        -29492,
+        -44065
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 212,
+      "name": "birch_16",
+      "min": [
+        -1523,
+        -38112,
+        -28363
+      ],
+      "max": [
+        1258,
+        -32675,
+        -25833
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 213,
+      "name": "oak_17",
+      "min": [
+        27363,
+        -38658,
+        15068
+      ],
+      "max": [
+        32629,
+        -33024,
+        20985
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 214,
+      "name": "birch_17",
+      "min": [
+        29152,
+        -36926,
+        -20565
+      ],
+      "max": [
+        32259,
+        -30353,
+        -17311
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 215,
+      "name": "oak_18",
+      "min": [
+        14481,
+        -38270,
+        32148
+      ],
+      "max": [
+        21410,
+        -32701,
+        39207
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 216,
+      "name": "oak_19",
+      "min": [
+        32451,
+        -38480,
+        32612
+      ],
+      "max": [
+        37112,
+        -33480,
+        37851
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 217,
+      "name": "birch_18",
+      "min": [
+        21366,
+        -38104,
+        -14301
+      ],
+      "max": [
+        24276,
+        -33292,
+        -11439
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 218,
+      "name": "sapling_04",
+      "min": [
+        26559,
+        -38623,
+        31605
+      ],
+      "max": [
+        27549,
+        -37361,
+        32583
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 219,
+      "name": "pine_27",
+      "min": [
+        -7944,
+        -38350,
+        -50737
+      ],
+      "max": [
+        -3953,
+        -31773,
+        -46786
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 220,
+      "name": "pine_28",
+      "min": [
+        30656,
+        -38550,
+        -9495
+      ],
+      "max": [
+        34466,
+        -31692,
+        -5694
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 221,
+      "name": "birch_19",
+      "min": [
+        17201,
+        -37572,
+        -49139
+      ],
+      "max": [
+        21028,
+        -29883,
+        -45219
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 222,
+      "name": "maple_08",
+      "min": [
+        20974,
+        -37940,
+        -56156
+      ],
+      "max": [
+        25879,
+        -31788,
+        -51097
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 223,
+      "name": "pine_29",
+      "min": [
+        -3645,
+        -37988,
+        -35875
+      ],
+      "max": [
+        1241,
+        -29282,
+        -30984
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 224,
+      "name": "sapling_05",
+      "min": [
+        18180,
+        -38245,
+        -21873
+      ],
+      "max": [
+        19274,
+        -36829,
+        -20798
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 225,
+      "name": "pine_30",
+      "min": [
+        -49093,
+        -31279,
+        -20316
+      ],
+      "max": [
+        -46186,
+        -24430,
+        -17475
+      ],
+      "sourceVertices": 9308
+    },
+    {
+      "node": 226,
+      "name": "oak_20",
+      "min": [
+        -32859,
+        -38511,
+        -8407
+      ],
+      "max": [
+        -26217,
+        -33072,
+        -1968
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 227,
+      "name": "birch_20",
+      "min": [
+        -55998,
+        -36301,
+        -29043
+      ],
+      "max": [
+        -53299,
+        -29506,
+        -26639
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 228,
+      "name": "pine_31",
+      "min": [
+        29304,
+        -37985,
+        -13197
+      ],
+      "max": [
+        33997,
+        -29100,
+        -8529
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 229,
+      "name": "oak_21",
+      "min": [
+        -12089,
+        -36700,
+        -48822
+      ],
+      "max": [
+        -6395,
+        -31509,
+        -43012
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 230,
+      "name": "pine_32",
+      "min": [
+        -3025,
+        -38103,
+        -43310
+      ],
+      "max": [
+        2044,
+        -31233,
+        -38223
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 231,
+      "name": "pine_33",
+      "min": [
+        28107,
+        -38073,
+        -30257
+      ],
+      "max": [
+        32681,
+        -30506,
+        -25642
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 232,
+      "name": "maple_09",
+      "min": [
+        33232,
+        -36761,
+        -17980
+      ],
+      "max": [
+        37933,
+        -31636,
+        -13529
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 233,
+      "name": "birch_21",
+      "min": [
+        -21852,
+        -38784,
+        7894
+      ],
+      "max": [
+        -18826,
+        -32426,
+        11061
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 234,
+      "name": "maple_10",
+      "min": [
+        -6948,
+        -38185,
+        -42634
+      ],
+      "max": [
+        -1092,
+        -31907,
+        -36557
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 235,
+      "name": "pine_34",
+      "min": [
+        11139,
+        -38300,
+        -27226
+      ],
+      "max": [
+        14299,
+        -31934,
+        -24042
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 236,
+      "name": "pine_35",
+      "min": [
+        3081,
+        -38047,
+        -55827
+      ],
+      "max": [
+        7621,
+        -30478,
+        -51345
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 237,
+      "name": "pine_36",
+      "min": [
+        -44533,
+        -31546,
+        -21067
+      ],
+      "max": [
+        -41530,
+        -25790,
+        -18101
+      ],
+      "sourceVertices": 9308
+    },
+    {
+      "node": 238,
+      "name": "birch_22",
+      "min": [
+        19982,
+        -38169,
+        -19788
+      ],
+      "max": [
+        22685,
+        -32333,
+        -16950
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 239,
+      "name": "pine_37",
+      "min": [
+        -32027,
+        -38317,
+        26540
+      ],
+      "max": [
+        -27075,
+        -29472,
+        31544
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 240,
+      "name": "sapling_06",
+      "min": [
+        -15590,
+        -38932,
+        33305
+      ],
+      "max": [
+        -15035,
+        -38397,
+        33882
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 241,
+      "name": "sapling_07",
+      "min": [
+        -10049,
+        -38055,
+        -36989
+      ],
+      "max": [
+        -9392,
+        -36999,
+        -36298
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 242,
+      "name": "pine_38",
+      "min": [
+        -43659,
+        -28823,
+        -24697
+      ],
+      "max": [
+        -40759,
+        -23000,
+        -21756
+      ],
+      "sourceVertices": 9308
+    },
+    {
+      "node": 243,
+      "name": "birch_23",
+      "min": [
+        -30745,
+        -38041,
+        13379
+      ],
+      "max": [
+        -27301,
+        -32384,
+        16774
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 244,
+      "name": "oak_22",
+      "min": [
+        -116,
+        -37959,
+        -33758
+      ],
+      "max": [
+        4819,
+        -32969,
+        -28686
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 245,
+      "name": "maple_11",
+      "min": [
+        26105,
+        -38303,
+        -10645
+      ],
+      "max": [
+        31716,
+        -31949,
+        -5389
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 246,
+      "name": "birch_24",
+      "min": [
+        -23883,
+        -38569,
+        -6262
+      ],
+      "max": [
+        -20257,
+        -32469,
+        -2577
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 247,
+      "name": "birch_25",
+      "min": [
+        16601,
+        -38287,
+        -20625
+      ],
+      "max": [
+        19791,
+        -32913,
+        -17378
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 248,
+      "name": "pine_39",
+      "min": [
+        6377,
+        -38967,
+        34916
+      ],
+      "max": [
+        12626,
+        -30161,
+        41134
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 249,
+      "name": "birch_26",
+      "min": [
+        7764,
+        -38168,
+        -30171
+      ],
+      "max": [
+        11436,
+        -32105,
+        -26534
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 250,
+      "name": "pine_40",
+      "min": [
+        26177,
+        -38032,
+        3405
+      ],
+      "max": [
+        31079,
+        -28944,
+        8285
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 251,
+      "name": "pine_41",
+      "min": [
+        -52163,
+        -31646,
+        -16888
+      ],
+      "max": [
+        -48831,
+        -24614,
+        -13525
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 252,
+      "name": "oak_23",
+      "min": [
+        -16918,
+        -38967,
+        25968
+      ],
+      "max": [
+        -9739,
+        -33710,
+        33156
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 253,
+      "name": "pine_42",
+      "min": [
+        -27949,
+        -38609,
+        -4699
+      ],
+      "max": [
+        -23486,
+        -31965,
+        -207
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 254,
+      "name": "pine_43",
+      "min": [
+        34390,
+        -38274,
+        -35261
+      ],
+      "max": [
+        37763,
+        -31580,
+        -31912
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 255,
+      "name": "birch_27",
+      "min": [
+        -49473,
+        -38011,
+        23162
+      ],
+      "max": [
+        -46216,
+        -31672,
+        26372
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 256,
+      "name": "sapling_08",
+      "min": [
+        -2988,
+        -38162,
+        -52664
+      ],
+      "max": [
+        -2098,
+        -36898,
+        -51744
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 257,
+      "name": "pine_44",
+      "min": [
+        5678,
+        -38332,
+        -25484
+      ],
+      "max": [
+        10171,
+        -29242,
+        -21027
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 258,
+      "name": "pine_45",
+      "min": [
+        5000,
+        -38057,
+        -41135
+      ],
+      "max": [
+        11342,
+        -29776,
+        -34805
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 259,
+      "name": "pine_46",
+      "min": [
+        -22620,
+        -38792,
+        29142
+      ],
+      "max": [
+        -18789,
+        -30833,
+        32939
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 260,
+      "name": "birch_28",
+      "min": [
+        -30881,
+        -38650,
+        -716
+      ],
+      "max": [
+        -27289,
+        -32324,
+        2962
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 261,
+      "name": "oak_24",
+      "min": [
+        -50024,
+        -38320,
+        2327
+      ],
+      "max": [
+        -43695,
+        -33336,
+        8727
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 262,
+      "name": "pine_47",
+      "min": [
+        -53153,
+        -37330,
+        25705
+      ],
+      "max": [
+        -48319,
+        -28812,
+        30589
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 263,
+      "name": "pine_48",
+      "min": [
+        31663,
+        -38616,
+        28628
+      ],
+      "max": [
+        35338,
+        -31340,
+        32176
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 264,
+      "name": "birch_29",
+      "min": [
+        3056,
+        -38713,
+        25395
+      ],
+      "max": [
+        6915,
+        -32267,
+        29145
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 265,
+      "name": "pine_49",
+      "min": [
+        -56343,
+        -37993,
+        -52502
+      ],
+      "max": [
+        -52807,
+        -31240,
+        -48864
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 266,
+      "name": "oak_25",
+      "min": [
+        299,
+        -37988,
+        -38567
+      ],
+      "max": [
+        7152,
+        -31785,
+        -32380
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 267,
+      "name": "birch_30",
+      "min": [
+        -56821,
+        -38354,
+        14659
+      ],
+      "max": [
+        -53583,
+        -32181,
+        18111
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 268,
+      "name": "oak_26",
+      "min": [
+        13781,
+        -38143,
+        -59315
+      ],
+      "max": [
+        21881,
+        -31732,
+        -51278
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 269,
+      "name": "pine_50",
+      "min": [
+        29140,
+        -38534,
+        35508
+      ],
+      "max": [
+        32480,
+        -32150,
+        38828
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 270,
+      "name": "pine_51",
+      "min": [
+        23101,
+        -36190,
+        -43368
+      ],
+      "max": [
+        26379,
+        -30735,
+        -40131
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 271,
+      "name": "pine_52",
+      "min": [
+        -54806,
+        -32776,
+        -21335
+      ],
+      "max": [
+        -49601,
+        -25714,
+        -16149
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 272,
+      "name": "sapling_09",
+      "min": [
+        7248,
+        -38046,
+        -31128
+      ],
+      "max": [
+        8015,
+        -37445,
+        -30373
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 273,
+      "name": "birch_31",
+      "min": [
+        -9904,
+        -38910,
+        25644
+      ],
+      "max": [
+        -6124,
+        -31354,
+        29507
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 274,
+      "name": "pine_53",
+      "min": [
+        28317,
+        -38034,
+        -57620
+      ],
+      "max": [
+        34086,
+        -30531,
+        -51860
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 275,
+      "name": "birch_32",
+      "min": [
+        -5725,
+        -38566,
+        -25495
+      ],
+      "max": [
+        -3118,
+        -32322,
+        -22677
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 276,
+      "name": "pine_54",
+      "min": [
+        22083,
+        -38120,
+        -20163
+      ],
+      "max": [
+        26643,
+        -30888,
+        -15567
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 277,
+      "name": "oak_27",
+      "min": [
+        -35348,
+        -38113,
+        28590
+      ],
+      "max": [
+        -29525,
+        -32188,
+        34243
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 278,
+      "name": "maple_12",
+      "min": [
+        770,
+        -38094,
+        -30168
+      ],
+      "max": [
+        5920,
+        -31965,
+        -25164
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 279,
+      "name": "maple_13",
+      "min": [
+        -47769,
+        -37895,
+        29631
+      ],
+      "max": [
+        -41999,
+        -31288,
+        35020
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 280,
+      "name": "birch_33",
+      "min": [
+        17458,
+        -38195,
+        -11220
+      ],
+      "max": [
+        20836,
+        -32069,
+        -8069
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 281,
+      "name": "sapling_10",
+      "min": [
+        -6414,
+        -38190,
+        -42307
+      ],
+      "max": [
+        -5712,
+        -37655,
+        -41600
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 282,
+      "name": "pine_55",
+      "min": [
+        24151,
+        -38240,
+        27392
+      ],
+      "max": [
+        28754,
+        -30394,
+        31950
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 283,
+      "name": "oak_28",
+      "min": [
+        -57473,
+        -38378,
+        -2537
+      ],
+      "max": [
+        -49641,
+        -32209,
+        5157
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 284,
+      "name": "sapling_11",
+      "min": [
+        -20360,
+        -38786,
+        22995
+      ],
+      "max": [
+        -19335,
+        -37483,
+        24023
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 285,
+      "name": "oak_29",
+      "min": [
+        -18777,
+        -38711,
+        15012
+      ],
+      "max": [
+        -13833,
+        -33727,
+        20270
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 286,
+      "name": "maple_14",
+      "min": [
+        4245,
+        -38766,
+        29277
+      ],
+      "max": [
+        10640,
+        -32098,
+        35633
+      ],
+      "sourceVertices": 4771
+    },
+    {
+      "node": 287,
+      "name": "oak_30",
+      "min": [
+        -42883,
+        -37824,
+        22502
+      ],
+      "max": [
+        -34988,
+        -30898,
+        30251
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 288,
+      "name": "oak_31",
+      "min": [
+        -15340,
+        -37627,
+        -37809
+      ],
+      "max": [
+        -9180,
+        -32637,
+        -31716
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 289,
+      "name": "sapling_12",
+      "min": [
+        -38155,
+        -38166,
+        35874
+      ],
+      "max": [
+        -37479,
+        -37578,
+        36570
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 290,
+      "name": "maple_15",
+      "min": [
+        10151,
+        -38816,
+        33399
+      ],
+      "max": [
+        15982,
+        -32670,
+        39271
+      ],
+      "sourceVertices": 4771
+    },
+    {
+      "node": 291,
+      "name": "birch_34",
+      "min": [
+        3913,
+        -39049,
+        36706
+      ],
+      "max": [
+        6310,
+        -33846,
+        39232
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 292,
+      "name": "pine_56",
+      "min": [
+        29351,
+        -38432,
+        19602
+      ],
+      "max": [
+        35279,
+        -30271,
+        25554
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 293,
+      "name": "birch_35",
+      "min": [
+        -37260,
+        -38271,
+        -4824
+      ],
+      "max": [
+        -33370,
+        -30698,
+        -988
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 294,
+      "name": "birch_36",
+      "min": [
+        -28755,
+        -38209,
+        8943
+      ],
+      "max": [
+        -24624,
+        -31257,
+        13144
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 295,
+      "name": "pine_57",
+      "min": [
+        -506,
+        -38478,
+        -23185
+      ],
+      "max": [
+        3419,
+        -31972,
+        -19305
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 296,
+      "name": "maple_16",
+      "min": [
+        -38953,
+        -35692,
+        -20001
+      ],
+      "max": [
+        -32530,
+        -29199,
+        -13561
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 297,
+      "name": "birch_37",
+      "min": [
+        -57828,
+        -35711,
+        -19870
+      ],
+      "max": [
+        -55608,
+        -30780,
+        -17410
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 298,
+      "name": "sapling_13",
+      "min": [
+        24852,
+        -36231,
+        -45258
+      ],
+      "max": [
+        25626,
+        -35586,
+        -44504
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 299,
+      "name": "pine_58",
+      "min": [
+        9113,
+        -38001,
+        -50244
+      ],
+      "max": [
+        12707,
+        -29342,
+        -46698
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 300,
+      "name": "pine_59",
+      "min": [
+        -52708,
+        -32959,
+        -24639
+      ],
+      "max": [
+        -49130,
+        -25742,
+        -20938
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 301,
+      "name": "pine_60",
+      "min": [
+        -13409,
+        -36266,
+        -53553
+      ],
+      "max": [
+        -9726,
+        -28986,
+        -49896
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 302,
+      "name": "pine_61",
+      "min": [
+        -23503,
+        -38843,
+        33374
+      ],
+      "max": [
+        -18143,
+        -31800,
+        38722
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 303,
+      "name": "maple_17",
+      "min": [
+        -15731,
+        -36414,
+        -43347
+      ],
+      "max": [
+        -8915,
+        -29334,
+        -36344
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 304,
+      "name": "sapling_14",
+      "min": [
+        -53857,
+        -37762,
+        25676
+      ],
+      "max": [
+        -52708,
+        -36293,
+        26811
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 305,
+      "name": "pine_62",
+      "min": [
+        -38604,
+        -38130,
+        30086
+      ],
+      "max": [
+        -34033,
+        -30652,
+        34618
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 306,
+      "name": "sapling_15",
+      "min": [
+        28091,
+        -37254,
+        -48149
+      ],
+      "max": [
+        28945,
+        -35897,
+        -47343
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 307,
+      "name": "sapling_16",
+      "min": [
+        12600,
+        -38160,
+        -29413
+      ],
+      "max": [
+        13492,
+        -37476,
+        -28532
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 308,
+      "name": "birch_38",
+      "min": [
+        -11402,
+        -39129,
+        -17579
+      ],
+      "max": [
+        -9032,
+        -33771,
+        -15053
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 309,
+      "name": "pine_63",
+      "min": [
+        -59851,
+        -38486,
+        7816
+      ],
+      "max": [
+        -53657,
+        -30397,
+        14020
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 310,
+      "name": "sapling_17",
+      "min": [
+        10464,
+        -38103,
+        -38261
+      ],
+      "max": [
+        11516,
+        -36580,
+        -37170
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 311,
+      "name": "pine_64",
+      "min": [
+        -56940,
+        -34170,
+        -18724
+      ],
+      "max": [
+        -52168,
+        -25594,
+        -13942
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 312,
+      "name": "birch_39",
+      "min": [
+        32010,
+        -38471,
+        16905
+      ],
+      "max": [
+        35809,
+        -32361,
+        20686
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 313,
+      "name": "birch_40",
+      "min": [
+        6880,
+        -38121,
+        -35799
+      ],
+      "max": [
+        10174,
+        -31704,
+        -32503
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 314,
+      "name": "pine_65",
+      "min": [
+        -37513,
+        -38234,
+        -8827
+      ],
+      "max": [
+        -33979,
+        -31112,
+        -5423
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 315,
+      "name": "maple_18",
+      "min": [
+        -59186,
+        -37940,
+        23615
+      ],
+      "max": [
+        -52533,
+        -31072,
+        30238
+      ],
+      "sourceVertices": 4771
+    },
+    {
+      "node": 316,
+      "name": "pine_66",
+      "min": [
+        -54374,
+        -38349,
+        -4773
+      ],
+      "max": [
+        -51216,
+        -32169,
+        -1720
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 317,
+      "name": "pine_67",
+      "min": [
+        20478,
+        -38105,
+        -23164
+      ],
+      "max": [
+        24354,
+        -29758,
+        -19326
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 318,
+      "name": "pine_68",
+      "min": [
+        -15423,
+        -38549,
+        -28122
+      ],
+      "max": [
+        -10739,
+        -29812,
+        -23460
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 319,
+      "name": "pine_69",
+      "min": [
+        -59097,
+        -37567,
+        27862
+      ],
+      "max": [
+        -53878,
+        -30050,
+        33109
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 320,
+      "name": "pine_70",
+      "min": [
+        32782,
+        -38384,
+        -32047
+      ],
+      "max": [
+        35453,
+        -32584,
+        -29493
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 321,
+      "name": "birch_41",
+      "min": [
+        -6264,
+        -38796,
+        -21896
+      ],
+      "max": [
+        -2798,
+        -33008,
+        -18527
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 322,
+      "name": "sapling_18",
+      "min": [
+        -28413,
+        -37899,
+        -15357
+      ],
+      "max": [
+        -27671,
+        -37271,
+        -14596
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 323,
+      "name": "pine_71",
+      "min": [
+        -10335,
+        -38608,
+        -27918
+      ],
+      "max": [
+        -6079,
+        -29970,
+        -23697
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 324,
+      "name": "sapling_19",
+      "min": [
+        -44782,
+        -38163,
+        -6633
+      ],
+      "max": [
+        -43899,
+        -37020,
+        -5794
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 325,
+      "name": "oak_32",
+      "min": [
+        -35914,
+        -38083,
+        6578
+      ],
+      "max": [
+        -26807,
+        -30922,
+        15531
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 326,
+      "name": "maple_19",
+      "min": [
+        -18074,
+        -36439,
+        -57645
+      ],
+      "max": [
+        -12788,
+        -30614,
+        -52466
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 327,
+      "name": "sapling_20",
+      "min": [
+        29379,
+        -38599,
+        20852
+      ],
+      "max": [
+        30091,
+        -37883,
+        21529
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 328,
+      "name": "oak_33",
+      "min": [
+        -43109,
+        -38400,
+        309
+      ],
+      "max": [
+        -36691,
+        -33288,
+        6585
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 329,
+      "name": "birch_42",
+      "min": [
+        -16789,
+        -38296,
+        -16797
+      ],
+      "max": [
+        -14195,
+        -32795,
+        -14083
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 330,
+      "name": "pine_72",
+      "min": [
+        25741,
+        -35714,
+        -43621
+      ],
+      "max": [
+        30074,
+        -27566,
+        -39309
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 331,
+      "name": "pine_73",
+      "min": [
+        -52064,
+        -38411,
+        -3200
+      ],
+      "max": [
+        -48574,
+        -32273,
+        254
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 332,
+      "name": "pine_74",
+      "min": [
+        -57978,
+        -38108,
+        35089
+      ],
+      "max": [
+        -54646,
+        -31683,
+        38400
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 333,
+      "name": "pine_75",
+      "min": [
+        -31267,
+        -38486,
+        30598
+      ],
+      "max": [
+        -24765,
+        -29941,
+        37085
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 334,
+      "name": "pine_76",
+      "min": [
+        23113,
+        -37001,
+        -49157
+      ],
+      "max": [
+        26864,
+        -30810,
+        -45446
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 335,
+      "name": "pine_77",
+      "min": [
+        -19833,
+        -38933,
+        27015
+      ],
+      "max": [
+        -15348,
+        -30368,
+        31526
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 336,
+      "name": "maple_20",
+      "min": [
+        -9432,
+        -38949,
+        33078
+      ],
+      "max": [
+        -2623,
+        -31835,
+        40087
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 337,
+      "name": "maple_21",
+      "min": [
+        -43950,
+        -37900,
+        -11830
+      ],
+      "max": [
+        -39074,
+        -32753,
+        -6794
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 338,
+      "name": "oak_34",
+      "min": [
+        -33480,
+        -38462,
+        -13799
+      ],
+      "max": [
+        -27794,
+        -32635,
+        -7470
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 339,
+      "name": "maple_22",
+      "min": [
+        -49928,
+        -36503,
+        -11848
+      ],
+      "max": [
+        -43886,
+        -30459,
+        -5753
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 340,
+      "name": "oak_35",
+      "min": [
+        -55290,
+        -38434,
+        2145
+      ],
+      "max": [
+        -48028,
+        -32208,
+        9108
+      ],
+      "sourceVertices": 7331
+    },
+    {
+      "node": 341,
+      "name": "pine_78",
+      "min": [
+        -10248,
+        -38202,
+        -32874
+      ],
+      "max": [
+        -4222,
+        -30113,
+        -26868
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 342,
+      "name": "pine_79",
+      "min": [
+        21030,
+        -37510,
+        -7162
+      ],
+      "max": [
+        23998,
+        -31798,
+        -4288
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 343,
+      "name": "pine_80",
+      "min": [
+        -58337,
+        -36855,
+        -12891
+      ],
+      "max": [
+        -55047,
+        -30419,
+        -9710
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 344,
+      "name": "pine_81",
+      "min": [
+        34014,
+        -37849,
+        -40219
+      ],
+      "max": [
+        38103,
+        -30650,
+        -36173
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 345,
+      "name": "pine_82",
+      "min": [
+        -56665,
+        -38373,
+        -56731
+      ],
+      "max": [
+        -53122,
+        -32519,
+        -53226
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 346,
+      "name": "pine_83",
+      "min": [
+        -42414,
+        -38167,
+        30244
+      ],
+      "max": [
+        -39199,
+        -31456,
+        33330
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 347,
+      "name": "pine_84",
+      "min": [
+        15235,
+        -38034,
+        -50993
+      ],
+      "max": [
+        18712,
+        -31911,
+        -47481
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 348,
+      "name": "birch_43",
+      "min": [
+        -37943,
+        -38327,
+        3561
+      ],
+      "max": [
+        -34970,
+        -31989,
+        6676
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 349,
+      "name": "pine_85",
+      "min": [
+        25208,
+        -37737,
+        -21542
+      ],
+      "max": [
+        29656,
+        -28881,
+        -17126
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 350,
+      "name": "pine_86",
+      "min": [
+        -31036,
+        -38595,
+        -4034
+      ],
+      "max": [
+        -26424,
+        -30258,
+        590
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 351,
+      "name": "sapling_21",
+      "min": [
+        7405,
+        -38189,
+        -42842
+      ],
+      "max": [
+        8130,
+        -37268,
+        -42147
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 352,
+      "name": "maple_23",
+      "min": [
+        -53091,
+        -38173,
+        -8731
+      ],
+      "max": [
+        -45645,
+        -30671,
+        -1284
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 353,
+      "name": "pine_87",
+      "min": [
+        30621,
+        -38433,
+        9131
+      ],
+      "max": [
+        34609,
+        -31305,
+        13124
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 354,
+      "name": "sapling_22",
+      "min": [
+        -46975,
+        -37821,
+        37210
+      ],
+      "max": [
+        -46171,
+        -37092,
+        37984
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 355,
+      "name": "pine_88",
+      "min": [
+        -48028,
+        -38357,
+        -5381
+      ],
+      "max": [
+        -42394,
+        -30402,
+        226
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 356,
+      "name": "sapling_23",
+      "min": [
+        -23180,
+        -38840,
+        33629
+      ],
+      "max": [
+        -22445,
+        -37922,
+        34345
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 357,
+      "name": "pine_89",
+      "min": [
+        -14134,
+        -37947,
+        -33616
+      ],
+      "max": [
+        -9965,
+        -30363,
+        -29435
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 358,
+      "name": "sapling_24",
+      "min": [
+        32617,
+        -38555,
+        37895
+      ],
+      "max": [
+        33400,
+        -37577,
+        38685
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 359,
+      "name": "oak_36",
+      "min": [
+        24003,
+        -37810,
+        -7168
+      ],
+      "max": [
+        33112,
+        -30662,
+        1884
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 360,
+      "name": "birch_44",
+      "min": [
+        -13405,
+        -38804,
+        20126
+      ],
+      "max": [
+        -9493,
+        -32517,
+        24042
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 361,
+      "name": "pine_90",
+      "min": [
+        26038,
+        -38033,
+        -27332
+      ],
+      "max": [
+        30322,
+        -31306,
+        -23015
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 362,
+      "name": "pine_91",
+      "min": [
+        -52286,
+        -38176,
+        17318
+      ],
+      "max": [
+        -48822,
+        -31078,
+        20650
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 363,
+      "name": "birch_45",
+      "min": [
+        -57768,
+        -37766,
+        -48518
+      ],
+      "max": [
+        -55357,
+        -31905,
+        -46349
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 364,
+      "name": "maple_24",
+      "min": [
+        16590,
+        -38187,
+        -16622
+      ],
+      "max": [
+        21768,
+        -31976,
+        -11842
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 365,
+      "name": "oak_37",
+      "min": [
+        32143,
+        -38039,
+        -27766
+      ],
+      "max": [
+        40796,
+        -31150,
+        -19047
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 366,
+      "name": "pine_92",
+      "min": [
+        -56371,
+        -37164,
+        26805
+      ],
+      "max": [
+        -50491,
+        -28989,
+        32658
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 367,
+      "name": "sapling_25",
+      "min": [
+        -51550,
+        -38403,
+        9655
+      ],
+      "max": [
+        -50718,
+        -37691,
+        10509
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 368,
+      "name": "sapling_26",
+      "min": [
+        26740,
+        -36067,
+        -44566
+      ],
+      "max": [
+        27869,
+        -34633,
+        -43445
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 369,
+      "name": "pine_93",
+      "min": [
+        30777,
+        -38307,
+        611
+      ],
+      "max": [
+        33664,
+        -31202,
+        3537
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 370,
+      "name": "sapling_27",
+      "min": [
+        33050,
+        -37507,
+        -12886
+      ],
+      "max": [
+        34158,
+        -35959,
+        -11744
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 371,
+      "name": "pine_94",
+      "min": [
+        -7771,
+        -38206,
+        -47389
+      ],
+      "max": [
+        -4408,
+        -31440,
+        -44000
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 372,
+      "name": "pine_95",
+      "min": [
+        -80,
+        -38207,
+        -50735
+      ],
+      "max": [
+        4979,
+        -30047,
+        -45719
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 373,
+      "name": "pine_96",
+      "min": [
+        -26258,
+        -38749,
+        2762
+      ],
+      "max": [
+        -22381,
+        -31859,
+        6638
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 374,
+      "name": "sapling_28",
+      "min": [
+        11654,
+        -38296,
+        -23319
+      ],
+      "max": [
+        12739,
+        -36883,
+        -22255
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 375,
+      "name": "sapling_29",
+      "min": [
+        35467,
+        -38571,
+        29055
+      ],
+      "max": [
+        36407,
+        -37862,
+        29993
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 376,
+      "name": "pine_97",
+      "min": [
+        26811,
+        -38285,
+        21641
+      ],
+      "max": [
+        31667,
+        -31957,
+        26488
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 377,
+      "name": "pine_98",
+      "min": [
+        -36158,
+        -37926,
+        6914
+      ],
+      "max": [
+        -31778,
+        -30484,
+        11356
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 378,
+      "name": "pine_99",
+      "min": [
+        -36368,
+        -37855,
+        25295
+      ],
+      "max": [
+        -31273,
+        -28783,
+        30385
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 379,
+      "name": "pine_100",
+      "min": [
+        33113,
+        -38274,
+        -13717
+      ],
+      "max": [
+        38241,
+        -29728,
+        -8542
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 380,
+      "name": "birch_46",
+      "min": [
+        -16323,
+        -38808,
+        19322
+      ],
+      "max": [
+        -13108,
+        -33632,
+        22518
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 381,
+      "name": "sapling_30",
+      "min": [
+        -416,
+        -37817,
+        -35978
+      ],
+      "max": [
+        349,
+        -37240,
+        -35215
+      ],
+      "sourceVertices": 1100
+    },
+    {
+      "node": 382,
+      "name": "sapling_31",
+      "min": [
+        25531,
+        -37784,
+        -51351
+      ],
+      "max": [
+        26343,
+        -36693,
+        -50520
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 383,
+      "name": "pine_101",
+      "min": [
+        29434,
+        -38197,
+        3297
+      ],
+      "max": [
+        33430,
+        -29116,
+        7338
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 384,
+      "name": "sapling_32",
+      "min": [
+        -52518,
+        -36576,
+        -9013
+      ],
+      "max": [
+        -51871,
+        -35580,
+        -8306
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 385,
+      "name": "sapling_33",
+      "min": [
+        23382,
+        -37813,
+        -50787
+      ],
+      "max": [
+        24167,
+        -36492,
+        -50053
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 386,
+      "name": "birch_47",
+      "min": [
+        19404,
+        -38554,
+        34015
+      ],
+      "max": [
+        22767,
+        -31509,
+        37186
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 387,
+      "name": "sapling_34",
+      "min": [
+        -6872,
+        -38200,
+        -38066
+      ],
+      "max": [
+        -5961,
+        -37023,
+        -37145
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 388,
+      "name": "oak_38",
+      "min": [
+        -33790,
+        -38427,
+        2447
+      ],
+      "max": [
+        -27279,
+        -33046,
+        8486
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 389,
+      "name": "pine_102",
+      "min": [
+        -35727,
+        -37658,
+        -14688
+      ],
+      "max": [
+        -32904,
+        -30758,
+        -11827
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 390,
+      "name": "pine_103",
+      "min": [
+        -48865,
+        -29899,
+        -26869
+      ],
+      "max": [
+        -43856,
+        -22574,
+        -21861
+      ],
+      "sourceVertices": 11711
+    },
+    {
+      "node": 391,
+      "name": "pine_104",
+      "min": [
+        -54197,
+        -35857,
+        -51027
+      ],
+      "max": [
+        -48955,
+        -28316,
+        -45757
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 392,
+      "name": "pine_105",
+      "min": [
+        7592,
+        -38392,
+        26786
+      ],
+      "max": [
+        12876,
+        -30528,
+        32035
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 393,
+      "name": "sapling_35",
+      "min": [
+        -4087,
+        -38372,
+        -48414
+      ],
+      "max": [
+        -3258,
+        -37304,
+        -47598
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 394,
+      "name": "sapling_36",
+      "min": [
+        -22049,
+        -38355,
+        -11863
+      ],
+      "max": [
+        -21264,
+        -37354,
+        -11112
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 395,
+      "name": "sapling_37",
+      "min": [
+        -9937,
+        -37101,
+        -49501
+      ],
+      "max": [
+        -8872,
+        -35697,
+        -48461
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 396,
+      "name": "pine_106",
+      "min": [
+        -42119,
+        -38309,
+        -8225
+      ],
+      "max": [
+        -37321,
+        -31749,
+        -3409
+      ],
+      "sourceVertices": 5925
+    },
+    {
+      "node": 397,
+      "name": "pine_107",
+      "min": [
+        4913,
+        -38128,
+        -29301
+      ],
+      "max": [
+        8766,
+        -29861,
+        -25411
+      ],
+      "sourceVertices": 6714
+    },
+    {
+      "node": 398,
+      "name": "oak_39",
+      "min": [
+        -61724,
+        -38015,
+        -11102
+      ],
+      "max": [
+        -52918,
+        -31256,
+        -2710
+      ],
+      "sourceVertices": 7353
+    },
+    {
+      "node": 399,
+      "name": "pine_108",
+      "min": [
+        16181,
+        -37938,
+        30246
+      ],
+      "max": [
+        19624,
+        -32159,
+        33730
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 400,
+      "name": "pine_109",
+      "min": [
+        -58968,
+        -37304,
+        -40563
+      ],
+      "max": [
+        -55917,
+        -30305,
+        -37370
+      ],
+      "sourceVertices": 5243
+    },
+    {
+      "node": 401,
+      "name": "birch_48",
+      "min": [
+        -59115,
+        -38368,
+        706
+      ],
+      "max": [
+        -55040,
+        -31637,
+        4760
+      ],
+      "sourceVertices": 3388
+    },
+    {
+      "node": 402,
+      "name": "sapling_38",
+      "min": [
+        -35393,
+        -38156,
+        36547
+      ],
+      "max": [
+        -34626,
+        -37100,
+        37335
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 403,
+      "name": "sapling_39",
+      "min": [
+        -10590,
+        -38046,
+        -33314
+      ],
+      "max": [
+        -9744,
+        -36951,
+        -32441
+      ],
+      "sourceVertices": 894
+    },
+    {
+      "node": 404,
+      "name": "birch_49",
+      "min": [
+        -42967,
+        -38297,
+        -204
+      ],
+      "max": [
+        -41031,
+        -32698,
+        1980
+      ],
+      "sourceVertices": 3237
+    },
+    {
+      "node": 405,
+      "name": "oak_40",
+      "min": [
+        -51542,
+        -38236,
+        6782
+      ],
+      "max": [
+        -44808,
+        -33022,
+        13521
+      ],
+      "sourceVertices": 7597
+    },
+    {
+      "node": 406,
+      "name": "maple_25",
+      "min": [
+        2710,
+        -38668,
+        20831
+      ],
+      "max": [
+        9295,
+        -31433,
+        27050
+      ],
+      "sourceVertices": 5634
+    },
+    {
+      "node": 407,
+      "name": "sapling_40",
+      "min": [
+        1739,
+        -38804,
+        22587
+      ],
+      "max": [
+        2573,
+        -37363,
+        23474
+      ],
+      "sourceVertices": 1041
+    },
+    {
+      "node": 408,
+      "name": "birch_50",
+      "min": [
+        -21274,
+        -38881,
+        4968
+      ],
+      "max": [
+        -18425,
+        -33587,
+        7718
+      ],
+      "sourceVertices": 3695
+    },
+    {
+      "node": 409,
+      "name": "maple_26",
+      "min": [
+        22360,
+        -37766,
+        -12419
+      ],
+      "max": [
+        28287,
+        -31197,
+        -6379
+      ],
+      "sourceVertices": 5021
+    },
+    {
+      "node": 410,
+      "name": "bush_01",
+      "min": [
+        32611,
+        -37164,
+        -38846
+      ],
+      "max": [
+        34683,
+        -35961,
+        -36863
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 411,
+      "name": "bush_02",
+      "min": [
+        -23508,
+        -38609,
+        9732
+      ],
+      "max": [
+        -22092,
+        -37608,
+        11290
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 412,
+      "name": "bush_03",
+      "min": [
+        -42540,
+        -38156,
+        5446
+      ],
+      "max": [
+        -40958,
+        -37113,
+        6875
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 413,
+      "name": "bush_04",
+      "min": [
+        -54726,
+        -38320,
+        17988
+      ],
+      "max": [
+        -52215,
+        -37119,
+        20543
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 414,
+      "name": "bush_05",
+      "min": [
+        2558,
+        -38172,
+        -45232
+      ],
+      "max": [
+        5305,
+        -36841,
+        -42511
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 415,
+      "name": "bush_06",
+      "min": [
+        9286,
+        -38761,
+        34388
+      ],
+      "max": [
+        11491,
+        -37683,
+        36546
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 416,
+      "name": "bush_07",
+      "min": [
+        30811,
+        -38595,
+        30643
+      ],
+      "max": [
+        32926,
+        -37498,
+        32818
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 417,
+      "name": "bush_08",
+      "min": [
+        23495,
+        -38531,
+        34002
+      ],
+      "max": [
+        25983,
+        -36922,
+        36622
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 418,
+      "name": "bush_09",
+      "min": [
+        -11312,
+        -38617,
+        -25528
+      ],
+      "max": [
+        -8916,
+        -37163,
+        -23249
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 419,
+      "name": "bush_10",
+      "min": [
+        33094,
+        -38280,
+        6406
+      ],
+      "max": [
+        35398,
+        -37132,
+        8733
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 420,
+      "name": "bush_11",
+      "min": [
+        -5709,
+        -38134,
+        -28545
+      ],
+      "max": [
+        -4307,
+        -37224,
+        -27275
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 421,
+      "name": "bush_12",
+      "min": [
+        -10581,
+        -38934,
+        -21956
+      ],
+      "max": [
+        -8552,
+        -37907,
+        -19881
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 422,
+      "name": "bush_13",
+      "min": [
+        26620,
+        -36998,
+        -28781
+      ],
+      "max": [
+        29085,
+        -35807,
+        -26306
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 423,
+      "name": "bush_14",
+      "min": [
+        7934,
+        -38068,
+        -33123
+      ],
+      "max": [
+        10515,
+        -36766,
+        -30604
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 424,
+      "name": "bush_15",
+      "min": [
+        -24942,
+        -38347,
+        -13392
+      ],
+      "max": [
+        -23182,
+        -37236,
+        -11496
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 425,
+      "name": "bush_16",
+      "min": [
+        5626,
+        -38648,
+        16532
+      ],
+      "max": [
+        7522,
+        -37642,
+        18496
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 426,
+      "name": "bush_17",
+      "min": [
+        34137,
+        -37627,
+        -45266
+      ],
+      "max": [
+        36265,
+        -36492,
+        -43080
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 427,
+      "name": "bush_18",
+      "min": [
+        -24411,
+        -38660,
+        7621
+      ],
+      "max": [
+        -22673,
+        -37642,
+        9465
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 428,
+      "name": "bush_19",
+      "min": [
+        29889,
+        -37895,
+        -31599
+      ],
+      "max": [
+        32547,
+        -36717,
+        -28969
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 429,
+      "name": "bush_20",
+      "min": [
+        -57795,
+        -38319,
+        -54377
+      ],
+      "max": [
+        -54709,
+        -36833,
+        -51289
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 430,
+      "name": "bush_21",
+      "min": [
+        28458,
+        -38484,
+        33675
+      ],
+      "max": [
+        30803,
+        -36962,
+        36145
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 431,
+      "name": "bush_22",
+      "min": [
+        1332,
+        -38271,
+        -24956
+      ],
+      "max": [
+        3972,
+        -36945,
+        -22277
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 432,
+      "name": "bush_23",
+      "min": [
+        30112,
+        -38195,
+        6815
+      ],
+      "max": [
+        32462,
+        -37050,
+        9137
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 433,
+      "name": "bush_24",
+      "min": [
+        -57185,
+        -36915,
+        -44868
+      ],
+      "max": [
+        -54920,
+        -35792,
+        -42591
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 434,
+      "name": "bush_25",
+      "min": [
+        -8869,
+        -38201,
+        -55747
+      ],
+      "max": [
+        -6490,
+        -36977,
+        -53428
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 435,
+      "name": "bush_26",
+      "min": [
+        31995,
+        -38301,
+        7866
+      ],
+      "max": [
+        33780,
+        -37418,
+        9656
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 436,
+      "name": "bush_27",
+      "min": [
+        8392,
+        -37385,
+        -20855
+      ],
+      "max": [
+        10616,
+        -36425,
+        -18644
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 437,
+      "name": "bush_28",
+      "min": [
+        -55711,
+        -38392,
+        9662
+      ],
+      "max": [
+        -53604,
+        -37105,
+        11598
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 438,
+      "name": "bush_29",
+      "min": [
+        -3348,
+        -37977,
+        -55795
+      ],
+      "max": [
+        18,
+        -36358,
+        -52435
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 439,
+      "name": "bush_30",
+      "min": [
+        -10149,
+        -37418,
+        -43172
+      ],
+      "max": [
+        -8101,
+        -36153,
+        -41027
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 440,
+      "name": "bush_31",
+      "min": [
+        3993,
+        -37908,
+        -30889
+      ],
+      "max": [
+        5991,
+        -36802,
+        -28953
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 441,
+      "name": "bush_32",
+      "min": [
+        -3092,
+        -38344,
+        -25384
+      ],
+      "max": [
+        -1045,
+        -37297,
+        -23289
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 442,
+      "name": "bush_33",
+      "min": [
+        -25339,
+        -38342,
+        13363
+      ],
+      "max": [
+        -23591,
+        -37369,
+        15007
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 443,
+      "name": "bush_34",
+      "min": [
+        -57202,
+        -37961,
+        18086
+      ],
+      "max": [
+        -55358,
+        -36990,
+        19880
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 444,
+      "name": "bush_35",
+      "min": [
+        24798,
+        -36965,
+        -40899
+      ],
+      "max": [
+        27376,
+        -35709,
+        -38351
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 445,
+      "name": "bush_36",
+      "min": [
+        -10545,
+        -38930,
+        30443
+      ],
+      "max": [
+        -8069,
+        -37503,
+        32813
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 446,
+      "name": "bush_37",
+      "min": [
+        -43145,
+        -38304,
+        -2640
+      ],
+      "max": [
+        -40532,
+        -37161,
+        -49
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 447,
+      "name": "bush_38",
+      "min": [
+        -15272,
+        -38480,
+        -15222
+      ],
+      "max": [
+        -12575,
+        -37135,
+        -12468
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 448,
+      "name": "bush_39",
+      "min": [
+        4290,
+        -38077,
+        -50079
+      ],
+      "max": [
+        6466,
+        -37145,
+        -47903
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 449,
+      "name": "bush_40",
+      "min": [
+        -33194,
+        -36990,
+        -16531
+      ],
+      "max": [
+        -30777,
+        -35796,
+        -14147
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 450,
+      "name": "bush_41",
+      "min": [
+        32753,
+        -38415,
+        -1723
+      ],
+      "max": [
+        34860,
+        -37324,
+        301
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 451,
+      "name": "bush_42",
+      "min": [
+        34076,
+        -38261,
+        3742
+      ],
+      "max": [
+        36138,
+        -37184,
+        5747
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 452,
+      "name": "bush_43",
+      "min": [
+        -50480,
+        -36934,
+        33488
+      ],
+      "max": [
+        -48164,
+        -35756,
+        35747
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 453,
+      "name": "bush_44",
+      "min": [
+        14693,
+        -38145,
+        -16099
+      ],
+      "max": [
+        16999,
+        -37009,
+        -13806
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 454,
+      "name": "bush_45",
+      "min": [
+        13351,
+        -38573,
+        32723
+      ],
+      "max": [
+        15198,
+        -37646,
+        34597
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 455,
+      "name": "bush_46",
+      "min": [
+        24845,
+        -37451,
+        -27870
+      ],
+      "max": [
+        27687,
+        -36149,
+        -25071
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 456,
+      "name": "bush_47",
+      "min": [
+        -4063,
+        -38173,
+        -43184
+      ],
+      "max": [
+        -1731,
+        -37159,
+        -40869
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 457,
+      "name": "bush_48",
+      "min": [
+        29958,
+        -37784,
+        -50201
+      ],
+      "max": [
+        32525,
+        -36176,
+        -47507
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 458,
+      "name": "bush_49",
+      "min": [
+        -16140,
+        -38645,
+        -24558
+      ],
+      "max": [
+        -13456,
+        -37368,
+        -21828
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 459,
+      "name": "bush_50",
+      "min": [
+        -15798,
+        -38396,
+        -7076
+      ],
+      "max": [
+        -12627,
+        -36871,
+        -3910
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 460,
+      "name": "bush_51",
+      "min": [
+        28333,
+        -37556,
+        -23006
+      ],
+      "max": [
+        31206,
+        -36256,
+        -20099
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 461,
+      "name": "bush_52",
+      "min": [
+        -9495,
+        -37984,
+        -38874
+      ],
+      "max": [
+        -8129,
+        -37109,
+        -37399
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 462,
+      "name": "bush_53",
+      "min": [
+        -28954,
+        -38330,
+        -14184
+      ],
+      "max": [
+        -26776,
+        -37256,
+        -12030
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 463,
+      "name": "bush_54",
+      "min": [
+        -7547,
+        -38096,
+        -36872
+      ],
+      "max": [
+        -5106,
+        -36905,
+        -34461
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 464,
+      "name": "bush_55",
+      "min": [
+        1328,
+        -38056,
+        -51335
+      ],
+      "max": [
+        3214,
+        -37013,
+        -49392
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 465,
+      "name": "bush_56",
+      "min": [
+        48,
+        -38723,
+        14680
+      ],
+      "max": [
+        2180,
+        -37544,
+        16913
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 466,
+      "name": "bush_57",
+      "min": [
+        -22580,
+        -38373,
+        -8976
+      ],
+      "max": [
+        -19598,
+        -36935,
+        -5986
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 467,
+      "name": "bush_58",
+      "min": [
+        2378,
+        -38873,
+        33592
+      ],
+      "max": [
+        5088,
+        -37571,
+        36350
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 468,
+      "name": "bush_59",
+      "min": [
+        -39335,
+        -36781,
+        -15354
+      ],
+      "max": [
+        -37735,
+        -35851,
+        -13658
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 469,
+      "name": "bush_60",
+      "min": [
+        30199,
+        -37941,
+        -53279
+      ],
+      "max": [
+        31960,
+        -37072,
+        -51537
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 470,
+      "name": "bush_61",
+      "min": [
+        22659,
+        -38541,
+        31906
+      ],
+      "max": [
+        25463,
+        -37295,
+        34680
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 471,
+      "name": "bush_62",
+      "min": [
+        -12029,
+        -38998,
+        -15240
+      ],
+      "max": [
+        -9820,
+        -37776,
+        -12966
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 472,
+      "name": "bush_63",
+      "min": [
+        -40612,
+        -38116,
+        37272
+      ],
+      "max": [
+        -38815,
+        -36864,
+        39245
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 473,
+      "name": "bush_64",
+      "min": [
+        -19864,
+        -38836,
+        26146
+      ],
+      "max": [
+        -17941,
+        -37706,
+        27930
+      ],
+      "sourceVertices": 1375
+    },
+    {
+      "node": 474,
+      "name": "bush_65",
+      "min": [
+        -2534,
+        -38640,
+        13406
+      ],
+      "max": [
+        -260,
+        -37399,
+        15612
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 475,
+      "name": "bush_66",
+      "min": [
+        -29224,
+        -38352,
+        26127
+      ],
+      "max": [
+        -26680,
+        -37249,
+        28654
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 476,
+      "name": "bush_67",
+      "min": [
+        -19882,
+        -38946,
+        34078
+      ],
+      "max": [
+        -17100,
+        -37619,
+        36909
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 477,
+      "name": "bush_68",
+      "min": [
+        -45786,
+        -38014,
+        5279
+      ],
+      "max": [
+        -42827,
+        -36690,
+        8270
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 478,
+      "name": "bush_69",
+      "min": [
+        27776,
+        -36118,
+        -40867
+      ],
+      "max": [
+        30761,
+        -34763,
+        -37845
+      ],
+      "sourceVertices": 1365
+    },
+    {
+      "node": 479,
+      "name": "bush_70",
+      "min": [
+        -29946,
+        -38494,
+        2211
+      ],
+      "max": [
+        -27849,
+        -37400,
+        4358
+      ],
+      "sourceVertices": 1600
+    },
+    {
+      "node": 480,
+      "name": "berry_bush_01",
+      "min": [
+        9879,
+        -38079,
+        -52647
+      ],
+      "max": [
+        12023,
+        -36987,
+        -50454
+      ],
+      "sourceVertices": 3606
+    },
+    {
+      "node": 481,
+      "name": "berry_bush_02",
+      "min": [
+        24814,
+        -37816,
+        -16493
+      ],
+      "max": [
+        26975,
+        -36801,
+        -14312
+      ],
+      "sourceVertices": 3402
+    },
+    {
+      "node": 482,
+      "name": "berry_bush_03",
+      "min": [
+        -44478,
+        -38161,
+        28232
+      ],
+      "max": [
+        -42100,
+        -37061,
+        30586
+      ],
+      "sourceVertices": 3606
+    },
+    {
+      "node": 483,
+      "name": "berry_bush_04",
+      "min": [
+        26267,
+        -37878,
+        -12731
+      ],
+      "max": [
+        28555,
+        -36829,
+        -10460
+      ],
+      "sourceVertices": 3606
+    },
+    {
+      "node": 484,
+      "name": "berry_bush_05",
+      "min": [
+        -54494,
+        -38021,
+        22998
+      ],
+      "max": [
+        -52126,
+        -37003,
+        25376
+      ],
+      "sourceVertices": 3343
+    },
+    {
+      "node": 485,
+      "name": "rock_01",
+      "min": [
+        -47794,
+        -29092,
+        -44039
+      ],
+      "max": [
+        -46266,
+        -28462,
+        -42549
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 486,
+      "name": "rock_02",
+      "min": [
+        -44687,
+        -25912,
+        -43792
+      ],
+      "max": [
+        -43595,
+        -25497,
+        -42743
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 487,
+      "name": "rock_03",
+      "min": [
+        -46125,
+        -34524,
+        -11263
+      ],
+      "max": [
+        -45451,
+        -34200,
+        -10528
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 488,
+      "name": "rock_04",
+      "min": [
+        -49909,
+        -37560,
+        14758
+      ],
+      "max": [
+        -48656,
+        -37041,
+        15975
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 489,
+      "name": "rock_05",
+      "min": [
+        -48757,
+        -32570,
+        -16823
+      ],
+      "max": [
+        -47590,
+        -32046,
+        -15594
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 490,
+      "name": "rock_06",
+      "min": [
+        -16372,
+        -33469,
+        -40418
+      ],
+      "max": [
+        -14424,
+        -32670,
+        -38499
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 491,
+      "name": "rock_07",
+      "min": [
+        -55896,
+        -36762,
+        -25734
+      ],
+      "max": [
+        -54467,
+        -36074,
+        -24195
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 492,
+      "name": "rock_08",
+      "min": [
+        -21284,
+        -27592,
+        -39367
+      ],
+      "max": [
+        -20487,
+        -27272,
+        -38533
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 493,
+      "name": "rock_09",
+      "min": [
+        -20124,
+        -34432,
+        -54870
+      ],
+      "max": [
+        -19365,
+        -34142,
+        -54141
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 494,
+      "name": "rock_10",
+      "min": [
+        -32922,
+        -34793,
+        -55229
+      ],
+      "max": [
+        -31088,
+        -34023,
+        -53470
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 495,
+      "name": "rock_11",
+      "min": [
+        -31725,
+        -31174,
+        -52073
+      ],
+      "max": [
+        -29912,
+        -30363,
+        -50392
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 496,
+      "name": "rock_12",
+      "min": [
+        -46806,
+        -29238,
+        -44990
+      ],
+      "max": [
+        -45981,
+        -28805,
+        -44267
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 497,
+      "name": "rock_13",
+      "min": [
+        -45852,
+        -24776,
+        -31930
+      ],
+      "max": [
+        -45345,
+        -24515,
+        -31370
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 498,
+      "name": "rock_14",
+      "min": [
+        -33602,
+        -20662,
+        -30172
+      ],
+      "max": [
+        -32574,
+        -20133,
+        -29157
+      ],
+      "sourceVertices": 497
+    },
+    {
+      "node": 499,
+      "name": "rock_15",
+      "min": [
+        -43795,
+        -23753,
+        -30057
+      ],
+      "max": [
+        -41830,
+        -22941,
+        -28149
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 500,
+      "name": "rock_16",
+      "min": [
+        -17831,
+        -31302,
+        -39713
+      ],
+      "max": [
+        -16831,
+        -30924,
+        -38752
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 501,
+      "name": "rock_17",
+      "min": [
+        -37562,
+        -27857,
+        -49682
+      ],
+      "max": [
+        -35668,
+        -27003,
+        -47684
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 502,
+      "name": "rock_18",
+      "min": [
+        -46936,
+        -33884,
+        -50920
+      ],
+      "max": [
+        -45644,
+        -33204,
+        -49647
+      ],
+      "sourceVertices": 497
+    },
+    {
+      "node": 503,
+      "name": "rock_19",
+      "min": [
+        -34780,
+        -24998,
+        -26587
+      ],
+      "max": [
+        -34021,
+        -24667,
+        -25778
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 504,
+      "name": "rock_20",
+      "min": [
+        -35245,
+        -34090,
+        -54478
+      ],
+      "max": [
+        -34676,
+        -33785,
+        -53844
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 505,
+      "name": "rock_21",
+      "min": [
+        -21190,
+        -38940,
+        3647
+      ],
+      "max": [
+        -20375,
+        -38565,
+        4528
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 506,
+      "name": "rock_22",
+      "min": [
+        -27621,
+        -38520,
+        7772
+      ],
+      "max": [
+        -26893,
+        -38191,
+        8502
+      ],
+      "sourceVertices": 497
+    },
+    {
+      "node": 507,
+      "name": "rock_23",
+      "min": [
+        -29054,
+        -21103,
+        -37216
+      ],
+      "max": [
+        -28350,
+        -20812,
+        -36557
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 508,
+      "name": "rock_24",
+      "min": [
+        -18071,
+        -28709,
+        -42820
+      ],
+      "max": [
+        -16942,
+        -28155,
+        -41809
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 509,
+      "name": "rock_25",
+      "min": [
+        -18886,
+        -38572,
+        2600
+      ],
+      "max": [
+        -17980,
+        -38242,
+        3504
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 510,
+      "name": "rock_26",
+      "min": [
+        29628,
+        -38610,
+        12018
+      ],
+      "max": [
+        30864,
+        -37967,
+        13380
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 511,
+      "name": "rock_27",
+      "min": [
+        -38491,
+        -30499,
+        -51671
+      ],
+      "max": [
+        -37064,
+        -29824,
+        -50376
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 512,
+      "name": "rock_28",
+      "min": [
+        -42115,
+        -33558,
+        -53093
+      ],
+      "max": [
+        -40950,
+        -32938,
+        -51945
+      ],
+      "sourceVertices": 497
+    },
+    {
+      "node": 513,
+      "name": "rock_29",
+      "min": [
+        -37944,
+        -38503,
+        -174
+      ],
+      "max": [
+        -36493,
+        -37855,
+        1277
+      ],
+      "sourceVertices": 497
+    },
+    {
+      "node": 514,
+      "name": "rock_30",
+      "min": [
+        -53784,
+        -34675,
+        -30235
+      ],
+      "max": [
+        -51806,
+        -33862,
+        -28298
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 515,
+      "name": "rock_31",
+      "min": [
+        17500,
+        -38268,
+        -23294
+      ],
+      "max": [
+        18559,
+        -37871,
+        -22270
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 516,
+      "name": "rock_32",
+      "min": [
+        -40631,
+        -31001,
+        -21551
+      ],
+      "max": [
+        -39387,
+        -30400,
+        -20429
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 517,
+      "name": "rock_33",
+      "min": [
+        -36040,
+        -20855,
+        -43837
+      ],
+      "max": [
+        -35018,
+        -20478,
+        -42802
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 518,
+      "name": "rock_34",
+      "min": [
+        -49254,
+        -32701,
+        -13047
+      ],
+      "max": [
+        -47747,
+        -32082,
+        -11563
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 519,
+      "name": "rock_35",
+      "min": [
+        -48798,
+        -27909,
+        -39757
+      ],
+      "max": [
+        -47391,
+        -27318,
+        -38320
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 520,
+      "name": "rock_36",
+      "min": [
+        -37841,
+        -19793,
+        -30597
+      ],
+      "max": [
+        -36653,
+        -19322,
+        -29359
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 521,
+      "name": "rock_37",
+      "min": [
+        -38346,
+        -17833,
+        -39965
+      ],
+      "max": [
+        -37463,
+        -17473,
+        -39038
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 522,
+      "name": "rock_38",
+      "min": [
+        -25470,
+        -23734,
+        -40180
+      ],
+      "max": [
+        -24258,
+        -23236,
+        -38971
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 523,
+      "name": "rock_39",
+      "min": [
+        35273,
+        -38546,
+        25289
+      ],
+      "max": [
+        36744,
+        -37942,
+        26730
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 524,
+      "name": "rock_40",
+      "min": [
+        -43005,
+        -21961,
+        -39959
+      ],
+      "max": [
+        -42392,
+        -21704,
+        -39311
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 525,
+      "name": "rock_41",
+      "min": [
+        -23710,
+        -32525,
+        -53376
+      ],
+      "max": [
+        -22972,
+        -32233,
+        -52608
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 526,
+      "name": "rock_42",
+      "min": [
+        -38153,
+        -25261,
+        -47417
+      ],
+      "max": [
+        -37143,
+        -24752,
+        -46315
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 527,
+      "name": "rock_43",
+      "min": [
+        19649,
+        -37352,
+        -5110
+      ],
+      "max": [
+        20713,
+        -36936,
+        -4100
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 528,
+      "name": "rock_44",
+      "min": [
+        -49194,
+        -29254,
+        -29999
+      ],
+      "max": [
+        -47419,
+        -28478,
+        -28337
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 529,
+      "name": "rock_45",
+      "min": [
+        7706,
+        -38732,
+        20717
+      ],
+      "max": [
+        8902,
+        -38240,
+        21909
+      ],
+      "sourceVertices": 1022
+    },
+    {
+      "node": 530,
+      "name": "rock_46",
+      "min": [
+        -50474,
+        -30945,
+        -42477
+      ],
+      "max": [
+        -49165,
+        -30462,
+        -41201
+      ],
+      "sourceVertices": 443
+    },
+    {
+      "node": 531,
+      "name": "boulder_01",
+      "min": [
+        -55041,
+        -33936,
+        -35760
+      ],
+      "max": [
+        -51022,
+        -31961,
+        -31907
+      ],
+      "sourceVertices": 1615
+    },
+    {
+      "node": 532,
+      "name": "boulder_02",
+      "min": [
+        -53330,
+        -33661,
+        -43334
+      ],
+      "max": [
+        -50135,
+        -31946,
+        -40146
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 533,
+      "name": "boulder_03",
+      "min": [
+        -22940,
+        -26212,
+        -48404
+      ],
+      "max": [
+        -18633,
+        -24108,
+        -44010
+      ],
+      "sourceVertices": 1615
+    },
+    {
+      "node": 534,
+      "name": "boulder_04",
+      "min": [
+        -47728,
+        -24676,
+        -38004
+      ],
+      "max": [
+        -45140,
+        -22825,
+        -35319
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 535,
+      "name": "boulder_05",
+      "min": [
+        -39663,
+        -24436,
+        -27433
+      ],
+      "max": [
+        -37294,
+        -22653,
+        -25185
+      ],
+      "sourceVertices": 1343
+    },
+    {
+      "node": 536,
+      "name": "boulder_06",
+      "min": [
+        -19123,
+        -30572,
+        -50911
+      ],
+      "max": [
+        -16461,
+        -28900,
+        -48322
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 537,
+      "name": "boulder_07",
+      "min": [
+        -43242,
+        -25686,
+        -28228
+      ],
+      "max": [
+        -40289,
+        -23656,
+        -25355
+      ],
+      "sourceVertices": 1343
+    },
+    {
+      "node": 538,
+      "name": "boulder_08",
+      "min": [
+        -18336,
+        -33659,
+        -38060
+      ],
+      "max": [
+        -16033,
+        -32208,
+        -35697
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 539,
+      "name": "boulder_09",
+      "min": [
+        -30187,
+        -25851,
+        -48775
+      ],
+      "max": [
+        -27408,
+        -23926,
+        -45899
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 540,
+      "name": "boulder_10",
+      "min": [
+        -31859,
+        -19671,
+        -39924
+      ],
+      "max": [
+        -29506,
+        -17965,
+        -37667
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 541,
+      "name": "boulder_11",
+      "min": [
+        -25284,
+        -26401,
+        -49772
+      ],
+      "max": [
+        -21566,
+        -24345,
+        -46098
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 542,
+      "name": "boulder_12",
+      "min": [
+        -38847,
+        -18862,
+        -42880
+      ],
+      "max": [
+        -35783,
+        -16728,
+        -39915
+      ],
+      "sourceVertices": 1343
+    },
+    {
+      "node": 543,
+      "name": "boulder_13",
+      "min": [
+        -21379,
+        -32427,
+        -53556
+      ],
+      "max": [
+        -19341,
+        -31091,
+        -51458
+      ],
+      "sourceVertices": 1517
+    },
+    {
+      "node": 544,
+      "name": "boulder_14",
+      "min": [
+        -34420,
+        -17874,
+        -38754
+      ],
+      "max": [
+        -30592,
+        -15811,
+        -34693
+      ],
+      "sourceVertices": 1615
+    },
+    {
+      "node": 545,
+      "name": "boulder_15",
+      "min": [
+        -41426,
+        -24835,
+        -47370
+      ],
+      "max": [
+        -39319,
+        -23355,
+        -45336
+      ],
+      "sourceVertices": 1343
+    },
+    {
+      "node": 546,
+      "name": "boulder_16",
+      "min": [
+        -37186,
+        -30840,
+        -23215
+      ],
+      "max": [
+        -33731,
+        -29062,
+        -19975
+      ],
+      "sourceVertices": 1615
+    },
+    {
+      "node": 547,
+      "name": "mushroom_01",
+      "min": [
+        15270,
+        -37750,
+        -45903
+      ],
+      "max": [
+        16082,
+        -37005,
+        -45095
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 548,
+      "name": "mushroom_02",
+      "min": [
+        29077,
+        -37852,
+        -23138
+      ],
+      "max": [
+        29720,
+        -37284,
+        -22544
+      ],
+      "sourceVertices": 2454
+    },
+    {
+      "node": 549,
+      "name": "mushroom_03",
+      "min": [
+        26896,
+        -37586,
+        -49893
+      ],
+      "max": [
+        27428,
+        -37163,
+        -49404
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 550,
+      "name": "mushroom_04",
+      "min": [
+        -9386,
+        -37534,
+        -50741
+      ],
+      "max": [
+        -8515,
+        -36846,
+        -49932
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 551,
+      "name": "mushroom_05",
+      "min": [
+        12809,
+        -37376,
+        -36757
+      ],
+      "max": [
+        13190,
+        -36918,
+        -36282
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 552,
+      "name": "mushroom_06",
+      "min": [
+        -51941,
+        -37815,
+        25298
+      ],
+      "max": [
+        -51300,
+        -37228,
+        25926
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 553,
+      "name": "mushroom_07",
+      "min": [
+        -1357,
+        -38318,
+        -46373
+      ],
+      "max": [
+        -637,
+        -37705,
+        -45597
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 554,
+      "name": "mushroom_08",
+      "min": [
+        18440,
+        -38181,
+        -23130
+      ],
+      "max": [
+        19243,
+        -37486,
+        -22372
+      ],
+      "sourceVertices": 2454
+    },
+    {
+      "node": 555,
+      "name": "mushroom_09",
+      "min": [
+        10008,
+        -38261,
+        -26313
+      ],
+      "max": [
+        10679,
+        -37641,
+        -25637
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 556,
+      "name": "mushroom_10",
+      "min": [
+        11992,
+        -37954,
+        -39608
+      ],
+      "max": [
+        12672,
+        -37374,
+        -38946
+      ],
+      "sourceVertices": 2454
+    },
+    {
+      "node": 557,
+      "name": "mushroom_11",
+      "min": [
+        -50665,
+        -31920,
+        -19732
+      ],
+      "max": [
+        -50019,
+        -31414,
+        -19123
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 558,
+      "name": "mushroom_12",
+      "min": [
+        -53800,
+        -36806,
+        33829
+      ],
+      "max": [
+        -53225,
+        -36263,
+        34367
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 559,
+      "name": "mushroom_13",
+      "min": [
+        25564,
+        -38574,
+        31959
+      ],
+      "max": [
+        26031,
+        -38071,
+        32473
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 560,
+      "name": "mushroom_14",
+      "min": [
+        14499,
+        -37674,
+        -29177
+      ],
+      "max": [
+        15287,
+        -36952,
+        -28404
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 561,
+      "name": "mushroom_15",
+      "min": [
+        20954,
+        -37142,
+        -46904
+      ],
+      "max": [
+        21657,
+        -36368,
+        -46303
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 562,
+      "name": "mushroom_16",
+      "min": [
+        11764,
+        -38073,
+        -33416
+      ],
+      "max": [
+        12572,
+        -37401,
+        -32701
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 563,
+      "name": "mushroom_17",
+      "min": [
+        16422,
+        -38183,
+        -51670
+      ],
+      "max": [
+        17270,
+        -37405,
+        -50844
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 564,
+      "name": "mushroom_18",
+      "min": [
+        9262,
+        -38046,
+        -37220
+      ],
+      "max": [
+        10030,
+        -37323,
+        -36500
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 565,
+      "name": "mushroom_19",
+      "min": [
+        31830,
+        -37493,
+        -33794
+      ],
+      "max": [
+        32382,
+        -37065,
+        -33254
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 566,
+      "name": "mushroom_20",
+      "min": [
+        34572,
+        -38339,
+        -28441
+      ],
+      "max": [
+        35202,
+        -37657,
+        -27923
+      ],
+      "sourceVertices": 2454
+    },
+    {
+      "node": 567,
+      "name": "mushroom_21",
+      "min": [
+        35241,
+        -37932,
+        -36168
+      ],
+      "max": [
+        36038,
+        -37296,
+        -35438
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 568,
+      "name": "mushroom_22",
+      "min": [
+        -54672,
+        -37969,
+        24625
+      ],
+      "max": [
+        -53992,
+        -37385,
+        25362
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 569,
+      "name": "mushroom_23",
+      "min": [
+        31030,
+        -38531,
+        28716
+      ],
+      "max": [
+        31561,
+        -38020,
+        29206
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 570,
+      "name": "mushroom_24",
+      "min": [
+        35242,
+        -37920,
+        -46178
+      ],
+      "max": [
+        35970,
+        -37235,
+        -45355
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 571,
+      "name": "mushroom_25",
+      "min": [
+        -55645,
+        -37360,
+        28913
+      ],
+      "max": [
+        -55055,
+        -36819,
+        29488
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 572,
+      "name": "mushroom_26",
+      "min": [
+        32312,
+        -36532,
+        -19059
+      ],
+      "max": [
+        32849,
+        -35956,
+        -18596
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 573,
+      "name": "mushroom_27",
+      "min": [
+        34575,
+        -37809,
+        -46236
+      ],
+      "max": [
+        35113,
+        -37263,
+        -45608
+      ],
+      "sourceVertices": 2393
+    },
+    {
+      "node": 574,
+      "name": "mushroom_28",
+      "min": [
+        -57715,
+        -37891,
+        31923
+      ],
+      "max": [
+        -56814,
+        -37064,
+        32819
+      ],
+      "sourceVertices": 1694
+    },
+    {
+      "node": 575,
+      "name": "mushroom_29",
+      "min": [
+        -51895,
+        -36757,
+        31253
+      ],
+      "max": [
+        -51307,
+        -36254,
+        31819
+      ],
+      "sourceVertices": 2454
+    },
+    {
+      "node": 576,
+      "name": "mushroom_30",
+      "min": [
+        26744,
+        -37217,
+        -48516
+      ],
+      "max": [
+        27494,
+        -36473,
+        -47870
+      ],
+      "sourceVertices": 2454
+    },
+    {
+      "node": 577,
+      "name": "flowers_01",
+      "min": [
+        4291,
+        -38172,
+        -24727
+      ],
+      "max": [
+        5490,
+        -37570,
+        -23566
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 578,
+      "name": "flowers_02",
+      "min": [
+        -21210,
+        -38731,
+        2416
+      ],
+      "max": [
+        -20072,
+        -38162,
+        3579
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 579,
+      "name": "flowers_03",
+      "min": [
+        -50508,
+        -38160,
+        21692
+      ],
+      "max": [
+        -49154,
+        -37432,
+        22932
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 580,
+      "name": "flowers_04",
+      "min": [
+        12164,
+        -38564,
+        31919
+      ],
+      "max": [
+        13642,
+        -37986,
+        33401
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 581,
+      "name": "flowers_05",
+      "min": [
+        -32707,
+        -38332,
+        -8126
+      ],
+      "max": [
+        -31121,
+        -37618,
+        -6556
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 582,
+      "name": "flowers_06",
+      "min": [
+        10234,
+        -38517,
+        32017
+      ],
+      "max": [
+        11503,
+        -37939,
+        33268
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 583,
+      "name": "flowers_07",
+      "min": [
+        33148,
+        -38498,
+        13309
+      ],
+      "max": [
+        34466,
+        -37913,
+        14710
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 584,
+      "name": "flowers_08",
+      "min": [
+        -33086,
+        -38010,
+        -13064
+      ],
+      "max": [
+        -31823,
+        -37502,
+        -11840
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 585,
+      "name": "flowers_09",
+      "min": [
+        -31067,
+        -38459,
+        -1044
+      ],
+      "max": [
+        -29922,
+        -37857,
+        12
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 586,
+      "name": "flowers_10",
+      "min": [
+        -32421,
+        -38299,
+        -1980
+      ],
+      "max": [
+        -31178,
+        -37781,
+        -718
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 587,
+      "name": "flowers_11",
+      "min": [
+        -42555,
+        -38102,
+        27389
+      ],
+      "max": [
+        -41750,
+        -37627,
+        28319
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 588,
+      "name": "flowers_12",
+      "min": [
+        -3467,
+        -37900,
+        -36183
+      ],
+      "max": [
+        -2196,
+        -37397,
+        -34903
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 589,
+      "name": "flowers_13",
+      "min": [
+        -22837,
+        -38611,
+        28268
+      ],
+      "max": [
+        -21593,
+        -38096,
+        29443
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 590,
+      "name": "flowers_14",
+      "min": [
+        -35526,
+        -38286,
+        -6095
+      ],
+      "max": [
+        -34192,
+        -37580,
+        -4675
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 591,
+      "name": "flowers_15",
+      "min": [
+        10617,
+        -37618,
+        21648
+      ],
+      "max": [
+        11923,
+        -36974,
+        22924
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 592,
+      "name": "flowers_16",
+      "min": [
+        3190,
+        -38724,
+        14169
+      ],
+      "max": [
+        4134,
+        -38227,
+        15226
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 593,
+      "name": "flowers_17",
+      "min": [
+        25174,
+        -37856,
+        -7111
+      ],
+      "max": [
+        26355,
+        -37291,
+        -5891
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 594,
+      "name": "flowers_18",
+      "min": [
+        -43228,
+        -38060,
+        32659
+      ],
+      "max": [
+        -41871,
+        -37372,
+        33925
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 595,
+      "name": "flowers_19",
+      "min": [
+        -14467,
+        -38910,
+        33714
+      ],
+      "max": [
+        -12928,
+        -38199,
+        35276
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 596,
+      "name": "flowers_20",
+      "min": [
+        25697,
+        -38093,
+        8897
+      ],
+      "max": [
+        27242,
+        -37481,
+        10453
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 597,
+      "name": "flowers_21",
+      "min": [
+        20656,
+        -38555,
+        37170
+      ],
+      "max": [
+        21951,
+        -37927,
+        38439
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 598,
+      "name": "flowers_22",
+      "min": [
+        -18130,
+        -38602,
+        5925
+      ],
+      "max": [
+        -17190,
+        -38100,
+        6835
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 599,
+      "name": "flowers_23",
+      "min": [
+        -52404,
+        -38273,
+        12782
+      ],
+      "max": [
+        -50984,
+        -37616,
+        14313
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 600,
+      "name": "flowers_24",
+      "min": [
+        -7756,
+        -38842,
+        -22425
+      ],
+      "max": [
+        -6281,
+        -38118,
+        -20983
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 601,
+      "name": "flowers_25",
+      "min": [
+        -12375,
+        -38951,
+        34181
+      ],
+      "max": [
+        -10785,
+        -38304,
+        35800
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 602,
+      "name": "flowers_26",
+      "min": [
+        1914,
+        -38760,
+        27785
+      ],
+      "max": [
+        3296,
+        -38178,
+        29080
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 603,
+      "name": "flowers_27",
+      "min": [
+        -40758,
+        -38030,
+        5951
+      ],
+      "max": [
+        -39619,
+        -37485,
+        7127
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 604,
+      "name": "flowers_28",
+      "min": [
+        26208,
+        -37937,
+        18777
+      ],
+      "max": [
+        27581,
+        -37386,
+        20162
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 605,
+      "name": "flowers_29",
+      "min": [
+        -43654,
+        -38239,
+        4654
+      ],
+      "max": [
+        -42483,
+        -37745,
+        5751
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 606,
+      "name": "flowers_30",
+      "min": [
+        -56929,
+        -38134,
+        -3604
+      ],
+      "max": [
+        -55311,
+        -37384,
+        -1959
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 607,
+      "name": "flowers_31",
+      "min": [
+        7951,
+        -38771,
+        34939
+      ],
+      "max": [
+        8867,
+        -38310,
+        35826
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 608,
+      "name": "flowers_32",
+      "min": [
+        -17992,
+        -38904,
+        30664
+      ],
+      "max": [
+        -16844,
+        -38355,
+        31790
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 609,
+      "name": "flowers_33",
+      "min": [
+        -25939,
+        -38351,
+        16437
+      ],
+      "max": [
+        -24762,
+        -37681,
+        17655
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 610,
+      "name": "flowers_34",
+      "min": [
+        9598,
+        -38573,
+        31196
+      ],
+      "max": [
+        10877,
+        -37968,
+        32423
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 611,
+      "name": "flowers_35",
+      "min": [
+        3389,
+        -38646,
+        19905
+      ],
+      "max": [
+        4602,
+        -38093,
+        21118
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 612,
+      "name": "flowers_36",
+      "min": [
+        -53108,
+        -37972,
+        -54009
+      ],
+      "max": [
+        -51921,
+        -37500,
+        -52832
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 613,
+      "name": "flowers_37",
+      "min": [
+        -57711,
+        -38185,
+        -1775
+      ],
+      "max": [
+        -56372,
+        -37576,
+        -446
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 614,
+      "name": "flowers_38",
+      "min": [
+        1874,
+        -38441,
+        12123
+      ],
+      "max": [
+        3301,
+        -37851,
+        13593
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 615,
+      "name": "flowers_39",
+      "min": [
+        -18972,
+        -38658,
+        11686
+      ],
+      "max": [
+        -17705,
+        -38096,
+        12956
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 616,
+      "name": "flowers_40",
+      "min": [
+        14616,
+        -37448,
+        -18867
+      ],
+      "max": [
+        15607,
+        -36952,
+        -18002
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 617,
+      "name": "flowers_41",
+      "min": [
+        -33298,
+        -38243,
+        -855
+      ],
+      "max": [
+        -32259,
+        -37645,
+        79
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 618,
+      "name": "flowers_42",
+      "min": [
+        18952,
+        -38038,
+        -7471
+      ],
+      "max": [
+        19994,
+        -37464,
+        -6523
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 619,
+      "name": "flowers_43",
+      "min": [
+        6131,
+        -38659,
+        29798
+      ],
+      "max": [
+        7073,
+        -38106,
+        30884
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 620,
+      "name": "flowers_44",
+      "min": [
+        8706,
+        -38459,
+        19419
+      ],
+      "max": [
+        10006,
+        -37862,
+        20732
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 621,
+      "name": "flowers_45",
+      "min": [
+        -15227,
+        -38997,
+        35388
+      ],
+      "max": [
+        -14072,
+        -38482,
+        36534
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 622,
+      "name": "flowers_46",
+      "min": [
+        -14297,
+        -38985,
+        35350
+      ],
+      "max": [
+        -12881,
+        -38319,
+        36710
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 623,
+      "name": "flowers_47",
+      "min": [
+        -26054,
+        -38558,
+        36744
+      ],
+      "max": [
+        -25014,
+        -38008,
+        37851
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 624,
+      "name": "flowers_48",
+      "min": [
+        -53385,
+        -38358,
+        10779
+      ],
+      "max": [
+        -52143,
+        -37673,
+        11978
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 625,
+      "name": "flowers_49",
+      "min": [
+        -23037,
+        -38548,
+        12919
+      ],
+      "max": [
+        -21879,
+        -38033,
+        14081
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 626,
+      "name": "flowers_50",
+      "min": [
+        4061,
+        -38144,
+        -48012
+      ],
+      "max": [
+        5579,
+        -37438,
+        -46547
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 627,
+      "name": "flowers_51",
+      "min": [
+        -13063,
+        -38847,
+        32637
+      ],
+      "max": [
+        -11677,
+        -38232,
+        34026
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 628,
+      "name": "flowers_52",
+      "min": [
+        29484,
+        -38375,
+        -6533
+      ],
+      "max": [
+        31093,
+        -37636,
+        -4963
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 629,
+      "name": "flowers_53",
+      "min": [
+        35577,
+        -38381,
+        21767
+      ],
+      "max": [
+        36796,
+        -37676,
+        23031
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 630,
+      "name": "flowers_54",
+      "min": [
+        -23189,
+        -38800,
+        5577
+      ],
+      "max": [
+        -21719,
+        -38127,
+        7156
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 631,
+      "name": "flowers_55",
+      "min": [
+        -21166,
+        -38731,
+        26280
+      ],
+      "max": [
+        -19857,
+        -38102,
+        27440
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 632,
+      "name": "flowers_56",
+      "min": [
+        -33924,
+        -38238,
+        5788
+      ],
+      "max": [
+        -32722,
+        -37558,
+        7089
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 633,
+      "name": "flowers_57",
+      "min": [
+        33989,
+        -38153,
+        -54693
+      ],
+      "max": [
+        35187,
+        -37593,
+        -53537
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 634,
+      "name": "flowers_58",
+      "min": [
+        547,
+        -38664,
+        20292
+      ],
+      "max": [
+        2113,
+        -37941,
+        21811
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 635,
+      "name": "flowers_59",
+      "min": [
+        -13453,
+        -38888,
+        24652
+      ],
+      "max": [
+        -12093,
+        -38240,
+        25986
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 636,
+      "name": "flowers_60",
+      "min": [
+        -19112,
+        -38702,
+        7452
+      ],
+      "max": [
+        -17817,
+        -38197,
+        8744
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 637,
+      "name": "flowers_61",
+      "min": [
+        9288,
+        -37962,
+        22946
+      ],
+      "max": [
+        10886,
+        -37324,
+        24530
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 638,
+      "name": "flowers_62",
+      "min": [
+        -2080,
+        -38045,
+        -28994
+      ],
+      "max": [
+        -793,
+        -37501,
+        -27654
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 639,
+      "name": "flowers_63",
+      "min": [
+        6136,
+        -38292,
+        -22057
+      ],
+      "max": [
+        7129,
+        -37796,
+        -21190
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 640,
+      "name": "flowers_64",
+      "min": [
+        -23662,
+        -38550,
+        24506
+      ],
+      "max": [
+        -22684,
+        -38082,
+        25571
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 641,
+      "name": "flowers_65",
+      "min": [
+        27461,
+        -38259,
+        7353
+      ],
+      "max": [
+        28913,
+        -37612,
+        8677
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 642,
+      "name": "flowers_66",
+      "min": [
+        -23770,
+        -38536,
+        -9284
+      ],
+      "max": [
+        -22823,
+        -38030,
+        -8304
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 643,
+      "name": "flowers_67",
+      "min": [
+        -45339,
+        -37971,
+        37224
+      ],
+      "max": [
+        -43986,
+        -37391,
+        38480
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 644,
+      "name": "flowers_68",
+      "min": [
+        -9469,
+        -38990,
+        -19652
+      ],
+      "max": [
+        -8271,
+        -38517,
+        -18447
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 645,
+      "name": "flowers_69",
+      "min": [
+        7088,
+        -38592,
+        29562
+      ],
+      "max": [
+        8757,
+        -37925,
+        31190
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 646,
+      "name": "flowers_70",
+      "min": [
+        18021,
+        -37721,
+        -4717
+      ],
+      "max": [
+        19202,
+        -37261,
+        -3539
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 647,
+      "name": "flowers_71",
+      "min": [
+        -39157,
+        -38326,
+        -8855
+      ],
+      "max": [
+        -37993,
+        -37818,
+        -7784
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 648,
+      "name": "flowers_72",
+      "min": [
+        22415,
+        -37747,
+        15197
+      ],
+      "max": [
+        23679,
+        -37002,
+        16578
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 649,
+      "name": "flowers_73",
+      "min": [
+        -13466,
+        -38050,
+        -29041
+      ],
+      "max": [
+        -12229,
+        -37568,
+        -27804
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 650,
+      "name": "flowers_74",
+      "min": [
+        30124,
+        -38012,
+        421
+      ],
+      "max": [
+        31132,
+        -37480,
+        1458
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 651,
+      "name": "flowers_75",
+      "min": [
+        33948,
+        -38392,
+        16344
+      ],
+      "max": [
+        35027,
+        -37890,
+        17438
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 652,
+      "name": "flowers_76",
+      "min": [
+        -26197,
+        -38582,
+        28729
+      ],
+      "max": [
+        -24598,
+        -37849,
+        30291
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 653,
+      "name": "flowers_77",
+      "min": [
+        27602,
+        -38023,
+        -6016
+      ],
+      "max": [
+        28976,
+        -37437,
+        -4619
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 654,
+      "name": "flowers_78",
+      "min": [
+        -23288,
+        -38769,
+        31418
+      ],
+      "max": [
+        -21787,
+        -38047,
+        32946
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 655,
+      "name": "flowers_79",
+      "min": [
+        -1277,
+        -38655,
+        12222
+      ],
+      "max": [
+        35,
+        -38003,
+        13502
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 656,
+      "name": "flowers_80",
+      "min": [
+        1876,
+        -38649,
+        17554
+      ],
+      "max": [
+        2940,
+        -38114,
+        18730
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 657,
+      "name": "flowers_81",
+      "min": [
+        -2769,
+        -38558,
+        -20454
+      ],
+      "max": [
+        -1328,
+        -37989,
+        -19004
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 658,
+      "name": "flowers_82",
+      "min": [
+        26775,
+        -37788,
+        20990
+      ],
+      "max": [
+        27907,
+        -37278,
+        22110
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 659,
+      "name": "flowers_83",
+      "min": [
+        -55582,
+        -38121,
+        19266
+      ],
+      "max": [
+        -54545,
+        -37587,
+        20274
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 660,
+      "name": "flowers_84",
+      "min": [
+        35413,
+        -38317,
+        1347
+      ],
+      "max": [
+        36745,
+        -37784,
+        2690
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 661,
+      "name": "flowers_85",
+      "min": [
+        -13880,
+        -38504,
+        -3905
+      ],
+      "max": [
+        -12385,
+        -37811,
+        -2385
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 662,
+      "name": "flowers_86",
+      "min": [
+        -53083,
+        -38028,
+        -5977
+      ],
+      "max": [
+        -51506,
+        -37348,
+        -4518
+      ],
+      "sourceVertices": 2541
+    },
+    {
+      "node": 663,
+      "name": "flowers_87",
+      "min": [
+        -2767,
+        -38119,
+        -27750
+      ],
+      "max": [
+        -1415,
+        -37504,
+        -26414
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 664,
+      "name": "flowers_88",
+      "min": [
+        -13286,
+        -38670,
+        -13400
+      ],
+      "max": [
+        -12133,
+        -38200,
+        -12233
+      ],
+      "sourceVertices": 2766
+    },
+    {
+      "node": 665,
+      "name": "flowers_89",
+      "min": [
+        33211,
+        -38369,
+        22771
+      ],
+      "max": [
+        34708,
+        -37613,
+        24345
+      ],
+      "sourceVertices": 2811
+    },
+    {
+      "node": 666,
+      "name": "flowers_90",
+      "min": [
+        -14562,
+        -38853,
+        24102
+      ],
+      "max": [
+        -13024,
+        -38173,
+        25634
+      ],
+      "sourceVertices": 2270
+    },
+    {
+      "node": 667,
+      "name": "stump_04",
+      "min": [
+        32307,
+        -38125,
+        -53073
+      ],
+      "max": [
+        33733,
+        -37458,
+        -51610
+      ],
+      "sourceVertices": 1317
+    },
+    {
+      "node": 668,
+      "name": "stump_05",
+      "min": [
+        13937,
+        -37358,
+        -34253
+      ],
+      "max": [
+        15613,
+        -36735,
+        -32589
+      ],
+      "sourceVertices": 1317
+    },
+    {
+      "node": 669,
+      "name": "stump_06",
+      "min": [
+        28914,
+        -37287,
+        -33966
+      ],
+      "max": [
+        30324,
+        -36062,
+        -32590
+      ],
+      "sourceVertices": 1827
+    },
+    {
+      "node": 670,
+      "name": "stump_07",
+      "min": [
+        32250,
+        -37934,
+        -33582
+      ],
+      "max": [
+        33792,
+        -37219,
+        -32081
+      ],
+      "sourceVertices": 1317
+    },
+    {
+      "node": 671,
+      "name": "stump_08",
+      "min": [
+        14307,
+        -37397,
+        -32115
+      ],
+      "max": [
+        15733,
+        -36233,
+        -30661
+      ],
+      "sourceVertices": 1827
+    },
+    {
+      "node": 672,
+      "name": "stump_09",
+      "min": [
+        17105,
+        -38083,
+        -52689
+      ],
+      "max": [
+        18794,
+        -37457,
+        -50990
+      ],
+      "sourceVertices": 1317
+    },
+    {
+      "node": 673,
+      "name": "stump_10",
+      "min": [
+        13892,
+        -38078,
+        -27765
+      ],
+      "max": [
+        15646,
+        -37323,
+        -25976
+      ],
+      "sourceVertices": 1317
+    },
+    {
+      "node": 674,
+      "name": "stump_11",
+      "min": [
+        -9669,
+        -37980,
+        -54083
+      ],
+      "max": [
+        -7966,
+        -36792,
+        -52396
+      ],
+      "sourceVertices": 1827
+    },
+    {
+      "node": 675,
+      "name": "log_04",
+      "min": [
+        34977,
+        -38508,
+        31195
+      ],
+      "max": [
+        37388,
+        -37577,
+        32397
+      ],
+      "sourceVertices": 2034
+    },
+    {
+      "node": 676,
+      "name": "log_05",
+      "min": [
+        20862,
+        -37231,
+        -48179
+      ],
+      "max": [
+        23652,
+        -36129,
+        -47162
+      ],
+      "sourceVertices": 2034
+    },
+    {
+      "node": 677,
+      "name": "log_06",
+      "min": [
+        22937,
+        -37908,
+        -24870
+      ],
+      "max": [
+        25204,
+        -36884,
+        -22459
+      ],
+      "sourceVertices": 2034
+    },
+    {
+      "node": 678,
+      "name": "log_07",
+      "min": [
+        25546,
+        -37905,
+        -55164
+      ],
+      "max": [
+        27209,
+        -36964,
+        -52503
+      ],
+      "sourceVertices": 1788
+    },
+    {
+      "node": 679,
+      "name": "reeds_01",
+      "min": [
+        -19584,
+        -38854,
+        -7144
+      ],
+      "max": [
+        -18330,
+        -37066,
+        -5896
+      ],
+      "sourceVertices": 7544
+    },
+    {
+      "node": 680,
+      "name": "reeds_02",
+      "min": [
+        -19850,
+        -38654,
+        -5765
+      ],
+      "max": [
+        -18044,
+        -36231,
+        -3981
+      ],
+      "sourceVertices": 7433
+    },
+    {
+      "node": 681,
+      "name": "reeds_03",
+      "min": [
+        -19597,
+        -38549,
+        -4511
+      ],
+      "max": [
+        -18022,
+        -36419,
+        -2960
+      ],
+      "sourceVertices": 7433
+    },
+    {
+      "node": 682,
+      "name": "reeds_04",
+      "min": [
+        -17044,
+        -38869,
+        3609
+      ],
+      "max": [
+        -15936,
+        -37082,
+        4675
+      ],
+      "sourceVertices": 7544
+    },
+    {
+      "node": 683,
+      "name": "reeds_05",
+      "min": [
+        -17127,
+        -38488,
+        5426
+      ],
+      "max": [
+        -15795,
+        -36467,
+        6764
+      ],
+      "sourceVertices": 7314
+    },
+    {
+      "node": 684,
+      "name": "reeds_06",
+      "min": [
+        -16667,
+        -38470,
+        7008
+      ],
+      "max": [
+        -15296,
+        -36443,
+        8352
+      ],
+      "sourceVertices": 7544
+    },
+    {
+      "node": 685,
+      "name": "reeds_07",
+      "min": [
+        -5751,
+        -38709,
+        9166
+      ],
+      "max": [
+        -4112,
+        -36373,
+        10800
+      ],
+      "sourceVertices": 7544
+    },
+    {
+      "node": 686,
+      "name": "reeds_08",
+      "min": [
+        -11419,
+        -38649,
+        18373
+      ],
+      "max": [
+        -10384,
+        -36579,
+        19473
+      ],
+      "sourceVertices": 7544
+    },
+    {
+      "node": 687,
+      "name": "reeds_09",
+      "min": [
+        -4406,
+        -39214,
+        29251
+      ],
+      "max": [
+        -3002,
+        -36830,
+        30638
+      ],
+      "sourceVertices": 7314
+    },
+    {
+      "node": 688,
+      "name": "reeds_10",
+      "min": [
+        -3349,
+        -39202,
+        34688
+      ],
+      "max": [
+        -2163,
+        -37330,
+        35864
+      ],
+      "sourceVertices": 7314
+    },
+    {
+      "node": 689,
+      "name": "reeds_11",
+      "min": [
+        2172,
+        -39157,
+        37775
+      ],
+      "max": [
+        3108,
+        -37413,
+        38765
+      ],
+      "sourceVertices": 7433
+    },
+    {
+      "node": 690,
+      "name": "cloud_01",
+      "min": [
+        -46076,
+        -12639,
+        -45175
+      ],
+      "max": [
+        -36812,
+        -9085,
+        -41614
+      ],
+      "sourceVertices": 455
+    },
+    {
+      "node": 691,
+      "name": "cloud_02",
+      "min": [
+        -26024,
+        -14975,
+        -53174
+      ],
+      "max": [
+        -19520,
+        -12470,
+        -46039
+      ],
+      "sourceVertices": 453
+    },
+    {
+      "node": 692,
+      "name": "cloud_03",
+      "min": [
+        5454,
+        -18156,
+        -49597
+      ],
+      "max": [
+        10284,
+        -15076,
+        -41078
+      ],
+      "sourceVertices": 455
+    },
+    {
+      "node": 693,
+      "name": "cloud_04",
+      "min": [
+        25223,
+        -20491,
+        -29354
+      ],
+      "max": [
+        31273,
+        -18441,
+        -24826
+      ],
+      "sourceVertices": 453
+    },
+    {
+      "node": 694,
+      "name": "cloud_05",
+      "min": [
+        -54771,
+        -19008,
+        -6960
+      ],
+      "max": [
+        -48182,
+        -16637,
+        -2097
+      ],
+      "sourceVertices": 455
+    }
+  ],
+  "qualification": "Static conservative proxies for declared colliders, not collision qualification of ignored nodes, animated geometry, renderer or actual flight. Source revision is caller-attested; raw asset and mapping bytes are hashed."
+}

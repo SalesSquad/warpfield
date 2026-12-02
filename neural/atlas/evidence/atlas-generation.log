@@ -1,0 +1,8 @@
+[compile     0.6s] land: max slope 2.52 at (5.5, 20.7), lipschitz 3.43, top 29.2
+[compile    19.6s] ground: 1034404 tris at 0.225 m cells in 14.8s, closed manifold true, 108 leaves
+[compile    46.3s] ground lod: hi 172400 tris (err 0.0281), web 180000 tris (err 0.027)
+[compile    48.2s] water: 38316 tris in 0.9s, closed manifold true; hi 10594 web 24000
+[compile   118.6s] prototypes: 126 meshed, all closed manifold so far: true
+[compile   120.8s] scenes: 693 instances; triangles drawn hi 2654646 / near 422727 / far 65434
+[compile   160.1s] grid: 384x384 at 0.250 m, 75.4% walkable
+{"all_closed_manifold":true,"compile_seconds":160.154347208,"files":{"grid.bin":1032216,"package_id":"03e8de9b60c3089db641f7d941d76cbf7a82938fd23a6e82b0f188eb3d9ff165","program.json":1264710,"world.glb":8241320,"world.json":154944,"world_hi.glb":44750960},"generate_seconds":0.067436167,"id":"bbed333fa01b33ea8db5f7d29ccc0d55f6630145a41a820e8d5385e5e7ff99c4","instances":693,"program_bytes":1264710,"triangles_drawn":{"hi":2837640,"web_far":269434,"web_near":626727},"unique_meshes":{"hi":195,"web":321}}
