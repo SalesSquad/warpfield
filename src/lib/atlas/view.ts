@@ -1,135 +1,264 @@
 import * as THREE from "three";
-import { Stage,decodeVerifiedPackage,createWasmSim,type ResidentSnapshot,type ResidentSim } from "../../../vendor/omnigenesis/runtime/bridge.js";
-import { type AtlasAssets, type Vec3,toMeters } from "./assets";
-import { AtlasFlight,type MissionPreview } from "./authority";
-export type {ResidentSnapshot};
-const AIR_VIEW={eye:[70,82,106] as Vec3,target:[0,14,0] as Vec3,fov:36};
-function disposeStage(stage:Stage){
- stage.controls.dispose();
- stage.post.dispose();
- const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
- stage.scene.traverse(o=>{
-  if(o instanceof THREE.Mesh||o instanceof THREE.Line||o instanceof THREE.Points){
-   geometries.add(o.geometry);
-   for(const m of Array.isArray(o.material)?o.material:[o.material]){
-    materials.add(m);
-    for(const v of Object.values(m))if(v instanceof THREE.Texture)textures.add(v);
-    if(m instanceof THREE.ShaderMaterial)for(const u of Object.values(m.uniforms))if(u.value instanceof THREE.Texture)textures.add(u.value);
-   }
-  }
- });
- geometries.forEach(x=>x.dispose());materials.forEach(x=>x.dispose());textures.forEach(x=>x.dispose());
- stage.renderer.dispose();stage.renderer.forceContextLoss();
+import {
+  Stage,
+  decodeVerifiedPackage,
+  createWasmSim,
+  type ResidentSnapshot,
+  type ResidentSim,
+} from "../../../vendor/omnigenesis/runtime/bridge.js";
+import { type AtlasAssets, type Vec3, toMeters } from "./assets";
+import { AtlasFlight, type MissionPreview } from "./authority";
+export type { ResidentSnapshot };
+const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
+function disposeStage(stage: Stage) {
+  stage.controls.dispose();
+  stage.post.dispose();
+  const geometries = new Set<THREE.BufferGeometry>(),
+    materials = new Set<THREE.Material>(),
+    textures = new Set<THREE.Texture>();
+  stage.scene.traverse((o) => {
+    if (o instanceof THREE.Mesh || o instanceof THREE.Line || o instanceof THREE.Points) {
+      geometries.add(o.geometry);
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        materials.add(m);
+        for (const v of Object.values(m)) if (v instanceof THREE.Texture) textures.add(v);
+        if (m instanceof THREE.ShaderMaterial)
+          for (const u of Object.values(m.uniforms))
+            if (u.value instanceof THREE.Texture) textures.add(u.value);
+      }
+    }
+  });
+  geometries.forEach((x) => x.dispose());
+  materials.forEach((x) => x.dispose());
+  textures.forEach((x) => x.dispose());
+  stage.renderer.dispose();
+  stage.renderer.forceContextLoss();
 }
 export class AtlasView {
- readonly stage:Stage;
- readonly sim:ResidentSim|null;
- readonly assets:AtlasAssets;
- readonly flight:AtlasFlight;
- private marker:THREE.Group;
- private route:THREE.Line;
- private readonly dropLines:THREE.LineSegments;
- private snapshotValue:ResidentSnapshot|null;
- private fixedResident=0;
- private fixedFlight=0;
- private last=0;
- private frame=0;
- private disposed=false;
- private frameNo=0;
- private lost=false;
- private onResize:ResizeObserver;
- private lostHandler:(event:Event)=>void;
- private visibilityHandler:()=>void;
- private viewMode="world";
- private fallback:ResidentSnapshot={tick:0,agents:[],time:{sun_dir:[0.6,0.8,0.3],sun_color:[1,.94,.86],ambient:[.42,.48,.56]},weather:{cloud:.1,wind:[0,0]},village:{population:0,wood:0,food:0},plants:[],builds:[],events:[]};
- private constructor(stage:Stage,sim:ResidentSim|null,assets:AtlasAssets,flight:AtlasFlight,canvas:HTMLCanvasElement){
-  this.stage=stage;this.sim=sim;this.assets=assets;this.flight=flight;this.snapshotValue=sim?.snapshot()??null;
-  this.marker=new THREE.Group();
-  const hull=new THREE.Mesh(new THREE.OctahedronGeometry(.85),new THREE.MeshBasicMaterial({color:0xe9f9ff}));
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.3,.055,8,36).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0x79dce4}));
-  this.marker.add(hull,rim);this.marker.name="Warpfield verified survey beacon";stage.scene.add(this.marker);
-  this.route=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x8be4dd,transparent:true,opacity:.88}));
-  this.dropLines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xf0cd91,transparent:true,opacity:.5}));
-  stage.scene.add(this.route,this.dropLines);
-  this.onResize=new ResizeObserver(()=>stage.resize());this.onResize.observe(canvas);
-  this.lostHandler=e=>{e.preventDefault();this.lost=true};canvas.addEventListener("webglcontextlost",this.lostHandler);
-  this.visibilityHandler=()=>{this.last=0;this.fixedFlight=0;this.fixedResident=0};document.addEventListener("visibilitychange",this.visibilityHandler);
-  stage.setTier(innerWidth<740?"low":"medium");
-  this.setCamera("hero_wide");
-  this.updateMarker();
-  if(this.snapshotValue){stage.world.updateDynamic(this.snapshotValue);stage.world.updatePuppets(this.snapshotValue.agents,a=>a.look??0)}
- }
- static async create(canvas:HTMLCanvasElement,assets:AtlasAssets,flight:AtlasFlight){
-  const pkg=await decodeVerifiedPackage(assets,"");
-  // No fallback to a stub simulation. The original source adapter accepts only verified bytes.
-  const sim=assets.residentBytes?await createWasmSim(pkg,{verifiedBytes:assets.residentBytes,seed:assets.world.seed}):null;
-  const stage=new Stage(canvas,pkg);
-  try{return new AtlasView(stage,sim,assets,flight,canvas)}catch(e){disposeStage(stage);throw e}
- }
- get snapshot(){return this.snapshotValue}
- setCamera(name:string){
-  this.viewMode=name;
-  if(name==="aerial"||name==="follow")this.stage.setView(AIR_VIEW);
-  else{
-   const camera=this.assets.world.cameras.find(x=>x.name===name)??this.assets.world.cameras[0];
-   if(camera)this.stage.setView(camera);
-  }
- }
- setTier(t:"low"|"medium"|"high"){this.stage.setTier(t)}
- private updateMarker(){
-  const p=toMeters(this.flight.pose().position);
-  this.marker.position.fromArray(p);
-  if(this.viewMode==="follow"){
-   const delta=this.marker.position.clone().sub(this.stage.controls.target);
-   this.stage.controls.target.addScaledVector(delta,.12);this.stage.camera.position.addScaledVector(delta,.12);
-  }
- }
- showPlan(p:MissionPreview|null){
-  this.route.geometry.dispose();this.route.geometry=new THREE.BufferGeometry();
-  this.dropLines.geometry.dispose();this.dropLines.geometry=new THREE.BufferGeometry();
-  if(!p)return;
-  // Every point comes from the actual authority preview; no visual interpolation of physics.
-  this.route.geometry.setFromPoints(p.points.map(q=>new THREE.Vector3(...toMeters(q))));
-  const lines:THREE.Vector3[]=[];
-  for(const v of p.visits){const d=this.assets.destinations.find(q=>q.id===v.id)!;lines.push(new THREE.Vector3(...toMeters(d.position)),new THREE.Vector3(...d.poi.pos))}
-  this.dropLines.geometry.setFromPoints(lines);
-  if(this.viewMode!=="follow")this.setCamera("aerial");
- }
- callResident(agent:number,poiId:string){
-  const s=this.snapshotValue,p=this.assets.destinations.find(d=>d.id===poiId);
-  if(!this.sim||!s||!p||!s.agents.some(a=>a.id===agent))throw Error("Resident or destination unavailable");
-  const receipt=this.sim.command({cmd:"call",agent,x:p.poi.pos[0],z:p.poi.pos[2]});
-  if(!receipt.ok)throw Error("Resident command rejected");
-  return {agent,poiId,tick:this.sim.tickCount(),code:receipt.code};
- }
- start(onUpdate:()=>void,onTerminal:(r:NonNullable<ReturnType<AtlasFlight["advance"]>>)=>void,onFault:(e:unknown)=>void){
-  const draw=(now:number)=>{
-   if(this.disposed)return;
-   try{
-    if(this.lost)throw Error("WebGL context lost");
-    if(document.hidden){this.last=0;this.frame=requestAnimationFrame(draw);return}
-    const dt=this.last?Math.min(.1,Math.max(0,(now-this.last)/1000)):0;this.last=now;
-    this.fixedFlight+=dt*60;
-    const steps=Math.floor(this.fixedFlight);this.fixedFlight-=steps;
-    if(this.flight.running&&steps){const r=this.flight.advance(steps);if(r)onTerminal(r)}
-    if(this.sim){
-     this.fixedResident+=dt*30;const n=Math.floor(this.fixedResident);this.fixedResident-=n;
-     if(n){this.sim.tick(n);this.snapshotValue=this.sim.snapshot();this.stage.world.updateDynamic(this.snapshotValue);this.stage.world.updatePuppets(this.snapshotValue.agents,a=>a.look??0)}
-    }
-    this.updateMarker();this.stage.controls.update();
-    const snap=this.snapshotValue??this.fallback;
-    this.stage.applyEnv(snap,snap.tick/30);this.stage.render(snap.tick/30);
-    this.frameNo++;
-    if(this.frameNo%4===0)onUpdate();
-    this.frame=requestAnimationFrame(draw);
-   }catch(e){try{if(this.flight.running)this.flight.cancel()}catch{/* Fail closed. */}onFault(e)}
+  readonly stage: Stage;
+  readonly sim: ResidentSim | null;
+  readonly assets: AtlasAssets;
+  readonly flight: AtlasFlight;
+  private marker: THREE.Group;
+  private route: THREE.Line;
+  private readonly dropLines: THREE.LineSegments;
+  private snapshotValue: ResidentSnapshot | null;
+  private fixedResident = 0;
+  private fixedFlight = 0;
+  private last = 0;
+  private frame = 0;
+  private disposed = false;
+  private frameNo = 0;
+  private lost = false;
+  private onResize: ResizeObserver;
+  private lostHandler: (event: Event) => void;
+  private visibilityHandler: () => void;
+  private viewMode = "world";
+  private playbackRate = 1;
+  private fallback: ResidentSnapshot = {
+    tick: 0,
+    agents: [],
+    time: { sun_dir: [0.6, 0.8, 0.3], sun_color: [1, 0.94, 0.86], ambient: [0.42, 0.48, 0.56] },
+    weather: { cloud: 0.1, wind: [0, 0] },
+    village: { population: 0, wood: 0, food: 0 },
+    plants: [],
+    builds: [],
+    events: [],
   };
-  this.frame=requestAnimationFrame(draw);
- }
- metrics(){return {frames:this.frameNo,drawCalls:this.stage.renderer.info.render.calls,triangles:this.stage.renderer.info.render.triangles,libraryDrawn:this.stage.world.libraryDrawCount(),instances:this.stage.world.stats.instances}}
- dispose(){
-  this.disposed=true;cancelAnimationFrame(this.frame);this.onResize.disconnect();
-  this.stage.renderer.domElement.removeEventListener("webglcontextlost",this.lostHandler);
-  document.removeEventListener("visibilitychange",this.visibilityHandler);disposeStage(this.stage);
- }
+  private constructor(
+    stage: Stage,
+    sim: ResidentSim | null,
+    assets: AtlasAssets,
+    flight: AtlasFlight,
+    canvas: HTMLCanvasElement,
+  ) {
+    this.stage = stage;
+    this.sim = sim;
+    this.assets = assets;
+    this.flight = flight;
+    this.snapshotValue = sim?.snapshot() ?? null;
+    this.marker = new THREE.Group();
+    const hull = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.85),
+      new THREE.MeshBasicMaterial({ color: 0xe9f9ff }),
+    );
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(1.3, 0.055, 8, 36).rotateX(Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x79dce4 }),
+    );
+    this.marker.add(hull, rim);
+    this.marker.name = "Warpfield verified survey beacon";
+    stage.scene.add(this.marker);
+    this.route = new THREE.Line(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({ color: 0x8be4dd, transparent: true, opacity: 0.88 }),
+    );
+    this.dropLines = new THREE.LineSegments(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({ color: 0xf0cd91, transparent: true, opacity: 0.5 }),
+    );
+    stage.scene.add(this.route, this.dropLines);
+    this.onResize = new ResizeObserver(() => stage.resize());
+    this.onResize.observe(canvas);
+    this.lostHandler = (e) => {
+      e.preventDefault();
+      this.lost = true;
+    };
+    canvas.addEventListener("webglcontextlost", this.lostHandler);
+    this.visibilityHandler = () => {
+      this.last = 0;
+      this.fixedFlight = 0;
+      this.fixedResident = 0;
+    };
+    document.addEventListener("visibilitychange", this.visibilityHandler);
+    const gl = stage.renderer.getContext(),
+      debug = gl.getExtension("WEBGL_debug_renderer_info");
+    const gpu = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "";
+    stage.setTier(
+      innerWidth < 740 || /swiftshader|llvmpipe|software/i.test(gpu) ? "low" : "medium",
+    );
+    this.setCamera("hero_wide");
+    this.updateMarker();
+    if (this.snapshotValue) {
+      stage.world.updateDynamic(this.snapshotValue);
+      stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
+    }
+  }
+  static async create(canvas: HTMLCanvasElement, assets: AtlasAssets, flight: AtlasFlight) {
+    const pkg = await decodeVerifiedPackage(assets, "");
+    // No fallback to a stub simulation. The original source adapter accepts only verified bytes.
+    const sim = assets.residentBytes
+      ? await createWasmSim(pkg, { verifiedBytes: assets.residentBytes, seed: assets.world.seed })
+      : null;
+    const stage = new Stage(canvas, pkg);
+    try {
+      return new AtlasView(stage, sim, assets, flight, canvas);
+    } catch (e) {
+      disposeStage(stage);
+      throw e;
+    }
+  }
+  get snapshot() {
+    return this.snapshotValue;
+  }
+  setCamera(name: string) {
+    this.viewMode = name;
+    if (name === "aerial" || name === "follow") this.stage.setView(AIR_VIEW);
+    else {
+      const camera =
+        this.assets.world.cameras.find((x) => x.name === name) ?? this.assets.world.cameras[0];
+      if (camera) this.stage.setView(camera);
+    }
+  }
+  setTier(t: "low" | "medium" | "high") {
+    this.stage.setTier(t);
+  }
+  setPlaybackRate(rate: number) {
+    if (rate !== 1 && rate !== 4) throw Error("Unsupported playback rate");
+    this.playbackRate = rate;
+  }
+  private updateMarker() {
+    const p = toMeters(this.flight.pose().position);
+    this.marker.position.fromArray(p);
+    if (this.viewMode === "follow") {
+      const delta = this.marker.position.clone().sub(this.stage.controls.target);
+      this.stage.controls.target.addScaledVector(delta, 0.12);
+      this.stage.camera.position.addScaledVector(delta, 0.12);
+    }
+  }
+  showPlan(p: MissionPreview | null) {
+    this.route.geometry.dispose();
+    this.route.geometry = new THREE.BufferGeometry();
+    this.dropLines.geometry.dispose();
+    this.dropLines.geometry = new THREE.BufferGeometry();
+    if (!p) return;
+    // Every point comes from the actual authority preview; no visual interpolation of physics.
+    this.route.geometry.setFromPoints(p.points.map((q) => new THREE.Vector3(...toMeters(q))));
+    const lines: THREE.Vector3[] = [];
+    for (const v of p.visits) {
+      const d = this.assets.destinations.find((q) => q.id === v.id)!;
+      lines.push(new THREE.Vector3(...toMeters(d.position)), new THREE.Vector3(...d.poi.pos));
+    }
+    this.dropLines.geometry.setFromPoints(lines);
+    if (this.viewMode !== "follow") this.setCamera("aerial");
+  }
+  callResident(agent: number, poiId: string) {
+    const s = this.snapshotValue,
+      p = this.assets.destinations.find((d) => d.id === poiId);
+    if (!this.sim || !s || !p || !s.agents.some((a) => a.id === agent))
+      throw Error("Resident or destination unavailable");
+    const receipt = this.sim.command({ cmd: "call", agent, x: p.poi.pos[0], z: p.poi.pos[2] });
+    if (!receipt.ok) throw Error("Resident command rejected");
+    return { agent, poiId, tick: this.sim.tickCount(), code: receipt.code };
+  }
+  start(
+    onUpdate: () => void,
+    onTerminal: (r: NonNullable<ReturnType<AtlasFlight["advance"]>>) => void,
+    onFault: (e: unknown) => void,
+  ) {
+    const draw = (now: number) => {
+      if (this.disposed) return;
+      try {
+        if (this.lost) throw Error("WebGL context lost");
+        if (document.hidden) {
+          this.last = 0;
+          this.frame = requestAnimationFrame(draw);
+          return;
+        }
+        const dt = this.last ? Math.min(0.5, Math.max(0, (now - this.last) / 1000)) : 0;
+        this.last = now;
+        this.fixedFlight += dt * 60 * this.playbackRate;
+        const steps = Math.floor(this.fixedFlight);
+        this.fixedFlight -= steps;
+        if (this.flight.running && steps) {
+          const r = this.flight.advance(steps);
+          if (r) onTerminal(r);
+        }
+        if (this.sim) {
+          this.fixedResident += dt * 30;
+          const n = Math.floor(this.fixedResident);
+          this.fixedResident -= n;
+          if (n) {
+            this.sim.tick(n);
+            this.snapshotValue = this.sim.snapshot();
+            this.stage.world.updateDynamic(this.snapshotValue);
+            this.stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
+          }
+        }
+        this.updateMarker();
+        this.stage.controls.update();
+        const snap = this.snapshotValue ?? this.fallback;
+        this.stage.applyEnv(snap, snap.tick / 30);
+        this.stage.render(snap.tick / 30);
+        this.frameNo++;
+        if (this.frameNo % 4 === 0) onUpdate();
+        this.frame = requestAnimationFrame(draw);
+      } catch (e) {
+        try {
+          if (this.flight.running) this.flight.cancel();
+        } catch {
+          /* Fail closed. */
+        }
+        onFault(e);
+      }
+    };
+    this.frame = requestAnimationFrame(draw);
+  }
+  metrics() {
+    return {
+      frames: this.frameNo,
+      drawCalls: this.stage.renderer.info.render.calls,
+      triangles: this.stage.renderer.info.render.triangles,
+      libraryDrawn: this.stage.world.libraryDrawCount(),
+      instances: this.stage.world.stats.instances,
+    };
+  }
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.frame);
+    this.onResize.disconnect();
+    this.stage.renderer.domElement.removeEventListener("webglcontextlost", this.lostHandler);
+    document.removeEventListener("visibilitychange", this.visibilityHandler);
+    disposeStage(this.stage);
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "schema": "warpfield.atlas.residents.v1",
+  "source": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+  "agents": 18,
+  "ticks": 900,
+  "moved": 18,
+  "identicalIndependentInstances": true,
+  "restoreExact": true,
+  "hash": "f59ee4e973487587",
+  "commandAccepted": true,
+  "commandCode": 0,
+  "qualification": "Actual original og-sim WASM with actual Living Atlas world. Call accepted; arrival not established."
+}
