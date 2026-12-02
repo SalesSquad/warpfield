@@ -1,160 +1,430 @@
 //! Canonical Atlas pack adapter. V7 Flight remains the only physical authority.
 //! Every accepted transition is checked against the admitted static geometry.
 //! Explicit pack install and commit; no autonomous install or source guess.
-use crate::{FLIGHT, live_pose, input_command};
-use crate::atlas_binding::{compile_atlas_mission,verify_atlas_mission,MissionContract};
+use crate::atlas_binding::{MissionContract, compile_atlas_mission, verify_atlas_mission};
+use crate::{FLIGHT, input_command, live_pose};
 use std::cell::RefCell;
-use warp_atlas::{Atlas,QueryStats,MAX_BYTES};
-use warp_core::{Flight,FlightCommand,Pose,MAX_REPLAY_COMMANDS};
-const MAX_VISITS:usize=12;
-thread_local!{
+use warp_atlas::{Atlas, MAX_BYTES, QueryStats};
+use warp_core::{Flight, FlightCommand, MAX_REPLAY_COMMANDS, Pose};
+const MAX_VISITS: usize = 12;
+thread_local! {
  static ATLAS:RefCell<Option<Atlas>>=const{RefCell::new(None)};
  static BYTES:RefCell<Vec<u8>>=const{RefCell::new(Vec::new())};
  static PENDING:RefCell<Option<Pending>>=const{RefCell::new(None)};
  static REQUEST:RefCell<Vec<(usize,u32)>>=const{RefCell::new(Vec::new())};
 }
-struct Visit{index:usize,complete_at:usize}
-struct Pending{
- commands:Vec<FlightCommand>,trace:Vec<[i64;3]>,visits:Vec<Visit>,
- start:u64,end:u64,candidate_ticks:usize,cursor:usize,expected:u64,active:bool,done:bool
+struct Visit {
+    index: usize,
+    complete_at: usize,
 }
-pub(crate)fn reset(){ATLAS.with(|s|*s.borrow_mut()=None);BYTES.with(|s|s.borrow_mut().clear());PENDING.with(|s|*s.borrow_mut()=None);REQUEST.with(|s|s.borrow_mut().clear());}
-pub(crate)fn installed()->bool{ATLAS.with(|a|a.borrow().is_some())}
-pub(crate)fn active()->bool{PENDING.with(|p|p.borrow().as_ref().is_some_and(|p|p.active))}
-fn clear(a:&Atlas,p:Pose,q:Pose)->bool{
- a.collides(p.position,q.position,1024,&mut QueryStats::default()).is_ok_and(|blocked|!blocked)
+struct Pending {
+    commands: Vec<FlightCommand>,
+    trace: Vec<[i64; 3]>,
+    visits: Vec<Visit>,
+    start: u64,
+    end: u64,
+    candidate_ticks: usize,
+    cursor: usize,
+    expected: u64,
+    active: bool,
+    done: bool,
 }
-pub(crate)fn permit(p:Pose,q:Pose)->bool{ATLAS.with(|a|a.borrow().as_ref().is_none_or(|a|clear(a,p,q)))}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_load_begin(n:i32)->i32{
- if !(1..=MAX_BYTES as i32).contains(&n)||active(){return 0}
- BYTES.with(|b|*b.borrow_mut()=vec![0;n as usize]);1
+pub(crate) fn reset() {
+    ATLAS.with(|s| *s.borrow_mut() = None);
+    BYTES.with(|s| s.borrow_mut().clear());
+    PENDING.with(|s| *s.borrow_mut() = None);
+    REQUEST.with(|s| s.borrow_mut().clear());
 }
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_load_byte(i:i32,v:i32)->i32{
- if !(0..=255).contains(&v){return 0}BYTES.with(|b|{let mut b=b.borrow_mut();let Some(x)=b.get_mut(i as usize)else{return 0};*x=v as u8;1})
+pub(crate) fn installed() -> bool {
+    ATLAS.with(|a| a.borrow().is_some())
 }
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_install()->i32{
- if active(){return 0}
- let Some(a)=BYTES.with(|b|Atlas::from_bytes(&b.borrow()).ok())else{return 0};
- let Some(p)=live_pose()else{return 0};
- if !clear(&a,p,p){return 0}
- if crate::wf_scene_clear()!=1{return 0}
- ATLAS.with(|x|*x.borrow_mut()=Some(a));PENDING.with(|p|*p.borrow_mut()=None);REQUEST.with(|r|r.borrow_mut().clear());BYTES.with(|b|b.borrow_mut().clear());1
+pub(crate) fn active() -> bool {
+    PENDING.with(|p| p.borrow().as_ref().is_some_and(|p| p.active))
 }
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_count()->i32{ATLAS.with(|a|a.borrow().as_ref().map_or(0,|a|a.destinations().len() as i32))}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_destination(i:i32,f:i32)->i64{
- ATLAS.with(|a|a.borrow().as_ref().and_then(|a|a.destinations().get(i as usize)).and_then(|p|p.position.get(f as usize)).copied().unwrap_or(i64::MIN))
+fn clear(a: &Atlas, p: Pose, q: Pose) -> bool {
+    a.collides(p.position, q.position, 1024, &mut QueryStats::default())
+        .is_ok_and(|blocked| !blocked)
 }
-fn near(p:Pose,target:[i64;3])->bool{
- let sq:i128=p.position.iter().zip(target).map(|(x,y)|{let d=i128::from(*x)-i128::from(y);d*d}).sum();
- let speed:i128=p.velocity.iter().map(|x|i128::from(*x)*i128::from(*x)).sum();sq<=2500i128*2500&&speed<=300i128*300
+pub(crate) fn permit(p: Pose, q: Pose) -> bool {
+    ATLAS.with(|a| a.borrow().as_ref().is_none_or(|a| clear(a, p, q)))
 }
-fn compile(a:&Atlas,initial:&Flight,requests:&[(usize,u32)])->Option<Pending>{
- if requests.is_empty()||requests.len()>MAX_VISITS{return None}
- let mut flight=initial.clone();let start=flight.digest();
- let mut commands=vec![];let mut trace=vec![flight.pose().ok()?.position];let mut visits=vec![];let mut candidate_ticks=0usize;
- for &(i,dwell) in requests{
-  let goal=a.destinations().get(i)?;
-  if !near(flight.pose().ok()?,goal.position){
-   let contract=MissionContract{atlas:a.identity(),start_digest:flight.digest(),clearance:1024,waypoint_tolerance:2500,max_arrival_speed:300};
-   let m=compile_atlas_mission(a,&flight.snapshot(),&goal.id,contract).ok()?;
-   verify_atlas_mission(a,&flight.snapshot(),&m).ok()?;
-   candidate_ticks=candidate_ticks.checked_add(m.candidate_ticks)?;
-   if candidate_ticks>500_000{return None}
-   for c in m.commands{
-    if commands.len()>=MAX_REPLAY_COMMANDS{return None}
-    let before=flight.pose().ok()?;let after=warp_core::predict_pose(before,c).ok()?;
-    if !clear(a,before,after){return None}
-    let actual=flight.apply(c).ok()?.after;
-    if actual!=after{return None}
-    trace.push(actual.position);commands.push(c);
-   }
-   if flight.digest()!=m.expected_end_digest{return None}
-  }
-  // An inspection is completed only after braking to rest and actual dwell.
-  for n in 0..=dwell{
-   if commands.len()>=MAX_REPLAY_COMMANDS{return None}
-   let before=flight.pose().ok()?;let c=input_command(before,0,0,0,false);let after=warp_core::predict_pose(before,c).ok()?;
-   if !clear(a,before,after)||!near(after,goal.position)||after.velocity!=[0;3]||(n>0&&before.position!=after.position){return None}
-   if flight.apply(c).ok()?.after!=after{return None}
-   trace.push(after.position);commands.push(c);
-  }
-  visits.push(Visit{index:i,complete_at:commands.len()});
- }
- Some(Pending{commands,trace,visits,start,end:flight.digest(),candidate_ticks,cursor:0,expected:start,active:false,done:false})
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_program_begin()->i32{
- if active()||!installed(){return 0}
- REQUEST.with(|r|r.borrow_mut().clear());PENDING.with(|p|*p.borrow_mut()=None);1
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_program_add(i:i32,dwell:i32)->i32{
- if active()||i<0||i>=wf_atlas_count()||!(1..=480).contains(&dwell){return 0}
- REQUEST.with(|r|{let mut r=r.borrow_mut();if r.len()>=MAX_VISITS{return 0}r.push((i as usize,dwell as u32));1})
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_program_finalize()->i32{
- if active(){return 0}PENDING.with(|p|*p.borrow_mut()=None);
- let result=ATLAS.with(|a|{let a=a.borrow();let a=a.as_ref()?;
-  FLIGHT.with(|f|{let f=f.borrow();let f=f.as_ref()?;REQUEST.with(|r|compile(a,f,&r.borrow()))})
- });
- PENDING.with(|p|{*p.borrow_mut()=result;i32::from(p.borrow().is_some())})
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_plan(i:i32)->i32{
- if wf_atlas_program_begin()!=1||wf_atlas_program_add(i,1)!=1{return 0}wf_atlas_program_finalize()
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_get(f:i32)->i64{
- PENDING.with(|p|p.borrow().as_ref().map_or(-1,|p|match f{
- 0=>p.commands.len()as i64,1=>p.start as i64,2=>p.end as i64,3=>p.trace.len()as i64,4=>p.candidate_ticks as i64,5=>p.cursor as i64,6=>i64::from(p.active),7=>i64::from(p.done),8=>p.visits.len()as i64,9=>p.visits.iter().filter(|v|v.complete_at<=p.cursor).count()as i64,_=>-1}))
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_waypoint(i:i32,f:i32)->i64{
- PENDING.with(|p|p.borrow().as_ref().and_then(|p|p.trace.get(i as usize)).and_then(|v|v.get(f as usize)).copied().unwrap_or(i64::MIN))
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_visit(i:i32,f:i32)->i64{
- PENDING.with(|p|p.borrow().as_ref().and_then(|p|p.visits.get(i as usize).map(|v|match f{0=>v.index as i64,1=>v.complete_at as i64,2=>i64::from(v.complete_at<=p.cursor),_=>-1})).unwrap_or(-1))
-}
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_commit(start:i64,end:i64)->i32{
- PENDING.with(|p|{
-  let mut p=p.borrow_mut();let Some(p)=p.as_mut()else{return 0};
-  if p.active||p.done||p.cursor!=0||p.start!=start as u64||p.end!=end as u64{return 0}
-  let ok=ATLAS.with(|a|{let a=a.borrow();let Some(a)=a.as_ref()else{return false};
-   FLIGHT.with(|f|{
-    let f=f.borrow();let Some(f)=f.as_ref()else{return false};if f.digest()!=p.start{return false}
-    let mut fork=f.clone();
-    for(i,&c)in p.commands.iter().enumerate(){
-     let Ok(before)=fork.pose()else{return false};let Ok(after)=warp_core::predict_pose(before,c)else{return false};
-     if !clear(a,before,after)||p.trace.get(i+1)!=Some(&after.position)||fork.apply(c).is_err(){return false}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_load_begin(n: i32) -> i32 {
+    if !(1..=MAX_BYTES as i32).contains(&n) || active() {
+        return 0;
     }
-    fork.digest()==p.end
-   })
-  });if !ok{return 0}p.active=true;1
- })
+    BYTES.with(|b| *b.borrow_mut() = vec![0; n as usize]);
+    1
 }
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_step()->i32{
- PENDING.with(|p|{
-  let mut p=p.borrow_mut();let Some(p)=p.as_mut()else{return 0};
-  if !p.active{return 0}let Some(c)=p.commands.get(p.cursor).copied()else{return 0};
-  let r=FLIGHT.with(|f|{
-   let mut f=f.borrow_mut();let f=f.as_mut()?;
-   if f.digest()!=p.expected{return None}
-   let before=f.pose().ok()?;let after=warp_core::predict_pose(before,c).ok()?;
-   if p.trace.get(p.cursor+1)!=Some(&after.position)||!permit(before,after)||!crate::world_program::permit(before,after){return None}
-   f.apply(c).ok()
-  });
-  let Some(r)=r else{p.active=false;return 0};
-  p.expected=r.after_digest;p.cursor+=1;
-  if p.cursor==p.commands.len(){p.active=false;p.done=p.expected==p.end;if !p.done{return 0}}
-  1
- })
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_load_byte(i: i32, v: i32) -> i32 {
+    if !(0..=255).contains(&v) {
+        return 0;
+    }
+    BYTES.with(|b| {
+        let mut b = b.borrow_mut();
+        let Some(x) = b.get_mut(i as usize) else {
+            return 0;
+        };
+        *x = v as u8;
+        1
+    })
 }
-#[unsafe(no_mangle)]pub extern "C" fn wf_atlas_cancel(){PENDING.with(|p|{if let Some(p)=p.borrow_mut().as_mut(){p.active=false}});REQUEST.with(|r|r.borrow_mut().clear())}
-#[cfg(test)]mod tests{
- use super::*;
- #[test]fn recovered_pack_admission_is_atomic(){
-  crate::wf_init();
-  let raw=include_bytes!("../../warp-atlas/tests/fixtures/world.wfa");
-  assert_eq!(wf_atlas_load_begin(raw.len()as i32),1);
-  for(i,b)in raw.iter().enumerate(){assert_eq!(wf_atlas_load_byte(i as i32,*b as i32),1)}
-  let before=crate::wf_get(10);let result=wf_atlas_install();
-  assert_eq!(crate::wf_get(10),before);
-  if result==1{assert!(wf_atlas_count()>0);assert_eq!(crate::wf_scene_install(1,0,0,0),0);}
-  assert_eq!(wf_atlas_load_begin(10),1);assert_eq!(wf_atlas_install(),0);assert_eq!(crate::wf_get(10),before);
- }
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_install() -> i32 {
+    if active() {
+        return 0;
+    }
+    let Some(a) = BYTES.with(|b| Atlas::from_bytes(&b.borrow()).ok()) else {
+        return 0;
+    };
+    let Some(p) = live_pose() else { return 0 };
+    if !clear(&a, p, p) {
+        return 0;
+    }
+    if crate::wf_scene_clear() != 1 {
+        return 0;
+    }
+    ATLAS.with(|x| *x.borrow_mut() = Some(a));
+    PENDING.with(|p| *p.borrow_mut() = None);
+    REQUEST.with(|r| r.borrow_mut().clear());
+    BYTES.with(|b| b.borrow_mut().clear());
+    1
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_count() -> i32 {
+    ATLAS.with(|a| {
+        a.borrow()
+            .as_ref()
+            .map_or(0, |a| a.destinations().len() as i32)
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_destination(i: i32, f: i32) -> i64 {
+    ATLAS.with(|a| {
+        a.borrow()
+            .as_ref()
+            .and_then(|a| a.destinations().get(i as usize))
+            .and_then(|p| p.position.get(f as usize))
+            .copied()
+            .unwrap_or(i64::MIN)
+    })
+}
+fn near(p: Pose, target: [i64; 3]) -> bool {
+    let sq: i128 = p
+        .position
+        .iter()
+        .zip(target)
+        .map(|(x, y)| {
+            let d = i128::from(*x) - i128::from(y);
+            d * d
+        })
+        .sum();
+    let speed: i128 = p
+        .velocity
+        .iter()
+        .map(|x| i128::from(*x) * i128::from(*x))
+        .sum();
+    sq <= 2500i128 * 2500 && speed <= 300i128 * 300
+}
+fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)]) -> Option<Pending> {
+    if requests.is_empty() || requests.len() > MAX_VISITS {
+        return None;
+    }
+    let mut flight = initial.clone();
+    let start = flight.digest();
+    let mut commands = vec![];
+    let mut trace = vec![flight.pose().ok()?.position];
+    let mut visits = vec![];
+    let mut candidate_ticks = 0usize;
+    for &(i, dwell) in requests {
+        let goal = a.destinations().get(i)?;
+        if !near(flight.pose().ok()?, goal.position) {
+            let contract = MissionContract {
+                atlas: a.identity(),
+                start_digest: flight.digest(),
+                clearance: 1024,
+                waypoint_tolerance: 2500,
+                max_arrival_speed: 300,
+            };
+            let m = compile_atlas_mission(a, &flight.snapshot(), &goal.id, contract).ok()?;
+            verify_atlas_mission(a, &flight.snapshot(), &m).ok()?;
+            candidate_ticks = candidate_ticks.checked_add(m.candidate_ticks)?;
+            if candidate_ticks > 500_000 {
+                return None;
+            }
+            for c in m.commands {
+                if commands.len() >= MAX_REPLAY_COMMANDS {
+                    return None;
+                }
+                let before = flight.pose().ok()?;
+                let after = warp_core::predict_pose(before, c).ok()?;
+                if !clear(a, before, after) {
+                    return None;
+                }
+                let actual = flight.apply(c).ok()?.after;
+                if actual != after {
+                    return None;
+                }
+                trace.push(actual.position);
+                commands.push(c);
+            }
+            if flight.digest() != m.expected_end_digest {
+                return None;
+            }
+        }
+        // An inspection is completed only after braking to rest and actual dwell.
+        for n in 0..=dwell {
+            if commands.len() >= MAX_REPLAY_COMMANDS {
+                return None;
+            }
+            let before = flight.pose().ok()?;
+            let c = input_command(before, 0, 0, 0, false);
+            let after = warp_core::predict_pose(before, c).ok()?;
+            if !clear(a, before, after)
+                || !near(after, goal.position)
+                || after.velocity != [0; 3]
+                || (n > 0 && before.position != after.position)
+            {
+                return None;
+            }
+            if flight.apply(c).ok()?.after != after {
+                return None;
+            }
+            trace.push(after.position);
+            commands.push(c);
+        }
+        visits.push(Visit {
+            index: i,
+            complete_at: commands.len(),
+        });
+    }
+    Some(Pending {
+        commands,
+        trace,
+        visits,
+        start,
+        end: flight.digest(),
+        candidate_ticks,
+        cursor: 0,
+        expected: start,
+        active: false,
+        done: false,
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_program_begin() -> i32 {
+    if active() || !installed() {
+        return 0;
+    }
+    REQUEST.with(|r| r.borrow_mut().clear());
+    PENDING.with(|p| *p.borrow_mut() = None);
+    1
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_program_add(i: i32, dwell: i32) -> i32 {
+    if active() || i < 0 || i >= wf_atlas_count() || !(1..=480).contains(&dwell) {
+        return 0;
+    }
+    REQUEST.with(|r| {
+        let mut r = r.borrow_mut();
+        if r.len() >= MAX_VISITS {
+            return 0;
+        }
+        r.push((i as usize, dwell as u32));
+        1
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_program_finalize() -> i32 {
+    if active() {
+        return 0;
+    }
+    PENDING.with(|p| *p.borrow_mut() = None);
+    let result = ATLAS.with(|a| {
+        let a = a.borrow();
+        let a = a.as_ref()?;
+        FLIGHT.with(|f| {
+            let f = f.borrow();
+            let f = f.as_ref()?;
+            REQUEST.with(|r| compile(a, f, &r.borrow()))
+        })
+    });
+    PENDING.with(|p| {
+        *p.borrow_mut() = result;
+        i32::from(p.borrow().is_some())
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_plan(i: i32) -> i32 {
+    if wf_atlas_program_begin() != 1 || wf_atlas_program_add(i, 1) != 1 {
+        return 0;
+    }
+    wf_atlas_program_finalize()
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_get(f: i32) -> i64 {
+    PENDING.with(|p| {
+        p.borrow().as_ref().map_or(-1, |p| match f {
+            0 => p.commands.len() as i64,
+            1 => p.start as i64,
+            2 => p.end as i64,
+            3 => p.trace.len() as i64,
+            4 => p.candidate_ticks as i64,
+            5 => p.cursor as i64,
+            6 => i64::from(p.active),
+            7 => i64::from(p.done),
+            8 => p.visits.len() as i64,
+            9 => p
+                .visits
+                .iter()
+                .filter(|v| v.complete_at <= p.cursor)
+                .count() as i64,
+            _ => -1,
+        })
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_waypoint(i: i32, f: i32) -> i64 {
+    PENDING.with(|p| {
+        p.borrow()
+            .as_ref()
+            .and_then(|p| p.trace.get(i as usize))
+            .and_then(|v| v.get(f as usize))
+            .copied()
+            .unwrap_or(i64::MIN)
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_visit(i: i32, f: i32) -> i64 {
+    PENDING.with(|p| {
+        p.borrow()
+            .as_ref()
+            .and_then(|p| {
+                p.visits.get(i as usize).map(|v| match f {
+                    0 => v.index as i64,
+                    1 => v.complete_at as i64,
+                    2 => i64::from(v.complete_at <= p.cursor),
+                    _ => -1,
+                })
+            })
+            .unwrap_or(-1)
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_commit(start: i64, end: i64) -> i32 {
+    PENDING.with(|p| {
+        let mut p = p.borrow_mut();
+        let Some(p) = p.as_mut() else { return 0 };
+        if p.active || p.done || p.cursor != 0 || p.start != start as u64 || p.end != end as u64 {
+            return 0;
+        }
+        let ok = ATLAS.with(|a| {
+            let a = a.borrow();
+            let Some(a) = a.as_ref() else { return false };
+            FLIGHT.with(|f| {
+                let f = f.borrow();
+                let Some(f) = f.as_ref() else { return false };
+                if f.digest() != p.start {
+                    return false;
+                }
+                let mut fork = f.clone();
+                for (i, &c) in p.commands.iter().enumerate() {
+                    let Ok(before) = fork.pose() else {
+                        return false;
+                    };
+                    let Ok(after) = warp_core::predict_pose(before, c) else {
+                        return false;
+                    };
+                    if !clear(a, before, after)
+                        || p.trace.get(i + 1) != Some(&after.position)
+                        || fork.apply(c).is_err()
+                    {
+                        return false;
+                    }
+                }
+                fork.digest() == p.end
+            })
+        });
+        if !ok {
+            return 0;
+        }
+        p.active = true;
+        1
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_step() -> i32 {
+    PENDING.with(|p| {
+        let mut p = p.borrow_mut();
+        let Some(p) = p.as_mut() else { return 0 };
+        if !p.active {
+            return 0;
+        }
+        let Some(c) = p.commands.get(p.cursor).copied() else {
+            return 0;
+        };
+        let r = FLIGHT.with(|f| {
+            let mut f = f.borrow_mut();
+            let f = f.as_mut()?;
+            if f.digest() != p.expected {
+                return None;
+            }
+            let before = f.pose().ok()?;
+            let after = warp_core::predict_pose(before, c).ok()?;
+            if p.trace.get(p.cursor + 1) != Some(&after.position)
+                || !permit(before, after)
+                || !crate::world_program::permit(before, after)
+            {
+                return None;
+            }
+            f.apply(c).ok()
+        });
+        let Some(r) = r else {
+            p.active = false;
+            return 0;
+        };
+        p.expected = r.after_digest;
+        p.cursor += 1;
+        if p.cursor == p.commands.len() {
+            p.active = false;
+            p.done = p.expected == p.end;
+            if !p.done {
+                return 0;
+            }
+        }
+        1
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_cancel() {
+    PENDING.with(|p| {
+        if let Some(p) = p.borrow_mut().as_mut() {
+            p.active = false
+        }
+    });
+    REQUEST.with(|r| r.borrow_mut().clear())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn recovered_pack_admission_is_atomic() {
+        crate::wf_init();
+        let raw = include_bytes!("../../warp-atlas/tests/fixtures/world.wfa");
+        assert_eq!(wf_atlas_load_begin(raw.len() as i32), 1);
+        for (i, b) in raw.iter().enumerate() {
+            assert_eq!(wf_atlas_load_byte(i as i32, *b as i32), 1)
+        }
+        let before = crate::wf_get(10);
+        let result = wf_atlas_install();
+        assert_eq!(crate::wf_get(10), before);
+        if result == 1 {
+            assert!(wf_atlas_count() > 0);
+            assert_eq!(crate::wf_scene_install(1, 0, 0, 0), 0);
+        }
+        assert_eq!(wf_atlas_load_begin(10), 1);
+        assert_eq!(wf_atlas_install(), 0);
+        assert_eq!(crate::wf_get(10), before);
+    }
 }

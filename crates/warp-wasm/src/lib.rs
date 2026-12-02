@@ -1,11 +1,11 @@
 //! Scalar WASM ABI for the source-pinned Rust flight authority. No raw pointers.
 //! All externally visible physical state comes from accepted Flight receipts.
 use std::cell::RefCell;
+pub mod atlas_binding;
+pub mod atlas_runtime;
 mod counterfactual;
 mod macros;
 mod world_program;
-pub mod atlas_binding;
-pub mod atlas_runtime;
 pub use atlas_runtime::*;
 pub use counterfactual::*;
 pub use macros::{compile_repeat, scalar_repeat};
@@ -63,7 +63,9 @@ pub extern "C" fn wf_init() -> i32 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_step(yaw: i32, pitch: i32, speed: i32, boost: i32) -> i32 {
-    if atlas_runtime::active() { return 0; }
+    if atlas_runtime::active() {
+        return 0;
+    }
     if !(-MAX_TURN..=MAX_TURN).contains(&yaw)
         || !(-MAX_TURN..=MAX_TURN).contains(&pitch)
         || !(0..=MAX_TARGET).contains(&speed)
