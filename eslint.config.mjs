@@ -14,6 +14,7 @@ export default tseslint.config(
       ".vercel/**",
       ".nitro/**",
       "node_modules/**",
+      "vendor/omnigenesis/runtime/**",
       "src/routeTree.gen.ts",
     ],
   },
