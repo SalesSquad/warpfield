@@ -1,3 +1,14 @@
+import {
+  DESTINATIONS,
+  validScene,
+  sceneIdentity,
+  validateProgram,
+  opArgs,
+  type SceneConfig,
+  type SceneView,
+  type WorldSnapshot,
+  type SceneObject,
+} from "../world/program.ts";
 import type { PreviewSpec, PreviewTicket, RawLeg, Triple } from "./preview-types.ts";
 
 export type AuthorityPose = {
@@ -19,6 +30,25 @@ export type MotionAuthority = {
 };
 type Abi = {
   wf_init(): number;
+  wf_last_collision(): number;
+  wf_scene_install(seed: number, x: bigint, y: bigint, z: bigint): number;
+  wf_scene_clear(): number;
+  wf_scene_count(): number;
+  wf_scene_get(i: number, f: number): bigint;
+  wf_program_begin(): number;
+  wf_program_op(code: number, a: bigint, b: bigint): number;
+  wf_program_finalize(): number;
+  wf_program_get(f: number): bigint;
+  wf_program_point(i: number, f: number): bigint;
+  wf_program_visit(i: number): bigint;
+  wf_program_commit(start: bigint, end: bigint): number;
+  wf_program_step(): number;
+  wf_program_cancel(): void;
+  wf_snapshot_begin(): number;
+  wf_snapshot_byte(i: number): number;
+  wf_restore_begin(n: number): number;
+  wf_restore_byte(i: number, v: number): number;
+  wf_restore_finish(digest: bigint): number;
   wf_step(yaw: number, pitch: number, speed: number, boost: number): number;
   wf_get(field: number): bigint;
   wf_scale(): number;
@@ -56,6 +86,7 @@ function checkLeg(c: RawLeg) {
 }
 export class FlightAuthority {
   private readonly abi: Abi;
+  private sceneConfig: SceneConfig | null = null;
   constructor(instance: WebAssembly.Instance) {
     this.abi = instance.exports as unknown as Abi;
     if (this.abi.wf_init() !== 1 || this.abi.wf_scale() !== 1024)
@@ -66,6 +97,136 @@ export class FlightAuthority {
     if (!response.ok) throw Error("Rust flight authority asset unavailable");
     const result = await WebAssembly.instantiate(await response.arrayBuffer(), {});
     return new FlightAuthority(result.instance);
+  }
+  installScene(config: SceneConfig | null): SceneView | null {
+    this.cancelProgram();
+    if (config === null) {
+      if (this.abi.wf_scene_clear() !== 1) throw Error("Scene cannot be cleared");
+      this.sceneConfig = null;
+      return null;
+    }
+    if (
+      !validScene(config) ||
+      this.abi.wf_scene_install(config.seed, ...target(config.origin)) !== 1
+    )
+      throw Error("Scene cannot be installed at this position");
+    this.sceneConfig = structuredClone(config);
+    return this.scene();
+  }
+  scene(): SceneView | null {
+    if (!this.sceneConfig) return null;
+    const objects: SceneObject[] = Array.from({ length: this.abi.wf_scene_count() }, (_, i) => {
+      const get = (f: number) => Number(this.abi.wf_scene_get(i, f));
+      const kinds = ["beacon", "station", "gate", "asteroid", "moving-asteroid"] as const;
+      const kind = kinds[get(0)];
+      if (!kind) throw Error("Invalid scene object");
+      return {
+        id: i,
+        kind,
+        name: DESTINATIONS[i]?.name ?? "Asteroid " + (i - 4),
+        position: [get(1), get(2), get(3)],
+        radius: get(4),
+      };
+    });
+    return { config: structuredClone(this.sceneConfig), objects, tick: this.pose().tick };
+  }
+  saveSnapshot(): WorldSnapshot | null {
+    if (!this.sceneConfig) return null;
+    const n = this.abi.wf_snapshot_begin();
+    if (n < 1 || n > 4096) throw Error("Snapshot bound");
+    const bytes = Uint8Array.from({ length: n }, (_, i) => this.abi.wf_snapshot_byte(i));
+    return {
+      schema: "warpfield.world.snapshot.v1",
+      scene: structuredClone(this.sceneConfig),
+      digest: this.pose().digest,
+      bytes: btoa(String.fromCharCode(...bytes)),
+    };
+  }
+  restoreSnapshot(s: WorldSnapshot): boolean {
+    try {
+      if (!validScene(s.scene) || !/^[0-9a-f]{16}$/.test(s.digest) || s.bytes.length > 6000)
+        throw Error("Snapshot metadata");
+      const bytes = atob(s.bytes);
+      if (this.abi.wf_restore_begin(bytes.length) !== 1) throw Error("Snapshot bound");
+      for (let i = 0; i < bytes.length; i++)
+        if (this.abi.wf_restore_byte(i, bytes.charCodeAt(i)) !== 1)
+          throw Error("Snapshot transfer");
+      if (this.abi.wf_restore_finish(BigInt.asIntN(64, BigInt("0x" + s.digest))) !== 1)
+        throw Error("Snapshot digest");
+      this.installScene(s.scene);
+      return true;
+    } catch {
+      this.abi.wf_init();
+      this.sceneConfig = null;
+      return false;
+    }
+  }
+  cancelProgram() {
+    this.abi.wf_program_cancel();
+  }
+  commitProgram(ticket: PreviewTicket) {
+    if (
+      ticket.spec.kind !== "program" ||
+      !this.sceneConfig ||
+      !sceneIdentity(ticket.spec.scene, this.sceneConfig) ||
+      this.abi.wf_program_commit(
+        BigInt.asIntN(64, BigInt("0x" + ticket.start.digest)),
+        BigInt.asIntN(64, BigInt("0x" + ticket.endDigest)),
+      ) !== 1
+    )
+      throw Error("World program is stale or rejected");
+  }
+  stepProgram(): AuthorityPose {
+    if (this.abi.wf_program_step() !== 1) throw Error("World program rejected or diverged");
+    return this.pose();
+  }
+  private programPreview(
+    id: string,
+    spec: Extract<PreviewSpec, { kind: "program" }>,
+  ): PreviewTicket {
+    if (!this.sceneConfig || !sceneIdentity(this.sceneConfig, spec.scene))
+      throw Error("World revision changed");
+    const now = performance.now(),
+      a = this.abi,
+      start = this.pose(),
+      ops = validateProgram(spec.ops);
+    try {
+      if (a.wf_program_begin() !== 1) throw Error("World program unavailable");
+      for (let i = 0; i < ops.length; i++)
+        if (a.wf_program_op(...opArgs(ops[i])) !== 1)
+          throw Error("No verified route for operation " + (i + 1) + " (" + ops[i].op + ")");
+      if (a.wf_program_finalize() !== 1)
+        throw Error("Independent authority replay rejected the program");
+      if (this.pose().digest !== start.digest)
+        throw Error("Program preview mutated live authority");
+      const get = (f: number) => Number(a.wf_program_get(f));
+      const points: Triple[] = Array.from(
+        { length: get(3) },
+        (_, i) => [0, 1, 2].map((f) => Number(a.wf_program_point(i, f))) as Triple,
+      );
+      return {
+        id,
+        spec: { kind: "program", scene: structuredClone(spec.scene), ops },
+        start,
+        endDigest: hex(a.wf_program_get(2)),
+        endFields: Array.from({ length: 10 }, (_, i) => get(i + 10)),
+        points,
+        ticks: get(0),
+        program: {
+          work: get(1),
+          effort: get(4),
+          runs: get(5),
+          compiledTicks: get(6),
+          detours: get(7),
+          visits: Array.from({ length: get(8) }, (_, i) => Number(a.wf_program_visit(i))),
+          clearance: get(21),
+        },
+        milliseconds: performance.now() - now,
+      };
+    } catch (e) {
+      this.cancelProgram();
+      throw e;
+    }
   }
   pose(): AuthorityPose {
     const get = (n: number) => Number(this.abi.wf_get(n));
@@ -91,8 +252,10 @@ export class FlightAuthority {
         Math.round((speed * 1024) / 60),
         Number(boost),
       ) !== 1
-    )
+    ) {
+      if (this.abi.wf_last_collision() === 1) return this.pose();
       throw Error("Rust authority rejected flight command");
+    }
     return this.pose();
   }
   stepRaw(c: RawLeg): AuthorityPose {
@@ -112,6 +275,8 @@ export class FlightAuthority {
     return this.pose();
   }
   preview(id: string, spec: PreviewSpec): PreviewTicket {
+    this.cancelProgram();
+    if (spec.kind === "program") return this.programPreview(id, spec);
     const now = performance.now(),
       a = this.abi,
       start = this.pose(),

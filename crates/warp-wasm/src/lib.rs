@@ -59,6 +59,7 @@ pub extern "C" fn wf_init() -> i32 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_step(yaw: i32, pitch: i32, speed: i32, boost: i32) -> i32 {
+    world_program::clear_blocked();
     if !(-MAX_TURN..=MAX_TURN).contains(&yaw)
         || !(-MAX_TURN..=MAX_TURN).contains(&pitch)
         || !(0..=MAX_TARGET).contains(&speed)

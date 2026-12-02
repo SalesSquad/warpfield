@@ -1,0 +1,133 @@
+{
+  "schema": "warpfield.v7.ops-training.v1",
+  "sourceSha": "196f1ec9d95084d64d5a44c319b73757b1f35887",
+  "parameterCount": 131369,
+  "stepsEach": 800,
+  "trainFamilies": 112,
+  "smallRows": 112,
+  "largeRows": 1120,
+  "testFamilies": 72,
+  "testSha256": "b454744fad1ce2691964cafa75f5e82d1b66c22d2a8fb7fd25eeddd2a7dafd45",
+  "validationSha256": "12979883cb4c1ab2c8772711fe967f9e1a2c3bacacac1da66b24a9a9fe9c1dca",
+  "results": {
+    "small": {
+      "trainRows": 112,
+      "validation": {
+        "count": 336,
+        "correct": 336,
+        "accuracy": 1.0,
+        "wrongClearance": 0,
+        "mustAbstain": 36,
+        "perLanguage": {
+          "en": 1.0,
+          "fi": 1.0,
+          "sv": 1.0,
+          "de": 1.0
+        }
+      },
+      "test": {
+        "count": 288,
+        "correct": 202,
+        "accuracy": 0.7013888888888888,
+        "wrongClearance": 12,
+        "mustAbstain": 32,
+        "perLanguage": {
+          "en": 0.6388888888888888,
+          "fi": 0.6805555555555556,
+          "sv": 0.6666666666666666,
+          "de": 0.8194444444444444
+        }
+      },
+      "artifactBytes": 131424,
+      "artifactSha256": "603dca4b17412536206ea6f4ed68a1385f4e86c1d72f73834a715e3b6970d6d4",
+      "seconds": 1.0090677080006571
+    },
+    "small_nearest": {
+      "count": 288,
+      "correct": 181,
+      "accuracy": 0.6284722222222222,
+      "wrongClearance": 15,
+      "mustAbstain": 32,
+      "perLanguage": {
+        "en": 0.5833333333333334,
+        "fi": 0.5972222222222222,
+        "sv": 0.6527777777777778,
+        "de": 0.6805555555555556
+      }
+    },
+    "small_ridge": {
+      "count": 288,
+      "correct": 184,
+      "accuracy": 0.6388888888888888,
+      "wrongClearance": 16,
+      "mustAbstain": 32,
+      "perLanguage": {
+        "en": 0.6388888888888888,
+        "fi": 0.5694444444444444,
+        "sv": 0.5833333333333334,
+        "de": 0.7638888888888888
+      }
+    },
+    "large": {
+      "trainRows": 1120,
+      "validation": {
+        "count": 336,
+        "correct": 336,
+        "accuracy": 1.0,
+        "wrongClearance": 0,
+        "mustAbstain": 36,
+        "perLanguage": {
+          "en": 1.0,
+          "fi": 1.0,
+          "sv": 1.0,
+          "de": 1.0
+        }
+      },
+      "test": {
+        "count": 288,
+        "correct": 196,
+        "accuracy": 0.6805555555555556,
+        "wrongClearance": 15,
+        "mustAbstain": 32,
+        "perLanguage": {
+          "en": 0.6111111111111112,
+          "fi": 0.6944444444444444,
+          "sv": 0.625,
+          "de": 0.7916666666666666
+        }
+      },
+      "artifactBytes": 131424,
+      "artifactSha256": "fdfecc153fb5f416d8e37cfc7c38cb55da5ce22ab2e25178162500422e71d5b4",
+      "seconds": 1.1046673329983605
+    },
+    "large_nearest": {
+      "count": 288,
+      "correct": 183,
+      "accuracy": 0.6354166666666666,
+      "wrongClearance": 16,
+      "mustAbstain": 32,
+      "perLanguage": {
+        "en": 0.625,
+        "fi": 0.5972222222222222,
+        "sv": 0.5972222222222222,
+        "de": 0.7222222222222222
+      }
+    },
+    "large_ridge": {
+      "count": 288,
+      "correct": 186,
+      "accuracy": 0.6458333333333334,
+      "wrongClearance": 16,
+      "mustAbstain": 32,
+      "perLanguage": {
+        "en": 0.625,
+        "fi": 0.5694444444444444,
+        "sv": 0.5555555555555556,
+        "de": 0.8333333333333334
+      }
+    }
+  },
+  "selected": "small",
+  "seconds": 2.7455066250113305,
+  "qualification": "Own weights only, agent-authored heldout lexical families; not independent human data. 10x row arms share roots; no claim of 10x more knowledge."
+}

@@ -24,6 +24,14 @@ import {
 } from "@/agent/protocol";
 import { AgentSheet } from "./AgentSheet";
 import { PlanSheet } from "./PlanSheet";
+import {
+  loadWorld,
+  saveWorld,
+  retainSkill,
+  DESTINATIONS,
+  type SceneConfig,
+  type SceneView,
+} from "@/lib/world/program";
 import type {
   PreviewSpec,
   PreviewTicket,
@@ -61,6 +69,9 @@ type Engine = {
   getPose: () => { yaw: number; pitch: number; warp: number };
   getAuthority: () => AuthorityPose;
   setPlanPaused: (on: boolean) => void;
+  getScene: () => SceneView | null;
+  setScene: (config: SceneConfig | null) => SceneView | null;
+  saveWorldState: () => void;
   previewPlan: (spec: PreviewSpec) => PreviewTicket;
   confirmPlan: (id: string) => Promise<ExactMissionReceipt>;
   getHeading: () => number;
@@ -157,6 +168,8 @@ export function Warpfield() {
   const [chartOpen, setChartOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   const [planOpen, setPlanOpen] = useState(false);
+  const [worldView, setWorldView] = useState<SceneView | null>(null);
+  const [planMode, setPlanMode] = useState<"language" | "goal" | "world">("language");
   const [planPrior, setPlanPrior] = useState([1, 1, 0, 1, 0, 2]);
   const closePlan = useCallback(() => {
     engineRef.current?.setPlanPaused(false);
@@ -209,9 +222,10 @@ export function Warpfield() {
       if (dt <= 0) return;
       const grew = book.recordAuthority(dt, engine.getAuthority().position);
       if (grew && chartOpenRef.current) setChartRev((n) => n + 1);
-      if (book.dirty && now - saveAt > 2500) {
+      if (now - saveAt > 2500) {
         saveAt = now;
-        book.save();
+        if (book.dirty) book.save();
+        engine.saveWorldState();
       }
     };
 
@@ -221,6 +235,9 @@ export function Warpfield() {
       try {
         const authority = await FlightAuthority.load(authorityUrl);
         if (dead) return;
+        const world = loadWorld();
+        if (world && !authority.restoreSnapshot(world)) saveWorld(null);
+        setWorldView(authority.scene());
         const engine = new WarpEngine(canvas, {
           authority,
           stage,
@@ -236,6 +253,7 @@ export function Warpfield() {
           },
         });
         engineRef.current = engine;
+        stage.dataset.worldActive = String(Boolean(authority.scene()));
         engine.setInputPaused(overlayRef.current);
         engine.start();
         setReady(true);
@@ -605,6 +623,9 @@ export function Warpfield() {
   return (
     <div className="stage" ref={stageRef}>
       <canvas ref={canvasRef} aria-hidden="true" />
+      <p className="world-hazard-warning" role="status">
+        Obstacle ahead · movement held by world authority
+      </p>
       <div className="reticle" aria-hidden="true">
         <span />
         <span />
@@ -658,10 +679,31 @@ export function Warpfield() {
                   2,
                 ]);
                 engine.setPlanPaused(true);
+                setWorldView(engine.getScene());
+                setPlanMode("language");
                 setPlanOpen(true);
               }}
             >
               Plan
+            </button>
+            <button
+              type="button"
+              className="text-btn"
+              disabled={!ready}
+              onClick={() => {
+                const engine = engineRef.current;
+                if (!engine) return;
+                setChartOpen(false);
+                setAgentOpen(false);
+                setComposer(false);
+                setHintOn(false);
+                engine.setPlanPaused(true);
+                setWorldView(engine.getScene());
+                setPlanMode("world");
+                setPlanOpen(true);
+              }}
+            >
+              World
             </button>
             <button
               type="button"
@@ -790,6 +832,15 @@ export function Warpfield() {
       ) : null}
       {planOpen ? (
         <PlanSheet
+          initialMode={planMode}
+          world={worldView}
+          onWorldChange={(config) => {
+            const engine = engineRef.current;
+            if (!engine) throw Error("Ship not ready");
+            const v = engine.setScene(config);
+            setWorldView(v);
+            return v;
+          }}
           prior={planPrior}
           pose={() => {
             const engine = engineRef.current;
@@ -802,15 +853,33 @@ export function Warpfield() {
             return engine.previewPlan(spec);
           }}
           onClose={closePlan}
-          onConfirm={(id) => {
+          onConfirm={(ticket, skillName) => {
             const engine = engineRef.current;
             if (!engine) throw Error("Ship not ready");
-            const done = engine.confirmPlan(id);
+            const done = engine.confirmPlan(ticket.id);
             setPlanOpen(false);
             setSector("Confirmed flight");
             setLine("Executing the approved exact plan.");
             setTxOn(true);
             void done.then((receipt) => {
+              if (receipt.status === "completed" && ticket.spec.kind === "program") {
+                const flight = recorderRef.current;
+                if (flight) {
+                  flight.recordAuthority(0, engine.getAuthority().position);
+                  // The final visited destination is grounded by the verified program.
+                  const last = ticket.program?.visits.at(-1);
+                  if (last !== undefined)
+                    flight.dropPlace(
+                      DESTINATIONS[last].name,
+                      "Verified mission",
+                      engine.getMood(),
+                      engine.getAuthority().position,
+                    );
+                  flight.save();
+                }
+                if (skillName?.trim()) retainSkill(skillName, ticket, receipt);
+                engine.saveWorldState();
+              }
               setSector(
                 receipt.status === "completed" ? "Flight verified" : "Flight " + receipt.status,
               );

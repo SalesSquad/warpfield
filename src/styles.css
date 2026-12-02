@@ -786,3 +786,61 @@
   color: #ffb8a8;
   font-size: 13px;
 }
+
+.world-atlas {
+  width: 100%;
+  border: 1px solid rgba(139, 214, 255, 0.25);
+  border-radius: 8px;
+  display: block;
+}
+.world-scene-header {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.world-scene-header .ctrl {
+  flex: 1;
+  min-width: 100px;
+}
+.world-template-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.world-template-row .text-btn {
+  font-size: 12px;
+}
+.world-program-proof {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #09121f;
+  padding: 8px;
+  border-radius: 6px;
+  color: #b9e8d9;
+  font-size: 12px;
+}
+.world-hazard-warning {
+  display: none;
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: 90%;
+  color: #ffc0a6;
+  text-align: center;
+  padding: 8px 12px;
+  border: 1px solid #b87555;
+  border-radius: 8px;
+  background: #1a1522;
+  font-size: 13px;
+  pointer-events: none;
+}
+.stage[data-flight-blocked="true"] .world-hazard-warning {
+  display: block;
+}
+.top-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}

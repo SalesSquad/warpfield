@@ -517,6 +517,9 @@ pub(crate) fn world_reset() {
     BLOCKED.with(|r| *r.borrow_mut() = false);
     SNAPSHOT.with(|r| r.borrow_mut().clear())
 }
+pub(crate) fn clear_blocked() {
+    BLOCKED.with(|r| *r.borrow_mut() = false);
+}
 pub(crate) fn permit(p: Pose, q: Pose) -> bool {
     let clear = SCENE.with(|s| s.borrow().is_none_or(|v| v.clear(p, q, 1024)));
     BLOCKED.with(|r| *r.borrow_mut() = !clear);

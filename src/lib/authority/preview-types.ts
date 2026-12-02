@@ -1,4 +1,5 @@
 import type { AuthorityPose } from "./runtime.ts";
+import type { SceneConfig, MissionOp, ProgramEvidence } from "../world/program.ts";
 
 export type Triple = [number, number, number];
 export type RawLeg = {
@@ -9,7 +10,10 @@ export type RawLeg = {
   ticks: number;
   mood: "amber" | "ice" | "violet";
 };
-export type PreviewSpec = { kind: "controls"; legs: RawLeg[] } | { kind: "goal"; target: Triple };
+export type PreviewSpec =
+  | { kind: "controls"; legs: RawLeg[] }
+  | { kind: "goal"; target: Triple }
+  | { kind: "program"; scene: SceneConfig; ops: MissionOp[] };
 export type PreviewTicket = {
   id: string;
   spec: PreviewSpec;
@@ -20,6 +24,7 @@ export type PreviewTicket = {
   ticks: number;
   goal?: { index: number; work: number; lowerBound: number };
   milliseconds: number;
+  program?: ProgramEvidence;
 };
 export type ExactMissionReceipt = {
   status: "completed" | "interrupted" | "diverged";

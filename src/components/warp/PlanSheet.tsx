@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SubwordPlanner } from "@/lib/neural/subword";
 import modelUrl from "@/lib/neural/v6-random.bin?url";
+import { OperationModel } from "@/lib/world/semantic";
+import opsUrl from "@/lib/world/operations.bin?url";
 import {
   decodeLegs,
   type PreviewSpec,
@@ -8,11 +10,23 @@ import {
   type Triple,
 } from "@/lib/authority/preview-types";
 import type { AuthorityPose } from "@/lib/authority/runtime";
+import {
+  DEFAULT_PROGRAM,
+  DESTINATIONS,
+  parseProgram,
+  formatProgram,
+  loadSkills,
+  type SceneConfig,
+  type SceneView,
+} from "@/lib/world/program";
 type Props = {
   pose: () => AuthorityPose;
   prior: number[];
+  initialMode: "language" | "goal" | "world";
+  world: SceneView | null;
+  onWorldChange: (config: SceneConfig | null) => SceneView | null;
   onPreview: (spec: PreviewSpec) => PreviewTicket;
-  onConfirm: (id: string) => void;
+  onConfirm: (ticket: PreviewTicket, skillName?: string) => void;
   onClose: () => void;
 };
 let modelPromise: Promise<SubwordPlanner> | null = null;
@@ -28,6 +42,20 @@ function model() {
         throw e;
       });
   return modelPromise;
+}
+let opsPromise: Promise<OperationModel> | null = null;
+function operations() {
+  if (!opsPromise)
+    opsPromise = fetch(opsUrl)
+      .then(async (r) => {
+        if (!r.ok) throw Error("Local operation model unavailable");
+        return new OperationModel(await r.arrayBuffer());
+      })
+      .catch((e) => {
+        opsPromise = null;
+        throw e;
+      });
+  return opsPromise;
 }
 function PathPreview({ ticket }: { ticket: PreviewTicket }) {
   const first = ticket.points[0],
@@ -68,8 +96,88 @@ function PathPreview({ ticket }: { ticket: PreviewTicket }) {
     </svg>
   );
 }
-export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props) {
-  const [mode, setMode] = useState<"language" | "goal">("language");
+function WorldAtlas({
+  world,
+  ship,
+  ticket,
+}: {
+  world: SceneView;
+  ship: Triple;
+  ticket: PreviewTicket | null;
+}) {
+  const origin = world.config.origin,
+    scale = 0.00022;
+  const xy = (p: Triple) => [160 + (p[0] - origin[0]) * scale, 113 + (p[2] - origin[2]) * scale];
+  const [sx, sy] = xy(ship);
+  return (
+    <svg
+      className="world-atlas"
+      viewBox="0 0 320 226"
+      role="img"
+      aria-label="Persistent three-dimensional world projected onto X Z plane"
+    >
+      <defs>
+        <pattern id="world-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0H0V32" fill="none" stroke="#7193ac" strokeOpacity=".17" />
+        </pattern>
+      </defs>
+      <rect width="320" height="226" rx="8" fill="#09121f" />
+      <rect width="320" height="226" fill="url(#world-grid)" />
+      {world.objects.map((o) => {
+        const [x, y] = xy(o.position);
+        const hazard = o.kind.includes("asteroid");
+        return (
+          <g key={o.id}>
+            <circle
+              cx={x}
+              cy={y}
+              r={Math.max(3, o.radius * scale)}
+              fill={hazard ? "#ef8b771b" : "#83dbff22"}
+              stroke={hazard ? "#df8a7c" : "#9de2ff"}
+              strokeDasharray={o.kind === "moving-asteroid" ? "3 2" : undefined}
+            />
+            {!hazard ? (
+              <text x={x + 8} y={y - 5} fill="#d0e4ef" fontSize="9">
+                {o.name}
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
+      {ticket && ticket.spec.kind === "program" ? (
+        <polyline
+          points={ticket.points.map((p) => xy(p).join(",")).join(" ")}
+          fill="none"
+          stroke="#96f4d0"
+          strokeWidth="1.7"
+        />
+      ) : null}
+      <circle cx={sx} cy={sy} r="4" fill="white" />
+      <text x="10" y="214" fontSize="9" fill="#a9bdce">
+        World {world.config.seed} · X/Z projection · tick {world.tick}
+      </text>
+    </svg>
+  );
+}
+export function PlanSheet({
+  pose,
+  prior,
+  initialMode,
+  world,
+  onWorldChange,
+  onPreview,
+  onConfirm,
+  onClose,
+}: Props) {
+  const [mode, setMode] = useState<"language" | "goal" | "world">(initialMode);
+  const [program, setProgram] = useState(DEFAULT_PROGRAM);
+  const [worldInput, setWorldInput] = useState<"typed" | "neural">("typed");
+  const [instructions, setInstructions] = useState(
+    "keep 2 clearance\nchoose quickest route\nfly to aurora\nwait 1 seconds\nreturn home",
+  );
+  const [seed, setSeed] = useState(String(world?.config.seed ?? 0));
+  const [skillName, setSkillName] = useState("Aurora survey");
+  const [skills] = useState(() => loadSkills());
   const [lang, setLang] = useState("en");
   const [wish, setWish] = useState("turn left, climb, ice blue, for 2 seconds");
   const [legs, setLegs] = useState("one");
@@ -126,6 +234,18 @@ export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props)
         );
         if (pred.confidence?.length) setConfidence(Math.min(...pred.confidence));
         spec = { kind: "controls", legs: decodeLegs(pred.actions, kind) };
+      } else if (mode === "world") {
+        if (!world) throw Error("Create a world first");
+        let ops;
+        if (worldInput === "neural") {
+          const m = await operations();
+          if (g !== generation.current) return;
+          const proposed = m.propose(instructions);
+          ops = proposed.ops;
+          setConfidence(Math.min(...proposed.confidences));
+          setProgram(formatProgram(ops));
+        } else ops = parseProgram(program);
+        spec = { kind: "program", scene: world.config, ops };
       } else {
         const numbers = offset.map((s) => (s.trim() === "" ? NaN : Number(s)));
         if (!numbers.every((v) => Number.isFinite(v) && Math.abs(v) <= 1000))
@@ -163,7 +283,7 @@ export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props)
         <header className="chart-head">
           <div>
             <h2>Flight plan</h2>
-            <p>V6 · local counterfactual navigation</p>
+            <p>V7 · exact mission compiler</p>
           </div>
           <button
             type="button"
@@ -192,6 +312,7 @@ export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props)
             >
               <option value="language">Local neural plan</option>
               <option value="goal">Exact 3D goal search</option>
+              <option value="world">World mission</option>
             </select>
           </label>
           {mode === "language" ? (
@@ -240,6 +361,182 @@ export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props)
                 />
               </label>
             </>
+          ) : mode === "world" ? (
+            <>
+              <div className="world-scene-header">
+                <label className="ctrl">
+                  <span className="ctrl-label">World seed</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="4294967295"
+                    value={seed}
+                    onChange={(e) => {
+                      invalidate();
+                      setSeed(e.target.value);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    invalidate();
+                    try {
+                      const n = Number(seed);
+                      if (!/^\d+$/.test(seed) || !Number.isInteger(n) || n < 0 || n > 0xffffffff)
+                        throw Error("Invalid world seed");
+                      onWorldChange({
+                        schema: "warpfield.scene.v1",
+                        seed: n,
+                        origin: pose().position,
+                      });
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : "World unavailable");
+                    }
+                  }}
+                >
+                  {world ? "New world" : "Create world"}
+                </button>
+                {world ? (
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => {
+                      invalidate();
+                      try {
+                        onWorldChange(null);
+                      } catch (e) {
+                        setError(String(e));
+                      }
+                    }}
+                  >
+                    Leave world
+                  </button>
+                ) : null}
+              </div>
+              {world ? <WorldAtlas world={world} ship={pose().position} ticket={preview} /> : null}
+              <div className="world-template-row">
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    invalidate();
+                    setWorldInput("typed");
+                    setProgram(DEFAULT_PROGRAM);
+                    setSkillName("Aurora survey");
+                  }}
+                >
+                  Station survey
+                </button>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    invalidate();
+                    setWorldInput("typed");
+                    setProgram("AVOID 2\nOPTIMIZE time\nTRANSIT frost\nRETURN");
+                    setSkillName("Gate circuit");
+                  }}
+                >
+                  Gate circuit
+                </button>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => {
+                    invalidate();
+                    setWorldInput("typed");
+                    setProgram("AVOID 2\nMAINTAIN 40 2\nRETURN");
+                    setSkillName("Altitude hold");
+                  }}
+                >
+                  Altitude hold
+                </button>
+              </div>
+              {skills.length ? (
+                <label className="ctrl">
+                  <span className="ctrl-label">Verified reusable skills</span>
+                  <select
+                    defaultValue=""
+                    onChange={(e) => {
+                      const s = skills.find((s) => s.name === e.target.value);
+                      if (s) {
+                        invalidate();
+                        setWorldInput("typed");
+                        setProgram(formatProgram(s.ops));
+                        setSkillName(s.name);
+                      }
+                    }}
+                  >
+                    <option value="">Choose a saved skill</option>
+                    {skills.map((s) => (
+                      <option key={s.name} value={s.name}>
+                        {s.name} · {s.uses} verified
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <label className="ctrl">
+                <span className="ctrl-label">Mission input</span>
+                <select
+                  value={worldInput}
+                  onChange={(e) => {
+                    invalidate();
+                    setWorldInput(e.target.value as typeof worldInput);
+                  }}
+                >
+                  <option value="typed">Exact typed program</option>
+                  <option value="neural">Local neural instructions (EN/FI/SV/DE)</option>
+                </select>
+              </label>
+              {worldInput === "neural" ? (
+                <label className="ctrl">
+                  <span className="ctrl-label">One instruction per line</span>
+                  <textarea
+                    rows={5}
+                    className="agent-command"
+                    maxLength={2048}
+                    value={instructions}
+                    aria-label="Natural language mission"
+                    onChange={(e) => {
+                      invalidate();
+                      setInstructions(e.target.value);
+                    }}
+                  />
+                </label>
+              ) : (
+                <label className="ctrl">
+                  <span className="ctrl-label">Mission program</span>
+                  <textarea
+                    rows={5}
+                    className="agent-command"
+                    maxLength={2048}
+                    value={program}
+                    onChange={(e) => {
+                      invalidate();
+                      setProgram(e.target.value);
+                    }}
+                    aria-label="Mission program"
+                  />
+                </label>
+              )}
+              <p className="chart-empty">
+                NAVIGATE home/aurora/ember/frost/silver; AVOID units; MAINTAIN altitude seconds;
+                OPTIMIZE time/effort; WAIT seconds; RETURN; TRANSIT frost/silver. Gates are linked
+                physical routes, not teleportation. Effort is a simulation cost proxy.
+              </p>
+              <label className="ctrl">
+                <span className="ctrl-label">Save verified skill as (optional)</span>
+                <input
+                  className="agent-command"
+                  value={skillName}
+                  maxLength={60}
+                  onChange={(e) => setSkillName(e.target.value)}
+                />
+              </label>
+            </>
           ) : (
             <div className="flight-plan-grid flight-plan-three">
               {offset.map((v, i) => (
@@ -275,6 +572,24 @@ export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props)
               {preview.ticks} ticks · {(preview.ticks / 60).toFixed(2)} s · calculation{" "}
               {preview.milliseconds.toFixed(2)} ms
             </p>
+            {preview.program ? (
+              <div>
+                <p>
+                  {preview.program.detours} detour waypoints · {preview.program.runs} reusable
+                  control runs · {preview.program.compiledTicks} compiled ticks ·{" "}
+                  {preview.program.work} search ticks
+                </p>
+                <p>
+                  Verified visits:{" "}
+                  {preview.program.visits.map((id) => DESTINATIONS[id].name).join(" → ") ||
+                    "Stationary hold"}{" "}
+                  · clearance {preview.program.clearance / 1024} units
+                </p>
+                <pre className="world-program-proof">
+                  {preview.spec.kind === "program" ? formatProgram(preview.spec.ops) : ""}
+                </pre>
+              </div>
+            ) : null}
             {preview.goal ? (
               <p>
                 Controller {preview.goal.index} · {preview.goal.work} speculative ticks · lower
@@ -307,7 +622,7 @@ export function PlanSheet({ pose, prior, onPreview, onConfirm, onClose }: Props)
               className="log-btn"
               onClick={() => {
                 try {
-                  onConfirm(preview.id);
+                  onConfirm(preview, mode === "world" ? skillName : undefined);
                 } catch (err) {
                   setError(err instanceof Error ? err.message : "Confirmation failed");
                   setPreview(null);

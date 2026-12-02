@@ -19,7 +19,10 @@ export class MissionController {
   }
   pause(on: boolean) {
     if (on) this.interrupt("Preview opened");
-    else this.pending = null;
+    else {
+      this.pending = null;
+      this.authority.cancelProgram();
+    }
     this.paused = on;
   }
   preview(spec: PreviewSpec): PreviewTicket {
@@ -41,6 +44,7 @@ export class MissionController {
       this.authority.pose().digest !== ticket.start.digest
     )
       throw Error("Preview is stale; generate it again");
+    if (ticket.spec.kind === "program") this.authority.commitProgram(ticket);
     this.pending = null;
     this.paused = false;
     return new Promise((resolve) => {
@@ -53,7 +57,15 @@ export class MissionController {
     if (!r) return null;
     const spec = r.ticket.spec;
     let pose: AuthorityPose;
-    if (spec.kind === "goal") pose = this.authority.stepGoal(spec.target, r.ticket.goal!.index);
+    if (spec.kind === "program") {
+      try {
+        pose = this.authority.stepProgram();
+      } catch (err) {
+        this.finish("diverged", err instanceof Error ? err.message : "Program rejected");
+        return this.authority.pose();
+      }
+    } else if (spec.kind === "goal")
+      pose = this.authority.stepGoal(spec.target, r.ticket.goal!.index);
     else {
       const leg = spec.legs[r.leg];
       pose = this.authority.stepRaw(leg);
@@ -71,12 +83,14 @@ export class MissionController {
   interrupt(reason: string) {
     this.pending = null;
     if (this.running) this.finish("interrupted", reason);
+    this.authority.cancelProgram();
   }
   private finish(status: ExactMissionReceipt["status"], reason?: string) {
     const r = this.running;
     if (!r) return;
     const actualDigest = this.authority.pose().digest;
     this.running = null;
+    this.authority.cancelProgram();
     r.resolve({
       status: status === "completed" && actualDigest !== r.ticket.endDigest ? "diverged" : status,
       id: r.ticket.id,

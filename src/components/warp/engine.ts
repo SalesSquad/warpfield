@@ -19,6 +19,8 @@ import {
 } from "three";
 import { FlightAuthority, type AuthorityPose } from "../../lib/authority/runtime";
 import { MissionController } from "../../lib/authority/mission";
+import { WorldRender } from "./world-render";
+import { saveWorld, type SceneConfig, type SceneView } from "../../lib/world/program";
 import type {
   PreviewSpec,
   PreviewTicket,
@@ -372,11 +374,13 @@ export class WarpEngine {
   private mood = 0;
   private moodTarget = 0;
   private readonly authority: FlightAuthority;
+  private readonly landmarks = new WorldRender();
   private readonly missions: MissionController;
   private readonly onError?: (message: string) => void;
   private authoritativePose: AuthorityPose;
   private readonly autopilot = new AutopilotController(64, () => this.authoritativePose);
   private fixedAccumulator = 0;
+  private pausedFrameDrawn = false;
   private inputPaused = false;
   private hot = false;
   private needsClear = true;
@@ -393,6 +397,8 @@ export class WarpEngine {
     this.missions = new MissionController(this.authority);
     this.onError = opts.onError;
     this.authoritativePose = opts.authority.pose();
+    this.nebulaYaw = this.authoritativePose.heading;
+    this.nebulaPitch = this.authoritativePose.pitch;
     this.canvas = canvas;
     this.stage = opts.stage;
     this.readout = opts.readout;
@@ -411,7 +417,7 @@ export class WarpEngine {
         antialias: false,
         powerPreference: "high-performance",
         stencil: false,
-        depth: false,
+        depth: true,
       });
     } catch (err) {
       opts.onError?.(err instanceof Error ? err.message : "WebGL unavailable");
@@ -613,8 +619,29 @@ export class WarpEngine {
   /** Yields as soon as the pilot steers and resolves with a final motion receipt. */
   setPlanPaused(on: boolean): void {
     this.missions.pause(on);
+    this.pausedFrameDrawn = false;
     this.fixedAccumulator = 0;
     this.setInputPaused(on);
+  }
+
+  getScene(): SceneView | null {
+    return this.authority.scene();
+  }
+  setScene(config: SceneConfig | null): SceneView | null {
+    this.missions.interrupt("World changed");
+    const result = this.authority.installScene(config);
+    this.stage.dataset.worldActive = String(Boolean(result));
+    this.pausedFrameDrawn = false;
+    this.stage.dataset.flightBlocked = "false";
+    this.saveWorldState();
+    return result;
+  }
+  saveWorldState() {
+    try {
+      saveWorld(this.authority.saveSnapshot());
+    } catch {
+      /* local persistence unavailable */
+    }
   }
 
   previewPlan(spec: PreviewSpec): PreviewTicket {
@@ -659,6 +686,8 @@ export class WarpEngine {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.saveWorldState();
+    this.landmarks.dispose();
     this.missions.interrupt("Disposed");
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
@@ -766,7 +795,16 @@ export class WarpEngine {
     if (dt > 0.05) dt = 0.05;
     if (dt <= 0) return;
     const a = performance.now();
-    this.fixedAccumulator = this.missions.paused ? 0 : this.fixedAccumulator + dt;
+    if (this.missions.paused) {
+      this.fixedAccumulator = 0;
+      if (!this.pausedFrameDrawn || this.needsClear) {
+        this.draw();
+        this.pausedFrameDrawn = true;
+      }
+      return;
+    }
+    this.pausedFrameDrawn = false;
+    this.fixedAccumulator += dt;
     try {
       while (this.fixedAccumulator >= 1 / 60) {
         this.step(1 / 60);
@@ -839,6 +877,13 @@ export class WarpEngine {
         boostTarget === 1,
       );
     this.authoritativePose = after;
+    if (after.tick === before.tick) {
+      this.stage.dataset.flightBlocked = "true";
+      this.autopilot.interrupt(elapsed, "Collision prevented movement");
+      this.missions.interrupt("Collision prevented movement");
+      return;
+    }
+    this.stage.dataset.flightBlocked = "false";
     const yaw = Math.atan2(
       Math.sin(after.heading - before.heading),
       Math.cos(after.heading - before.heading),
@@ -996,6 +1041,12 @@ export class WarpEngine {
     }
     this.renderer.render(this.bgScene, this.ortho);
     this.renderer.render(this.world, this.camera);
+    const scene = this.authority.scene();
+    this.landmarks.update(scene, this.authoritativePose);
+    if (scene) {
+      this.renderer.clearDepth();
+      this.renderer.render(this.landmarks.scene, this.camera);
+    }
   }
 
   private inUi(target: EventTarget | null): boolean {
