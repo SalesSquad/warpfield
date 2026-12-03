@@ -6,7 +6,7 @@ The flight writes a chart: the path you flew, sectors whose clearance motion act
 
 Agents fly the same ship through receipt protocol `warpfield.agent.v2`; v1 remains for compatibility. V2 adds request idempotency, rolling spend budgets and final autopilot outcomes. See [AGENT.md](AGENT.md) and `/agent.json`.
 
-Speed, density, and mute are saved too.
+Speed, density, mute, and the optional **Calm** presentation are saved locally. Calm caps visual trails at 20 ms, disables camera roll, boost zoom, and shake, and softens shader boost. The current system reduced-motion preference always takes precedence, including changes while this view is open. Flight speed, control, and authority receipts are unchanged.
 
 ## Deterministic authority candidate
 
