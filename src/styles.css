@@ -596,6 +596,7 @@
 }
 
 .boost-btn,
+.calm-btn,
 .icon-btn {
   display: inline-flex;
   height: 2.75rem;
@@ -616,7 +617,8 @@
     border-color 160ms ease;
 }
 
-.boost-btn {
+.boost-btn,
+.calm-btn {
   padding-inline: 1rem;
 }
 
@@ -631,17 +633,20 @@
 }
 
 .boost-btn:hover,
+.calm-btn:hover,
 .icon-btn:hover {
   border-color: color-mix(in srgb, var(--color-fg) 32%, transparent);
 }
 
 .boost-btn:focus-visible,
+.calm-btn:focus-visible,
 .icon-btn:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
 .boost-btn[aria-pressed="true"],
+.calm-btn[aria-pressed="true"],
 .stage.is-boost .boost-btn {
   border-color: transparent;
   background: var(--color-accent);
@@ -730,9 +735,17 @@
   }
 }
 
+.stage.is-calm .hint,
+.stage.is-calm .boost-btn,
+.stage.is-calm .calm-btn,
+.stage.is-calm .icon-btn {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hint,
   .boost-btn,
+  .calm-btn,
   .icon-btn {
     transition: none;
   }

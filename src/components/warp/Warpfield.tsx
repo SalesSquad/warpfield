@@ -35,6 +35,7 @@ import { FlightRecorder, type Mood } from "./chart";
 import { starCount } from "./motion";
 
 const KEY = "warpfield-settings-v1";
+const CALM_KEY = "warpfield-calm-visuals-v1";
 
 type Settings = { speed: number; density: number; muted: boolean };
 
@@ -45,6 +46,7 @@ type Engine = {
   setDensity: (n: number) => void;
   setLatchedBoost: (on: boolean) => void;
   setMuted: (on: boolean) => void;
+  setCalmVisuals: (on: boolean) => void;
   setMood: (mood: Mood) => void;
   getMood: () => Mood;
   setAutopilot: (
@@ -145,6 +147,8 @@ export function Warpfield() {
   const [density, setDensity] = useState(DEFAULTS.density);
   const [muted, setMuted] = useState(DEFAULTS.muted);
   const [latched, setLatched] = useState(false);
+  const [calmVisuals, setCalmVisuals] = useState(false);
+  const calmRef = useRef(false);
   const latchedRef = useRef(false);
   const settingsRef = useRef(DEFAULTS);
   const [hintOn, setHintOn] = useState(true);
@@ -182,6 +186,10 @@ export function Warpfield() {
     setSpeed(saved.speed);
     setDensity(saved.density);
     setMuted(saved.muted);
+    try {
+      calmRef.current = localStorage.getItem(CALM_KEY) === "true";
+    } catch { /* private mode */ }
+    setCalmVisuals(calmRef.current);
     const recorder = FlightRecorder.load();
     recorderRef.current = recorder;
     setReady(false);
@@ -195,7 +203,6 @@ export function Warpfield() {
     let raf = 0;
     let last = performance.now();
     let saveAt = 0;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hintTimer = window.setTimeout(() => setHintOn(false), 6800);
 
     const track = (now: number) => {
@@ -229,7 +236,7 @@ export function Warpfield() {
           cruise: saved.speed,
           density: starCount(saved.density),
           muted: saved.muted,
-          reduced,
+          calmVisuals: calmRef.current,
           onError: (message) => {
             engineRef.current = null;
             setReady(false);
@@ -604,7 +611,7 @@ export function Warpfield() {
   const book = recorderRef.current;
 
   return (
-    <div className="stage" ref={stageRef}>
+    <div className={calmVisuals ? "stage is-calm" : "stage"} ref={stageRef}>
       <canvas ref={canvasRef} aria-hidden="true" />
       <div className="reticle" aria-hidden="true">
         <span />
@@ -750,6 +757,23 @@ export function Warpfield() {
             >
               <Zap aria-hidden="true" />
               Boost
+            </button>
+            <button
+              type="button"
+              className="calm-btn"
+              aria-pressed={calmVisuals}
+              title="Reduce trails, zoom, roll, and shake. System reduced motion stays honored."
+              onClick={() => {
+                const next = !calmRef.current;
+                calmRef.current = next;
+                setCalmVisuals(next);
+                engineRef.current?.setCalmVisuals(next);
+                try {
+                  localStorage.setItem(CALM_KEY, String(next));
+                } catch { /* private mode */ }
+              }}
+            >
+              Calm
             </button>
             <button
               type="button"

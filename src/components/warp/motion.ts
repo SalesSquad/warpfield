@@ -49,3 +49,26 @@ export function shapeAxis(v: number): number {
   const u = (a - dead) / (1 - dead);
   return s * Math.pow(u, 1.38);
 }
+
+export type FlightVisuals = {
+  trail: number;
+  fovKick: number;
+  bank: number;
+  shake: number;
+  shaderBoost: number;
+};
+
+/** Presentation only: simulation speed, authority and input are unchanged. */
+export function flightVisuals(
+  calm: boolean,
+  cruise: number,
+  boost: number,
+  steerX: number,
+  out: FlightVisuals,
+): void {
+  out.trail = calm ? 0.010 + cruise * 0.010 : 0.026 + cruise * 0.030 + boost * 0.072;
+  out.fovKick = calm ? 0 : boost * 14;
+  out.bank = calm ? 0 : -steerX * (0.28 + boost * 0.1);
+  out.shake = !calm && boost > 0.04 ? boost * 0.01 : 0;
+  out.shaderBoost = calm ? boost * 0.15 : boost;
+}

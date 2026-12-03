@@ -24,7 +24,14 @@ import type {
   PreviewTicket,
   ExactMissionReceipt,
 } from "../../lib/authority/preview-types";
-import { clamp, clamp01, integrate, shapeAxis } from "./motion";
+import {
+  clamp,
+  clamp01,
+  flightVisuals,
+  integrate,
+  shapeAxis,
+  type FlightVisuals,
+} from "./motion";
 import { AutopilotController, type AutopilotHandle, type AutopilotReceipt } from "./autopilot";
 
 const MAX = 8000;
@@ -35,7 +42,7 @@ export type WarpOptions = {
   cruise: number;
   density: number;
   muted: boolean;
-  reduced: boolean;
+  calmVisuals: boolean;
   stage: HTMLElement;
   readout: HTMLElement;
   onError?: (message: string) => void;
@@ -315,7 +322,15 @@ export class WarpEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly stage: HTMLElement;
   private readonly readout: HTMLElement;
-  private readonly reduced: boolean;
+  private calmVisuals: boolean;
+  private readonly reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private readonly visuals: FlightVisuals = {
+    trail: 0,
+    fovKick: 0,
+    bank: 0,
+    shake: 0,
+    shaderBoost: 0,
+  };
   private readonly coarse: boolean;
   private readonly audio = new WarpAudio();
   private readonly timer = new Timer();
@@ -396,7 +411,7 @@ export class WarpEngine {
     this.canvas = canvas;
     this.stage = opts.stage;
     this.readout = opts.readout;
-    this.reduced = opts.reduced;
+    this.calmVisuals = opts.calmVisuals;
     this.coarse = window.matchMedia("(pointer: coarse)").matches;
     this.cruise = clamp01(opts.cruise);
     this.cruiseTarget = this.cruise;
@@ -569,6 +584,10 @@ export class WarpEngine {
 
   setLatchedBoost(on: boolean): void {
     this.latched = on;
+  }
+
+  setCalmVisuals(on: boolean): void {
+    this.calmVisuals = on;
   }
 
   setMuted(on: boolean): void {
@@ -864,8 +883,10 @@ export class WarpEngine {
     const cosPitch = Math.cos(pitchUp);
     const sinPitch = Math.sin(pitchUp);
 
-    const trailSeconds =
-      (this.reduced ? 0.014 : 0.026) + cruise * 0.03 + boost * (this.reduced ? 0.018 : 0.072);
+    const calm = this.calmVisuals || this.reduceMotionQuery.matches;
+    const visuals = this.visuals;
+    flightVisuals(calm, cruise, boost, this.steerX, visuals);
+    const trailSeconds = visuals.trail;
 
     const fovTan = this.halfFovTan;
     const aspect = Math.max(this.aspect, 0.5);
@@ -939,19 +960,20 @@ export class WarpEngine {
     this.tailAttr.needsUpdate = true;
     this.pointPos.needsUpdate = true;
 
-    const targetFov = this.baseFov + (this.reduced ? 0 : boost * 14);
-    if (Math.abs(this.camera.fov - targetFov) > 0.03) {
-      this.camera.fov += (targetFov - this.camera.fov) * (1 - Math.exp(-dt * 4));
+    const targetFov = this.baseFov + visuals.fovKick;
+    if (Math.abs(this.camera.fov - targetFov) > (calm ? 0 : 0.03)) {
+      this.camera.fov = calm
+        ? targetFov
+        : this.camera.fov + (targetFov - this.camera.fov) * (1 - Math.exp(-dt * 4));
       this.camera.updateProjectionMatrix();
       this.halfFovTan = Math.tan((this.camera.fov * Math.PI) / 360);
     }
 
-    const targetBank = -this.steerX * (0.28 + boost * 0.1);
-    this.bank += (targetBank - this.bank) * (1 - Math.exp(-dt * 4.5));
+    this.bank = calm ? 0 : this.bank + (visuals.bank - this.bank) * (1 - Math.exp(-dt * 4.5));
     this.camera.rotation.z = this.bank;
 
-    if (!this.reduced && boost > 0.04) {
-      const mag = boost * 0.01;
+    if (visuals.shake > 0) {
+      const mag = visuals.shake;
       const t = this.timer.getElapsed();
       this.camera.position.x = Math.sin(t * 37) * mag;
       this.camera.position.y = Math.sin(t * 29) * mag * 0.6;
@@ -960,15 +982,15 @@ export class WarpEngine {
       this.camera.position.y = 0;
     }
 
-    const fade = (this.reduced ? 0.8 : 0.58) - boost * (this.reduced ? 0.06 : 0.24);
+    const fade = (calm ? 0.8 : 0.58) - boost * (calm ? 0.06 : 0.24);
     this.bgMat.uniforms.uAlpha.value = fade;
     this.bgMat.uniforms.uYaw.value = this.nebulaYaw;
     this.bgMat.uniforms.uPitch.value = this.nebulaPitch;
-    this.bgMat.uniforms.uBoost.value = boost;
+    this.bgMat.uniforms.uBoost.value = visuals.shaderBoost;
     this.bgMat.uniforms.uTime.value = this.timer.getElapsed();
     this.bgMat.uniforms.uMood.value = this.mood;
-    this.streakMat.uniforms.uBoost.value = boost;
-    this.pointMat.uniforms.uBoost.value = boost;
+    this.streakMat.uniforms.uBoost.value = visuals.shaderBoost;
+    this.pointMat.uniforms.uBoost.value = visuals.shaderBoost;
 
     this.audio.update(cruise, boost, dt);
 
