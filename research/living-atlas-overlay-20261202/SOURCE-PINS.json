@@ -1,0 +1,16 @@
+{
+  "schema": "warpfield.atlas.source-continuation.v1",
+  "warpfield": {
+    "repository": "SalesSquad/warpfield",
+    "pullRequest": 1,
+    "lastConversationVerifiedRevision": "9603bfdf39af6c98be6e81f705afb5a6cc9b9e09",
+    "targetFiles": ["crates/warp-core/src/lib.rs", "crates/warp-core/src/flight.rs", "crates/warp-wasm/src/lib.rs", "crates/warp-wasm/src/counterfactual.rs", "src/lib/authority/runtime.ts", "src/lib/authority/mission.ts", "src/components/warp/PlanSheet.tsx"]
+  },
+  "omnigenesis": {
+    "repository": "SalesSquad/savi",
+    "branch": "claude/omnigenesis-20261130",
+    "historicalReportedCheckpoint": "e12ff486cab0595f716d4b92d70b7959c70fb954",
+    "recoveryEntry": "omnigenesis/docs/CURRENT_STATE.md"
+  },
+  "qualification": "Continuation pointers, not freshly fetched source. Latest source and canonical Atlas geometry unavailable due to connector rate limit."
+}

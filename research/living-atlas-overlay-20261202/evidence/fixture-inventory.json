@@ -1,0 +1,83 @@
+{
+  "schema": "warpfield.atlas-inventory.v1",
+  "assetSha256": "7afd5717863be671e89672975195fef45fa6ee663730811f25752776914022e8",
+  "sceneIndex": 0,
+  "activeNodes": 7,
+  "meshNodes": [
+    {
+      "node": 0,
+      "name": "Wall",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh": 0
+    },
+    {
+      "node": 2,
+      "name": "NestedProxy",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        23.0,
+        2.0,
+        -1.0
+      ],
+      "mesh": 0
+    }
+  ],
+  "otherNodes": [
+    {
+      "node": 1,
+      "name": "Parent",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        20.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "node": 3,
+      "name": "Start",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        -8.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "node": 4,
+      "name": "Entry",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        -3.0,
+        0.0,
+        -8.0
+      ]
+    },
+    {
+      "node": 5,
+      "name": "Exit",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        3.0,
+        0.0,
+        -8.0
+      ]
+    },
+    {
+      "node": 6,
+      "name": "Goal",
+      "dynamicOrUnsupported": false,
+      "translationM": [
+        8.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "qualification": "Observed source indices and transform flags only. No authored POI/collider meaning inferred."
+}
