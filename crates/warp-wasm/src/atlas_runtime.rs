@@ -12,7 +12,7 @@ thread_local! {
  static BYTES:RefCell<Vec<u8>>=const{RefCell::new(Vec::new())};
  static PENDING:RefCell<Option<Pending>>=const{RefCell::new(None)};
  static REQUEST:RefCell<Vec<(usize,u32)>>=const{RefCell::new(Vec::new())};
- static CACHE:RefCell<Option<Cache>>=const{RefCell::new(None)};
+ static CACHE:RefCell<SolutionGraph>=const{RefCell::new(SolutionGraph::new())};
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Visit {
@@ -43,8 +43,159 @@ struct Cache {
     requests: Vec<(usize, u32)>,
     plan: Pending,
 }
+// Root-scoped prefix trie: one edge per unique visit+dwell suffix. Each
+// edge owns only its own command and trace segment. No hash-only identity,
+// disk import, or authority transfer. Whole-graph eviction is deterministic.
+const GRAPH_NODES: usize = 128;
+const GRAPH_TICKS: usize = 30_000;
+struct Edge {
+    parent: Option<usize>,
+    request: (usize, u32),
+    commands: Vec<FlightCommand>,
+    trace: Vec<[i64; 3]>,
+    visit: Visit,
+}
+struct SolutionGraph {
+    root: Vec<u8>,
+    start: u64,
+    origin: [i64; 3],
+    edges: Vec<Edge>,
+    ticks: usize,
+}
+impl SolutionGraph {
+    const fn new() -> Self {
+        Self {
+            root: Vec::new(),
+            start: 0,
+            origin: [0; 3],
+            edges: Vec::new(),
+            ticks: 0,
+        }
+    }
+    fn bind(&mut self, f: &Flight) -> Option<()> {
+        let root = f.snapshot();
+        if self.root != root || self.start != f.digest() {
+            *self = Self::new();
+            self.root = root;
+            self.start = f.digest();
+            self.origin = f.pose().ok()?.position;
+        }
+        Some(())
+    }
+    fn child(&self, parent: Option<usize>, request: (usize, u32)) -> Option<usize> {
+        self.edges
+            .iter()
+            .position(|e| e.parent == parent && e.request == request)
+    }
+    fn prefix(&self, requests: &[(usize, u32)]) -> Option<Cache> {
+        let mut parent = None;
+        let mut commands = Vec::new();
+        let mut trace = vec![self.origin];
+        let mut visits = Vec::new();
+        for &r in requests {
+            let Some(i) = self.child(parent, r) else {
+                break;
+            };
+            let e = &self.edges[i];
+            commands.extend_from_slice(&e.commands);
+            trace.extend_from_slice(&e.trace);
+            visits.push(e.visit.clone());
+            parent = Some(i);
+        }
+        let last = visits.last()?;
+        let candidate_ticks = last.candidate_ticks;
+        let end = last.digest;
+        let n = visits.len();
+        Some(Cache {
+            root: self.root.clone(),
+            requests: requests[..n].to_vec(),
+            plan: Pending {
+                commands,
+                trace,
+                visits,
+                start: self.start,
+                end,
+                candidate_ticks,
+                reused_candidate_ticks: 0,
+                reused_visits: 0,
+                cursor: 0,
+                expected: self.start,
+                active: false,
+                done: false,
+                cancelled: false,
+            },
+        })
+    }
+    fn insert(&mut self, requests: &[(usize, u32)], p: &Pending) {
+        // Only internal successfully compiled, replay-checked plans reach here.
+        // Preflight shape before any graph mutation.
+        if requests.len() != p.visits.len()
+            || p.start != self.start
+            || p.trace.first() != Some(&self.origin)
+            || p.trace.len() != p.commands.len() + 1
+            || p.commands.len() > GRAPH_TICKS
+            || requests.len() > GRAPH_NODES
+        {
+            return;
+        }
+        let mut previous = 0;
+        for (r, v) in requests.iter().zip(&p.visits) {
+            if r.0 != v.index || v.complete_at <= previous || v.complete_at > p.commands.len() {
+                return;
+            }
+            previous = v.complete_at;
+        }
+        if previous != p.commands.len() {
+            return;
+        }
+        let mut parent = None;
+        let mut prefix = 0;
+        let mut offset = 0;
+        for (&r, v) in requests.iter().zip(&p.visits) {
+            let Some(i) = self.child(parent, r) else {
+                break;
+            };
+            let e = &self.edges[i];
+            if e.visit != *v
+                || e.commands != p.commands[offset..v.complete_at]
+                || e.trace != p.trace[offset + 1..=v.complete_at]
+            {
+                self.edges.clear();
+                self.ticks = 0;
+                prefix = 0;
+                offset = 0;
+                parent = None;
+                break;
+            }
+            prefix += 1;
+            offset = v.complete_at;
+            parent = Some(i);
+        }
+        if self.edges.len() + requests.len() - prefix > GRAPH_NODES
+            || self.ticks + p.commands.len() - offset > GRAPH_TICKS
+        {
+            self.edges.clear();
+            self.ticks = 0;
+            prefix = 0;
+            offset = 0;
+            parent = None;
+        }
+        for (&r, v) in requests[prefix..].iter().zip(&p.visits[prefix..]) {
+            self.edges.push(Edge {
+                parent,
+                request: r,
+                commands: p.commands[offset..v.complete_at].to_vec(),
+                trace: p.trace[offset + 1..=v.complete_at].to_vec(),
+                visit: v.clone(),
+            });
+            self.ticks += v.complete_at - offset;
+            offset = v.complete_at;
+            parent = Some(self.edges.len() - 1);
+        }
+    }
+}
 pub(crate) fn reset() {
-    CACHE.with(|c| *c.borrow_mut() = None);
+    CACHE.with(|c| *c.borrow_mut() = SolutionGraph::new());
     ATLAS.with(|s| *s.borrow_mut() = None);
     BYTES.with(|s| s.borrow_mut().clear());
     PENDING.with(|s| *s.borrow_mut() = None);
@@ -101,7 +252,7 @@ pub extern "C" fn wf_atlas_install() -> i32 {
         return 0;
     }
     ATLAS.with(|x| *x.borrow_mut() = Some(a));
-    CACHE.with(|c| *c.borrow_mut() = None);
+    CACHE.with(|c| *c.borrow_mut() = SolutionGraph::new());
     PENDING.with(|p| *p.borrow_mut() = None);
     REQUEST.with(|r| r.borrow_mut().clear());
     BYTES.with(|b| b.borrow_mut().clear());
@@ -318,19 +469,18 @@ pub extern "C" fn wf_atlas_program_finalize() -> i32 {
                 let requests = r.borrow();
                 CACHE.with(|cache| {
                     let mut cache = cache.borrow_mut();
-                    let plan = compile(a, f, &requests, cache.as_ref()).or_else(|| {
-                        if cache.is_some() {
-                            *cache = None;
+                    cache.bind(f)?;
+                    let prefix = cache.prefix(&requests);
+                    let plan = compile(a, f, &requests, prefix.as_ref()).or_else(|| {
+                        if prefix.is_some() {
+                            cache.edges.clear();
+                            cache.ticks = 0;
                             compile(a, f, &requests, None)
                         } else {
                             None
                         }
                     })?;
-                    *cache = Some(Cache {
-                        root: f.snapshot(),
-                        requests: requests.clone(),
-                        plan: plan.clone(),
-                    });
+                    cache.insert(&requests, &plan);
                     Some(plan)
                 })
             })
@@ -645,5 +795,57 @@ mod cache_abi_tests {
         install();
         preview();
         assert_eq!(wf_atlas_get(10), 0);
+    }
+}
+
+#[cfg(test)]
+mod solution_graph_tests {
+    use super::*;
+    #[test]
+    fn branches_revisit_and_eviction_exact() {
+        let a =
+            Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
+        let f = Flight::new().unwrap();
+        let mut graph = SolutionGraph::new();
+        graph.bind(&f).unwrap();
+        let plans = [
+            vec![(0, 3), (1, 3), (2, 3)],
+            vec![(0, 3), (3, 3), (4, 3)],
+            vec![(5, 3), (6, 3)],
+            vec![(0, 3), (1, 3), (2, 3)],
+        ];
+        for (i, r) in plans.iter().enumerate() {
+            let cold = compile(&a, &f, r, None).unwrap();
+            let warm = compile(&a, &f, r, graph.prefix(r).as_ref()).unwrap();
+            assert_eq!(cold.commands, warm.commands);
+            assert_eq!(cold.trace, warm.trace);
+            assert_eq!(cold.visits, warm.visits);
+            assert_eq!(cold.end, warm.end);
+            assert_eq!(cold.candidate_ticks, warm.candidate_ticks);
+            if i == 3 {
+                assert_eq!(warm.reused_visits, 3);
+                assert_eq!(warm.reused_candidate_ticks, cold.candidate_ticks);
+            }
+            graph.insert(r, &warm);
+        }
+        assert_eq!(graph.edges.len(), 7);
+        let mut count = 0;
+        for dwell in 1..=200 {
+            let r = vec![(0, dwell)];
+            let p = compile(&a, &f, &r, graph.prefix(&r).as_ref()).unwrap();
+            let before = graph.edges.len();
+            graph.insert(&r, &p);
+            if graph.edges.len() < before {
+                count += 1;
+            }
+            assert!(graph.edges.len() <= GRAPH_NODES && graph.ticks <= GRAPH_TICKS);
+        }
+        assert!(count > 0);
+        let mut changed = f.clone();
+        let pose = changed.pose().unwrap();
+        changed.apply(input_command(pose, 0, 0, 0, false)).unwrap();
+        graph.bind(&changed).unwrap();
+        assert!(graph.edges.is_empty());
+        assert_eq!(graph.ticks, 0);
     }
 }

@@ -149,3 +149,30 @@ test("replay-compatible WASM upgrade preserves append-only legacy receipts", asy
     /replay mismatch/,
   );
 });
+
+test("real WASM solution graph reopens older branches and isolates authority root", async () => {
+  const f = await create();
+  const routes = [
+    visits,
+    [...visits.slice(0, 1), { id: "school", dwell: 3 }],
+    [{ id: "market-2", dwell: 3 }],
+  ];
+  const first = f.preview(routes[0]);
+  const root = f.pose();
+  for (const route of routes.slice(1)) {
+    const p = f.preview(route);
+    const cold = (await create()).preview(route);
+    assert.deepEqual(p.points, cold.points);
+    assert.equal(p.end, cold.end);
+  }
+  const again = f.preview(routes[0]);
+  assert.equal(again.reusedVisits, 3);
+  assert.equal(again.reusedWork, first.work);
+  assert.deepEqual(again.points, first.points);
+  assert.equal(again.end, first.end);
+  assert.deepEqual(f.pose(), root);
+  assert.throws(() => f.approve(first.id), /Stale approval/);
+  f.approve(again.id);
+  assert.equal(complete(f).actualEnd, first.end);
+  assert.equal(f.preview(routes[0]).reusedVisits, 0);
+});
