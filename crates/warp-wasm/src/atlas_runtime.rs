@@ -95,7 +95,9 @@ impl SolutionGraph {
         let mut parent = None;
         let mut count = 0;
         for &r in requests {
-            let Some(i) = self.child(parent, r) else { break };
+            let Some(i) = self.child(parent, r) else {
+                break;
+            };
             parent = Some(i);
             count += 1;
         }
@@ -230,15 +232,21 @@ impl SolutionMemory {
         let pose = f.pose().ok()?;
         let root = f.snapshot();
         let digest = f.digest();
-        let (_, graph) = self.roots.iter().filter_map(|g| {
-            if !g.pose.is_some_and(|p| same_physical_pose(p, pose)) {
-                return None;
-            }
-            let count = g.prefix_count(requests);
-            if count == 0 { return None; }
-            let exact = g.root == root && g.start == digest;
-            Some(((count, exact), g))
-        }).max_by_key(|(score, _)| *score)?;
+        let (_, graph) = self
+            .roots
+            .iter()
+            .filter_map(|g| {
+                if !g.pose.is_some_and(|p| same_physical_pose(p, pose)) {
+                    return None;
+                }
+                let count = g.prefix_count(requests);
+                if count == 0 {
+                    return None;
+                }
+                let exact = g.root == root && g.start == digest;
+                Some(((count, exact), g))
+            })
+            .max_by_key(|(score, _)| *score)?;
         graph.prefix(requests)
     }
     fn forget(&mut self, root: &[u8]) {
@@ -247,7 +255,11 @@ impl SolutionMemory {
     fn insert(&mut self, f: &Flight, requests: &[(usize, u32)], p: &Pending) -> Option<()> {
         let root = f.snapshot();
         let digest = f.digest();
-        let mut graph = if let Some(i) = self.roots.iter().position(|g| g.root == root && g.start == digest) {
+        let mut graph = if let Some(i) = self
+            .roots
+            .iter()
+            .position(|g| g.root == root && g.start == digest)
+        {
             self.roots.remove(i)
         } else {
             SolutionGraph::new()
@@ -900,7 +912,14 @@ mod cache_abi_tests {
         wf_atlas_cancel();
         let after = FLIGHT.with(|f| f.borrow().as_ref().unwrap().pose().unwrap());
         preview();
-        assert_eq!(wf_atlas_get(10), if same_physical_pose(before, after) { work } else { 0 });
+        assert_eq!(
+            wf_atlas_get(10),
+            if same_physical_pose(before, after) {
+                work
+            } else {
+                0
+            }
+        );
         assert_ne!(crate::wf_get(10), initial);
         assert_eq!(crate::wf_init(), 1);
         install();
@@ -966,7 +985,8 @@ mod solution_memory_tests {
     use super::*;
     #[test]
     fn exact_time_translation_and_root_retention() {
-        let a = Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
+        let a =
+            Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
         let f = Flight::new().unwrap();
         let r = [(0, 3), (1, 3), (2, 3)];
         let branch = [(0, 3), (3, 3), (4, 3)];
