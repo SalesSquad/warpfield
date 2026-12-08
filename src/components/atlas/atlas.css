@@ -323,6 +323,24 @@
   color: var(--atlas-muted);
   margin-top: 3px;
 }
+.atlas-dwell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--atlas-muted);
+  margin-top: 5px;
+}
+.atlas-explorer .atlas-dwell select {
+  background: #101f22;
+  border: 1px solid var(--atlas-line);
+  border-radius: 5px;
+  padding: 3px 4px;
+  color: var(--atlas-text);
+  font-size: 11px;
+  max-width: 100%;
+}
 .atlas-stop button {
   padding: 5px !important;
   border-radius: 6px !important;

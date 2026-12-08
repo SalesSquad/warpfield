@@ -157,8 +157,10 @@ export function AtlasExplorer() {
         }
         writer.current = ownsWriter;
         setOwnsPlanWriter(ownsWriter);
+        let restoredPlans: Visit[][] = [];
         try {
-          setSavedPlans(new PlanLibrary(localStorage).list());
+          restoredPlans = new PlanLibrary(localStorage).list();
+          setSavedPlans(restoredPlans);
           setPlanNotice("");
         } catch {
           setSavedPlans([]);
@@ -175,6 +177,12 @@ export function AtlasExplorer() {
         if (saved) {
           setStatus("Replaying saved mission receipts");
           flight.restore(saved);
+        }
+        // The persisted library carries authored requests, never authority.
+        // Prewarm a bounded MRU subset against the current replayed root.
+        if (restoredPlans.length) {
+          setStatus("Requalifying saved itineraries");
+          flight.warmHints(restoredPlans);
         }
         if (disposed || !canvas.current) return;
         setStatus("Opening the original Atlas renderer");
@@ -547,7 +555,27 @@ export function AtlasExplorer() {
                   <span className="atlas-stop-no">{i + 1}</span>
                   <div>
                     <strong>{label(v.id)}</strong>
-                    <small>{v.dwell} dwell ticks</small>
+                    <label className="atlas-dwell">
+                      Dwell
+                      <select
+                        aria-label={`Dwell ticks for stop ${i + 1}`}
+                        value={v.dwell}
+                        disabled={!editable}
+                        onChange={(e) => {
+                          const dwell = Number(e.target.value);
+                          if (Number.isSafeInteger(dwell) && dwell >= 1 && dwell <= 480)
+                            edit(itinerary.map((stop, j) => (j === i ? { ...stop, dwell } : stop)));
+                        }}
+                      >
+                        {[...new Set([1, 3, 12, 60, 120, 480, v.dwell])]
+                          .sort((a, b) => a - b)
+                          .map((ticks) => (
+                            <option key={ticks} value={ticks}>
+                              {ticks} ticks
+                            </option>
+                          ))}
+                      </select>
+                    </label>
                   </div>
                   <button
                     disabled={!editable || i === 0}
