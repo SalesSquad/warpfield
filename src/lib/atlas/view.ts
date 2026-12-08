@@ -11,6 +11,7 @@ import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authori
 import { ResidentTimeline } from "./timeline";
 import { ResidentProjection } from "./projection";
 import type { ResidentForecast } from "./resident-futures";
+import type { ForecastRequest, ForecastResponse } from "./resident-futures.worker";
 export type { ResidentSnapshot };
 const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
 function disposeStage(stage: Stage) {
@@ -49,6 +50,7 @@ export class AtlasView {
   private snapshotValue: ResidentSnapshot | null;
   private readonly projection: ResidentProjection<ResidentSnapshot> | null;
   private sceneDirty = false;
+  private stopForecast: (() => void) | null = null;
   private fixedResident = 0;
   private fixedFlight = 0;
   private last = 0;
@@ -219,8 +221,31 @@ export class AtlasView {
     if (this.timeline.history().some((t) => t.agent === agent && t.status === "traveling"))
       throw Error("Resident already has an active assignment");
     const root = { bytes: this.sim.save().slice(), tick: this.sim.tickCount(), hash: this.sim.hash() };
-    const { forecastResident } = await import("./resident-futures");
-    return forecastResident(this.assets, root, agent, { id: poiId, pos: destination.poi.pos });
+    if (this.stopForecast) throw Error("Forecast already running");
+    const worker = new Worker(new URL("./resident-futures.worker.ts", import.meta.url), { type: "module" });
+    const request: ForecastRequest = {
+      assets: { world: this.assets.world, worldText: this.assets.worldText,
+        gridBytes: this.assets.gridBytes, residentBytes: this.assets.residentBytes },
+      root, agent, destination: { id: poiId, pos: destination.poi.pos },
+    };
+    return new Promise<ResidentForecast>((resolve, reject) => {
+      const finish = () => {
+        clearTimeout(timer);
+        worker.terminate();
+        this.stopForecast = null;
+      };
+      const cancel = (reason: string) => { finish(); reject(Error(reason)); };
+      const timer = setTimeout(() => cancel("Forecast deadline exceeded"), 15000);
+      this.stopForecast = () => cancel("Forecast cancelled");
+      worker.onmessage = ({ data }: MessageEvent<ForecastResponse>) => {
+        finish();
+        if (data.ok) resolve(data.forecast);
+        else reject(Error(data.error));
+      };
+      worker.onerror = () => cancel("Forecast worker unavailable");
+      worker.onmessageerror = () => cancel("Forecast response invalid");
+      try { worker.postMessage(request); } catch { cancel("Forecast input unavailable"); }
+    });
   }
   callResident(agent: number, poiId: string) {
     if (!this.timeline || !this.sim || this.flight.running)
@@ -334,6 +359,7 @@ export class AtlasView {
   }
   dispose() {
     this.disposed = true;
+    this.stopForecast?.();
     cancelAnimationFrame(this.frame);
     this.onResize.disconnect();
     this.stage.renderer.domElement.removeEventListener("webglcontextlost", this.lostHandler);
