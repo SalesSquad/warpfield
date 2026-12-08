@@ -5,7 +5,10 @@
 export class ResidentProjection<T extends { tick: number }> {
   private cached: T | null = null;
   private dirty = true;
-  constructor(private readonly source: { tickCount(): number; snapshot(): T }) {}
+  private readonly source: { tickCount(): number; snapshot(): T };
+  constructor(source: { tickCount(): number; snapshot(): T }) {
+    this.source = source;
+  }
 
   invalidate() {
     this.dirty = true;
