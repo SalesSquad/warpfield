@@ -25,8 +25,11 @@ export const digestHex = (v: bigint) => BigInt.asUintN(64, v).toString(16).padSt
 const fromHex = (s: string) => BigInt.asIntN(64, BigInt("0x" + s));
 const MAX_JOURNAL = 24,
   MAX_TICKS = 10000;
+// Preserve the original storage namespace across this replay-compatible upgrade.
+const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f";
+const acceptedFlightSha = (sha: unknown) => sha === atlasPin.flightSha256 || sha === LEGACY_FLIGHT_SHA;
 export const STORE_KEY =
-  "warpfield.atlas.experience.v1." + atlasPin.packageId + "." + atlasPin.flightSha256;
+  "warpfield.atlas.experience.v1." + atlasPin.packageId + "." + LEGACY_FLIGHT_SHA;
 export type Visit = { id: string; dwell: number };
 export type MissionPreview = {
   id: string;
@@ -35,6 +38,8 @@ export type MissionPreview = {
   end: string;
   ticks: number;
   work: number;
+  reusedWork: number;
+  reusedVisits: number;
   points: Vec3[];
   arrivals: number[];
 };
@@ -153,13 +158,20 @@ export class AtlasFlight {
       if (!Number.isSafeInteger(k) || k < 1 || k > ticks) throw Error("Visit tick mismatch");
       return k;
     });
+    const work = Number(this.a.wf_atlas_get(4));
+    const reusedWork = Number(this.a.wf_atlas_get(10));
+    const reusedVisits = Number(this.a.wf_atlas_get(11));
+    if (![work,reusedWork,reusedVisits].every(Number.isSafeInteger) || work < 0 || reusedWork < 0 || reusedWork > work || reusedVisits < 0 || reusedVisits > visits.length)
+      throw Error("Invalid compilation work receipt");
     this.pending = {
       id: "mission-" + ++this.serial,
       visits: structuredClone(visits),
       start,
       end: digestHex(this.a.wf_atlas_get(2)),
       ticks,
-      work: Number(this.a.wf_atlas_get(4)),
+      work,
+      reusedWork,
+      reusedVisits,
       points,
       arrivals,
     };
@@ -266,7 +278,7 @@ export class AtlasFlight {
     if (
       a.schema !== "warpfield.atlas.history/v1" ||
       a.packageId !== atlasPin.packageId ||
-      a.flightSha256 !== atlasPin.flightSha256 ||
+      !acceptedFlightSha(a.flightSha256) ||
       !Array.isArray(a.receipts) ||
       a.receipts.length > MAX_JOURNAL
     )
@@ -277,7 +289,7 @@ export class AtlasFlight {
         expected.schema !== "warpfield.atlas.mission/v1" ||
         expected.packageId !== atlasPin.packageId ||
         expected.packSha256 !== atlasPin.packSha256 ||
-        expected.flightSha256 !== atlasPin.flightSha256 ||
+        !acceptedFlightSha(expected.flightSha256) ||
         !["verified", "interrupted"].includes(expected.status) ||
         !Number.isSafeInteger(expected.executedTicks) ||
         expected.executedTicks < 0 ||
@@ -320,6 +332,9 @@ export class AtlasFlight {
         expected.observedResidentHash !== undefined
       )
         this.annotateResident(actual, expected.observedResidentTick, expected.observedResidentHash);
+      // Preserve source identity of a fully replay-verified historical receipt.
+      // The append-only checkpoint store must not rewrite earlier records.
+      this.journal[this.journal.length - 1].flightSha256 = expected.flightSha256;
     }
     return this.history();
   }
