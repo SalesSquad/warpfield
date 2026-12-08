@@ -1,0 +1,216 @@
+diff --git a/omnigenesis/crates/og-sim/src/sim.rs b/omnigenesis/crates/og-sim/src/sim.rs
+index 8edd3a2431cadde365797d1099fb37f2102244f4..93215b015397121579a3942c2d2b5572dd9d9478 100644
+--- a/omnigenesis/crates/og-sim/src/sim.rs
++++ b/omnigenesis/crates/og-sim/src/sim.rs
+@@ -10,0 +11,105 @@ use serde_json::Value;
++
++
++// Start-of-tick positions are immutable. Large populations use conservative
++// axis-bucket bitsets. Iteration is always in original agent order, so exact
++// narrow-phase operations and floating point accumulation are unchanged.
++type Position = (u32, AKind, V3, bool);
++const REGION_WORDS: usize = 32;
++const REGION_CELL: f64 = 8.0;
++struct RegionIndex {
++    words: usize,
++    x_min: i32,
++    z_min: i32,
++    x_bins: usize,
++    z_bins: usize,
++    x: Vec<u64>,
++    z: Vec<u64>,
++}
++struct Positions {
++    all: Vec<Position>,
++    index: Option<RegionIndex>,
++}
++enum NeighborIndices {
++    Dense(std::ops::Range<usize>),
++    Local { mask: [u64; REGION_WORDS], word: usize, words: usize },
++}
++impl Iterator for NeighborIndices {
++    type Item = usize;
++    fn next(&mut self) -> Option<usize> {
++        match self {
++            Self::Dense(r) => r.next(),
++            Self::Local { mask, word, words } => {
++                while *word < *words {
++                    if mask[*word] != 0 {
++                        let bit = mask[*word].trailing_zeros() as usize;
++                        mask[*word] &= mask[*word] - 1;
++                        return Some(*word * 64 + bit);
++                    }
++                    *word += 1;
++                }
++                None
++            }
++        }
++    }
++}
++fn region_cell(v: f64) -> i32 { (v / REGION_CELL).floor() as i32 }
++fn valid_region(p: V3) -> bool { p.finite() && p.x.abs() <= 1e6 && p.z.abs() <= 1e6 }
++impl RegionIndex {
++    fn new(all: &[Position]) -> Option<Self> {
++        if all.is_empty() || all.len() > REGION_WORDS*64 || !all.iter().all(|p| valid_region(p.2)) { return None; }
++        let words = all.len().div_ceil(64);
++        let x_min = all.iter().map(|p|region_cell(f64::from(p.2.x))).min()?;
++        let x_max = all.iter().map(|p|region_cell(f64::from(p.2.x))).max()?;
++        let z_min = all.iter().map(|p|region_cell(f64::from(p.2.z))).min()?;
++        let z_max = all.iter().map(|p|region_cell(f64::from(p.2.z))).max()?;
++        let x_bins = (x_max - x_min + 1) as usize;
++        let z_bins = (z_max - z_min + 1) as usize;
++        if x_bins > 64 || z_bins > 64 { return None; }
++        let mut x = vec![0; x_bins*words];
++        let mut z = vec![0; z_bins*words];
++        for (i,p) in all.iter().enumerate() {
++            let bit = 1u64 << (i%64);
++            x[(region_cell(f64::from(p.2.x))-x_min) as usize*words+i/64] |= bit;
++            z[(region_cell(f64::from(p.2.z))-z_min) as usize*words+i/64] |= bit;
++        }
++        Some(Self { words,x_min,z_min,x_bins,z_bins,x,z })
++    }
++    fn query(&self,p: V3,radius: f32)->([u64;REGION_WORDS],usize) {
++        let margin=f64::from(radius)+1.0;
++        let bounds=|v:f32,min:i32,bins:usize| {
++            let lo=(region_cell(f64::from(v)-margin)-min).max(0).min(bins as i32) as usize;
++            let hi=(region_cell(f64::from(v)+margin)-min+1).max(0).min(bins as i32) as usize;
++            lo..hi
++        };
++        let xr=bounds(p.x,self.x_min,self.x_bins);
++        let zr=bounds(p.z,self.z_min,self.z_bins);
++        let mut mask=[0;REGION_WORDS];
++        let mut count=0;
++        for w in 0..self.words {
++            let mut x=0;
++            let mut z=0;
++            for c in xr.clone() { x |= self.x[c*self.words+w]; }
++            for c in zr.clone() { z |= self.z[c*self.words+w]; }
++            mask[w]=x&z;
++            count+=mask[w].count_ones() as usize;
++        }
++        (mask,count)
++    }
++}
++impl Positions {
++    fn new(all: Vec<Position>, index: bool) -> Self {
++        let index=if index {RegionIndex::new(&all)}else{None};
++        Self { all, index }
++    }
++    fn near(&self, p: V3, radius: f32) -> NeighborIndices {
++        let dense = || NeighborIndices::Dense(0..self.all.len());
++        let Some(index) = &self.index else { return dense() };
++        if !valid_region(p) || !(0.0..=6.0).contains(&radius) { return dense(); }
++        // A whole metre guard band conservatively covers f32 subtraction and
++        // distance rounding under the bounded finite coordinate contract.
++        let (mask,count)=index.query(p,radius);
++        if count>self.all.len()/2 {return dense();}
++        NeighborIndices::Local {mask,word:0,words:index.words}
++    }
++}
++
+@@ -742,0 +848,3 @@ impl Sim {
++        self.step_with_regions(None);
++    }
++    fn step_with_regions(&mut self, force: Option<bool>) {
+@@ -764 +872 @@ impl Sim {
+-        let positions: Vec<(u32, AKind, V3, bool)> = self.st.agents.iter().map(|a| (a.id, a.kind, a.pos, a.act == Act::Fly)).collect();
++        let positions = Positions::new(self.st.agents.iter().map(|a| (a.id, a.kind, a.pos, a.act == Act::Fly)).collect(), force.unwrap_or(self.st.agents.len() >= 48));
+@@ -935 +1043 @@ impl Sim {
+-    fn follow(&mut self, a: &mut Agent, speed: f32, positions: &[(u32, AKind, V3, bool)]) -> f32 {
++    fn follow(&mut self, a: &mut Agent, speed: f32, positions: &Positions) -> f32 {
+@@ -989 +1097,2 @@ impl Sim {
+-            for &(id, k, p, _) in positions {
++            for i in positions.near(a.pos, 0.55) {
++                let (id, k, p, _) = positions.all[i];
+@@ -1088 +1197 @@ impl Sim {
+-    fn villager(&mut self, a: &mut Agent, idx: usize, e: &EnvNow, pos: &[(u32, AKind, V3, bool)]) {
++    fn villager(&mut self, a: &mut Agent, idx: usize, e: &EnvNow, pos: &Positions) {
+@@ -1906 +2015 @@ impl Sim {
+-    fn fox(&mut self, a: &mut Agent, e: &EnvNow, pos: &[(u32, AKind, V3, bool)]) {
++    fn fox(&mut self, a: &mut Agent, e: &EnvNow, pos: &Positions) {
+@@ -1917 +2026,2 @@ impl Sim {
+-        for &(id, k, p, _) in pos {
++        for i in pos.near(a.pos, 4.5) {
++            let (id, k, p, _) = pos.all[i];
+@@ -2007 +2117 @@ impl Sim {
+-    fn bot(&mut self, a: &mut Agent, pos: &[(u32, AKind, V3, bool)]) {
++    fn bot(&mut self, a: &mut Agent, pos: &Positions) {
+@@ -2066 +2176 @@ impl Sim {
+-    fn bird(&mut self, a: &mut Agent, pos: &[(u32, AKind, V3, bool)], vels: &[V3]) {
++    fn bird(&mut self, a: &mut Agent, pos: &Positions, vels: &[V3]) {
+@@ -2072 +2182 @@ impl Sim {
+-            let startled = pos.iter().any(|&(id, k, p, _)| id != 0 && (k == AKind::Villager || k == AKind::Fox) && (p - a.pos).len_xz() < 2.5 && (p.y - a.pos.y).abs() < 4.0);
++            let startled = pos.near(a.pos, 2.5).any(|i| { let (id, k, p, _) = pos.all[i]; id != 0 && (k == AKind::Villager || k == AKind::Fox) && (p - a.pos).len_xz() < 2.5 && (p.y - a.pos.y).abs() < 4.0 });
+@@ -2087 +2197,2 @@ impl Sim {
+-        for (k, &(id, kind, p, fly)) in pos.iter().enumerate() {
++        for k in pos.near(a.pos, 6.0) {
++            let (id, kind, p, fly) = pos.all[k];
+@@ -2258,0 +2370,68 @@ pub fn apply_bridge(grid: &mut Grid, pos: V3, yaw: f32) {
++
++#[cfg(test)]
++mod regional_tests {
++    use super::*;
++    use crate::world::synth_world;
++    #[test]
++    fn regional_candidates_cover_exact_neighbors_in_source_order() {
++        let mut rng = 20261208;
++        let mut all = Vec::new();
++        for i in 0..512 {
++            let p = v3(rand_range(&mut rng, -100.0, 100.0), 0.0, rand_range(&mut rng, -100.0, 100.0));
++            all.push((i, AKind::Villager, p, false));
++        }
++        // exact boundaries, repeated coordinates, invalid coordinates fallback
++        all.push((513, AKind::Bird, v3(-8.0, 0.0, 8.0), true));
++        all.push((514, AKind::Bird, v3(-8.0, 0.0, 8.0), true));
++        let positions = Positions::new(all, true);
++        let mut queries = 0;
++        for i in 0..1000 {
++            let p = if i < 10 { v3(-8.0, 0.0, 8.0) } else { v3(rand_range(&mut rng, -100.0, 100.0), 0.0, rand_range(&mut rng, -100.0, 100.0)) };
++            for radius in [0.55, 2.5, 4.5, 6.0] {
++                let actual: Vec<_> = positions.near(p, radius).collect();
++                assert!(actual.windows(2).all(|w| w[0] < w[1]));
++                let expected: Vec<_> = positions.all.iter().enumerate().filter(|(_, row)| (row.2 - p).len_xz() < radius).map(|(i, _)| i).collect();
++                let filtered: Vec<_> = actual.into_iter().filter(|&i| (positions.all[i].2 - p).len_xz() < radius).collect();
++                assert_eq!(filtered, expected);
++                queries += 1;
++            }
++        }
++        assert_eq!(queries, 4000);
++        assert_eq!(positions.near(v3(f32::NAN,0.0,0.0),6.0).count(),positions.all.len());
++    }
++    fn world(extra: usize, crowded: bool) -> Sim {
++        let (g,m)=synth_world(20261201);
++        let mut s=Sim::new(g,m,20261201);
++        let mut rng=7;
++        for i in 0..extra {
++            let (x,z)=if crowded {(0.0,6.0)} else {(rand_range(&mut rng,-40.0,40.0),rand_range(&mut rng,-40.0,40.0))};
++            if let Some((x,z))=s.grid.nearest_walkable(x,z,20) {
++                let kind=[AKind::Villager,AKind::Fox,AKind::Bird,AKind::Bot][i%4];
++                s.add_agent(kind,format!("regional-{i}"),v3(x,s.grid.height_at(x,z),z),-1,[0.5;5]);
++            }
++        }
++        s
++    }
++    #[test]
++    fn regional_and_dense_full_world_trajectories_are_byte_identical() {
++        for (extra,crowded) in [(0,false),(96,false),(96,true)] {
++            let mut dense=world(extra,crowded);
++            let mut regional=world(extra,crowded);
++            for tick in 0..240 {
++                if tick==30 {
++                    let cmd=r#"{"cmd":"set_weather","kind":"rain"}"#;
++                    assert_eq!(dense.command(cmd),regional.command(cmd));
++                }
++                if tick==60 {
++                    let cmd=r#"{"cmd":"call","agent":3,"x":10.0,"z":10.0}"#;
++                    assert_eq!(dense.command(cmd),regional.command(cmd));
++                }
++                dense.step_with_regions(Some(false));
++                regional.step_with_regions(Some(true));
++                assert_eq!(dense.state_bytes(),regional.state_bytes(),"tick {tick}, extra {extra}");
++                if tick%60==0 { assert_eq!(dense.save(),regional.save()); }
++            }
++        }
++    }
++}
++
