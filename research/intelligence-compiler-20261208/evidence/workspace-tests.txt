@@ -1,0 +1,167 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/tmp/warpfield-intelligence-target/debug/deps/engine_sim-a31e38ed4282bbfe)
+
+running 7 tests
+test tests::invalid_input_atomic ... ok
+test tests::correction_matches_clean_run ... ok
+test tests::tick_overflow_atomic ... ok
+test tests::snapshot_validation ... ok
+test tests::history_bounded ... ok
+test tests::deterministic ... ok
+test tests::capacity_and_bounds ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/tmp/warpfield-intelligence-target/debug/deps/engine_world_core-d7a0b88259aaac1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contracts.rs (/tmp/warpfield-intelligence-target/debug/deps/contracts-131b39bc2af0294b)
+
+running 8 tests
+test canonical_empty_golden ... ok
+test history_eviction_and_branch ... ok
+test lifecycle_and_archetypes ... ok
+test tick_overflow_and_generation_retirement ... ok
+test errors_are_atomic ... ok
+test hostile_snapshots ... ok
+test replay_rollback_full_state ... ok
+test seeded_lifecycle_restore_continuation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running unittests src/lib.rs (/tmp/warpfield-intelligence-target/debug/deps/warp_atlas-0cbcefe17d92494a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/warpfield-intelligence-target/debug/deps/atlas_route-1c1a702f78152a50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/qualification.rs (/tmp/warpfield-intelligence-target/debug/deps/qualification-84b34f37040da23a)
+
+running 8 tests
+test touching_and_degenerate_cases ... ok
+test explicit_links_and_forged_shortcuts ... ok
+test trace_every_tick_and_tunneling_rejected ... ok
+test actual_glb_proxy_pack_and_route ... ok
+test all_truncated_packs_and_trailing_data_rejected ... ok
+test exact_slab_vs_independent_face_oracle_100000 ... ok
+test visibility_astar_matches_independent_floyd_warshall_512_worlds ... ok
+test bvh_qualification_12000_queries ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+     Running unittests src/lib.rs (/tmp/warpfield-intelligence-target/debug/deps/warp_core-4de4942deb038fff)
+
+running 8 tests
+test tests::invalid_and_stale_commands_are_atomic ... ok
+test tests::restored_snapshots_reject_unknown_flags ... ok
+test tests::boundaries_stop_velocity_and_angles_are_canonical ... ok
+test tests::command_ids_are_idempotent_and_conflicts_fail_closed ... ok
+test tests::rollback_discards_abandoned_future_and_accepts_a_new_branch ... ok
+test tests::replay_rejects_truncation_corruption_and_noncanonical_padding ... ok
+test tests::snapshot_restore_resumes_exactly ... ok
+test tests::deterministic_replay_over_ten_thousand_ticks ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running unittests src/lib.rs (/tmp/warpfield-intelligence-target/debug/deps/warp_intelligence_research-e64ff979a5b26af3)
+
+running 3 tests
+test semantic::tests::duplicate_dictionary ... ok
+test semantic::tests::refuse_and_tamper ... ok
+test semantic::tests::certificate_and_edit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/learn.rs (/tmp/warpfield-intelligence-target/debug/deps/learn-5950d1e9a98b3be1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/obstacles.rs (/tmp/warpfield-intelligence-target/debug/deps/obstacles-dc55724fb8ded2dc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/warpfield-intelligence-target/debug/deps/warp_intelligence_research-e89240902fbe5837)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contracts.rs (/tmp/warpfield-intelligence-target/debug/deps/contracts-042f281324799458)
+
+running 8 tests
+test invalid_bounds ... ok
+test collision_and_no_feasible ... ok
+test atlas_identity_and_geometry_change ... ok
+test exact_rank_and_sandbox ... ok
+test semantic_proof_does_not_grant_authority ... ok
+test tampered_and_stale_refuse ... ok
+test verified_hint_learning_is_order_only ... ok
+test exact_motion_equivalence_and_refusal_audit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (/tmp/warpfield-intelligence-target/debug/deps/warp_wasm-73cc4061cbfeec23)
+
+running 10 tests
+test world_program::tests::swept_geometry_checks_crossing_and_moving_relative_segments ... ok
+test macros::tests::reject_invalid_and_overflow ... ok
+test tests::rejects_bad_commands_atomically ... ok
+test atlas_runtime::tests::recovered_pack_admission_is_atomic ... ok
+test world_program::tests::stale_program_and_snapshot_are_bound ... ok
+test counterfactual::tests::plan_is_nonmutating_and_replayable ... ok
+test counterfactual::tests::preview_exact_and_isolated ... ok
+test tests::native_and_abi_replay_agree ... ok
+test world_program::tests::station_mission_detours_and_replays_exactly ... ok
+test macros::tests::macro_matches_scalar_across_saturation_turns_and_boundaries ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.54s
+
+   Doc-tests engine_sim
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests engine_world_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests warp_atlas
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests warp_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests warp_intelligence_research
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests warp_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

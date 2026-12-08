@@ -5,6 +5,7 @@ members = [
   "crates/warp-core",
   "crates/warp-wasm",
   "crates/warp-atlas",
+  "research/intelligence-compiler-20261208",
 ]
 default-members = ["crates/warp-core"]
 resolver = "3"
