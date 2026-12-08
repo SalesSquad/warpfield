@@ -6,6 +6,8 @@ pub mod atlas_runtime;
 mod counterfactual;
 mod macros;
 mod world_program;
+#[cfg(feature = "predictive-research")]
+pub mod predictive_reality;
 pub use atlas_runtime::*;
 pub use counterfactual::*;
 pub use macros::{compile_repeat, scalar_repeat};

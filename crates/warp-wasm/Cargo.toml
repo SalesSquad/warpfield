@@ -8,3 +8,11 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 warp-core = { path = "../warp-core" }
 warp-atlas = { path = "../warp-atlas" }
+
+[features]
+predictive-research = []
+
+[[bin]]
+name = "predictive_reality"
+path = "src/bin/predictive_reality.rs"
+required-features = ["predictive-research"]
