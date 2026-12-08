@@ -9,6 +9,7 @@ fn main() {
     let mut blocked = 0;
     let mut no_feasible = 0;
     let mut candidates = 0;
+    let mut distinct_forecasts = 0;
     let mut collision = 0;
     let mut terminal = 0;
     let mut physics = 0;
@@ -64,6 +65,7 @@ fn main() {
                             assert_eq!(old, f.snapshot());
                             passed += 1;
                             candidates += c.outcomes.len();
+                            distinct_forecasts += c.distinct_forecasts;
                             ticks += c.commands.len();
                             selected += usize::from(c.winner != 0);
                             if let Some(v) = r.regret_vs_nominal {
@@ -93,7 +95,7 @@ fn main() {
     assert_eq!(candidates, feasible + collision + terminal + physics);
     assert!(passed > 0);
     println!(
-        "{{\"schema\":\"warpfield.intelligence-compiler-campaign/v1\",\"atlasDestinations\":{},\"atlasProxies\":{},\"cases\":{},\"semanticVerified\":{},\"verifiedSandboxExecutions\":{},\"initialBlocked\":{},\"noFeasible\":{},\"verifiedCandidateOutcomes\":{},\"feasible\":{},\"collision\":{},\"terminal\":{},\"physics\":{},\"selectedTicks\":{},\"differentFromNominal\":{},\"improvedFeasibleNominal\":{},\"nominalSquaredErrorReduction\":{},\"elapsedMs\":{:.3}}}",
+        "{{\"schema\":\"warpfield.intelligence-compiler-campaign/v1\",\"atlasDestinations\":{},\"atlasProxies\":{},\"cases\":{},\"semanticVerified\":{},\"verifiedSandboxExecutions\":{},\"initialBlocked\":{},\"noFeasible\":{},\"verifiedCandidateOutcomes\":{},\"distinctForecasts\":{},\"feasible\":{},\"collision\":{},\"terminal\":{},\"physics\":{},\"selectedTicks\":{},\"differentFromNominal\":{},\"improvedFeasibleNominal\":{},\"nominalSquaredErrorReduction\":{},\"elapsedMs\":{:.3}}}",
         atlas.destinations().len(),
         atlas.obstacle_count(),
         cases,
@@ -102,6 +104,7 @@ fn main() {
         blocked,
         no_feasible,
         candidates,
+        distinct_forecasts,
         feasible,
         collision,
         terminal,

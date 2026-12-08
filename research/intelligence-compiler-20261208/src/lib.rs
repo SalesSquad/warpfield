@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 //! Bounded counterfactual flight compiler, research-only. No live actuator.
+use std::collections::{BTreeMap, BTreeSet};
 use warp_atlas::{Atlas, Identity, QueryStats};
 use warp_core::{Flight, FlightCommand, Pose, Replay, predict_pose};
 #[path = "../../semantic-proof-20261208/semantic.rs"]
@@ -8,7 +9,7 @@ pub const HORIZON: usize = 8;
 pub const CANDIDATES: usize = 27;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Intent(pub [u8; 4]);
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Policy {
     pub clearance: i64,
     pub max_error: i64,
@@ -42,6 +43,7 @@ pub struct Certificate {
     pub intent: Intent,
     pub policy: Policy,
     pub outcomes: Vec<Outcome>,
+    pub distinct_forecasts: usize,
     pub winner: usize,
     pub commands: Vec<FlightCommand>,
     pub poses: Vec<Pose>,
@@ -247,24 +249,62 @@ fn best(outcomes: &[Outcome]) -> Option<Cost> {
         })
         .min()
 }
+// Physics and static-proxy checks are invariant to command_id; the
+// candidate programs have identical tick, yaw, pitch and boost schedules.
+type MotionSignature = [[i32; 3]; HORIZON];
+fn signature(start: Pose, intent: Intent, id: usize) -> MotionSignature {
+    std::array::from_fn(|step| command(start, intent, id, step).acceleration)
+}
 pub fn compile(
     initial: &Flight,
     atlas: &Atlas,
     intent: Intent,
     policy: Policy,
 ) -> Result<Certificate, Refusal> {
+    compile_ordered(initial, atlas, intent, policy, None)
+}
+fn compile_ordered(
+    initial: &Flight,
+    atlas: &Atlas,
+    intent: Intent,
+    policy: Policy,
+    first: Option<usize>,
+) -> Result<Certificate, Refusal> {
+    if first.is_some_and(|id| id >= CANDIDATES) {
+        return Err(Refusal::Invalid);
+    }
     let start = initial_check(initial, atlas, intent, policy)?;
     let mut stats = QueryStats::default();
-    let mut outcomes = Vec::new();
+    let mut outcomes = vec![Outcome::Physics; CANDIDATES];
     let mut chosen: Option<(Cost, Vec<FlightCommand>, Vec<Pose>)> = None;
-    for id in 0..CANDIDATES {
-        let (o, c, p) = forecast(start, atlas, intent, policy, id, &mut stats)?;
+    // Local to this exact initial state, immutable atlas and policy. Never
+    // reuse across different states or geometry, even with identical IDs.
+    let mut cache: BTreeMap<MotionSignature, Trial> = BTreeMap::new();
+    let order = first
+        .into_iter()
+        .chain((0..CANDIDATES).filter(|id| Some(*id) != first));
+    for id in order {
+        let key = signature(start, intent, id);
+        let (o, c, p) = if let Some((old, commands, poses)) = cache.get(&key) {
+            let mut outcome = old.clone();
+            if let Outcome::Feasible(cost) = &mut outcome {
+                cost.id = id;
+            }
+            let cs = (0..commands.len())
+                .map(|step| command(start, intent, id, step))
+                .collect();
+            (outcome, cs, poses.clone())
+        } else {
+            let trial = forecast(start, atlas, intent, policy, id, &mut stats)?;
+            cache.insert(key, trial.clone());
+            trial
+        };
         if let Outcome::Feasible(cost) = o {
             if chosen.as_ref().is_none_or(|v| cost < v.0) {
                 chosen = Some((cost, c, p));
             }
         }
-        outcomes.push(o);
+        outcomes[id] = o;
     }
     let (cost, commands, poses) = chosen.ok_or(Refusal::NoFeasible)?;
     let replay = Replay::record(initial, &commands).map_err(|_| Refusal::Verification)?;
@@ -275,6 +315,7 @@ pub fn compile(
         intent,
         policy,
         outcomes,
+        distinct_forecasts: cache.len(),
         winner: cost.id,
         commands,
         poses,
@@ -289,7 +330,11 @@ pub fn verify(initial: &Flight, atlas: &Atlas, cert: &Certificate) -> Result<(),
     if cert.initial != initial.snapshot() || cert.atlas != atlas.identity() {
         return Err(Refusal::Stale);
     }
-    if cert.outcomes.len() != CANDIDATES
+    let signatures: BTreeSet<_> = (0..CANDIDATES)
+        .map(|id| signature(start, cert.intent, id))
+        .collect();
+    if cert.distinct_forecasts != signatures.len()
+        || cert.outcomes.len() != CANDIDATES
         || cert.winner >= CANDIDATES
         || cert.commands.len() != HORIZON
         || cert.poses.len() != HORIZON + 1
@@ -378,4 +423,160 @@ pub fn from_semantic(
         return Err(Refusal::Verification);
     }
     Ok(Intent(proof.targets))
+}
+
+/// Independently validate a negative decision, including every candidate when
+/// the initial position is clear. No actuation or optimizer grant.
+pub fn audit_refusal(
+    initial: &Flight,
+    atlas: &Atlas,
+    intent: Intent,
+    policy: Policy,
+    reason: Refusal,
+) -> Result<Vec<Outcome>, Refusal> {
+    validate(intent, policy)?;
+    let start = initial.pose().map_err(|_| Refusal::Invalid)?;
+    if start.tick.checked_add(HORIZON as u64).is_none() {
+        return Err(Refusal::Invalid);
+    }
+    let mut stats = QueryStats::default();
+    let blocked = collide(
+        atlas,
+        start.position,
+        start.position,
+        policy,
+        true,
+        &mut stats,
+    )?;
+    if blocked {
+        return if reason == Refusal::Blocked {
+            Ok(Vec::new())
+        } else {
+            Err(Refusal::Verification)
+        };
+    }
+    if reason != Refusal::NoFeasible {
+        return Err(Refusal::Verification);
+    }
+    let mut outcomes = Vec::new();
+    for id in 0..CANDIDATES {
+        outcomes.push(independent(initial, atlas, intent, policy, id, &mut stats)?.0);
+    }
+    if best(&outcomes).is_some() {
+        return Err(Refusal::Verification);
+    }
+    Ok(outcomes)
+}
+
+/// Verified feedback is bound to the same immutable Atlas instance, exact
+/// initial velocity, world-space intent and caller policy. Context excludes
+/// mood/style because V1 motion explicitly does not consume them.
+type Context = ([u8; 2], [i64; 3], Policy);
+fn context(f: &Flight, i: Intent, p: Policy) -> Result<Context, Refusal> {
+    validate(i, p)?;
+    Ok((
+        [i.0[0], i.0[1]],
+        f.pose().map_err(|_| Refusal::Invalid)?.velocity,
+        p,
+    ))
+}
+#[derive(Clone, Debug)]
+struct Cohort {
+    n: usize,
+    feasible: [usize; CANDIDATES],
+    error: [u128; CANDIDATES],
+    effort: [u128; CANDIDATES],
+}
+impl Default for Cohort {
+    fn default() -> Self {
+        Self {
+            n: 0,
+            feasible: [0; CANDIDATES],
+            error: [0; CANDIDATES],
+            effort: [0; CANDIDATES],
+        }
+    }
+}
+pub struct HintTrainer<'a> {
+    atlas: &'a Atlas,
+    seen: BTreeSet<(Vec<u8>, [u8; 2], Policy)>,
+    cohorts: BTreeMap<Context, Cohort>,
+}
+pub struct FrozenHints<'a> {
+    atlas: &'a Atlas,
+    hints: BTreeMap<Context, usize>,
+}
+impl<'a> HintTrainer<'a> {
+    pub fn new(atlas: &'a Atlas) -> Self {
+        Self {
+            atlas,
+            seen: BTreeSet::new(),
+            cohorts: BTreeMap::new(),
+        }
+    }
+    pub fn observe(&mut self, initial: &Flight, cert: &Certificate) -> Result<(), Refusal> {
+        let ctx = context(initial, cert.intent, cert.policy)?;
+        let key = (initial.snapshot(), ctx.0, cert.policy);
+        if self.seen.len() >= 4096 || self.seen.contains(&key) {
+            return Err(Refusal::Invalid);
+        }
+        verify(initial, self.atlas, cert)?;
+        let cohort = self.cohorts.entry(ctx).or_default();
+        cohort.n += 1;
+        for (id, o) in cert.outcomes.iter().enumerate() {
+            if let Outcome::Feasible(cost) = o {
+                cohort.feasible[id] += 1;
+                cohort.error[id] += cost.terminal_error;
+                cohort.effort[id] += u128::from(cost.effort);
+            }
+        }
+        self.seen.insert(key);
+        Ok(())
+    }
+    pub fn freeze(self) -> FrozenHints<'a> {
+        let hints = self
+            .cohorts
+            .into_iter()
+            .filter_map(|(ctx, c)| {
+                if c.n < 4 {
+                    return None;
+                }
+                let best = (0..CANDIDATES)
+                    .filter(|&id| c.feasible[id] == c.n)
+                    .min_by_key(|&id| (c.error[id], c.effort[id], id))?;
+                Some((ctx, best))
+            })
+            .collect();
+        FrozenHints {
+            atlas: self.atlas,
+            hints,
+        }
+    }
+}
+impl FrozenHints<'_> {
+    pub fn contexts(&self) -> usize {
+        self.hints.len()
+    }
+    pub fn preferred(
+        &self,
+        initial: &Flight,
+        intent: Intent,
+        policy: Policy,
+    ) -> Result<Option<usize>, Refusal> {
+        Ok(self.hints.get(&context(initial, intent, policy)?).copied())
+    }
+    pub fn compile(
+        &self,
+        initial: &Flight,
+        intent: Intent,
+        policy: Policy,
+    ) -> Result<Certificate, Refusal> {
+        compile_ordered(
+            initial,
+            self.atlas,
+            intent,
+            policy,
+            self.preferred(initial, intent, policy)?,
+        )
+    }
 }

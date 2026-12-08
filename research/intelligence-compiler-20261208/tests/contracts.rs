@@ -152,3 +152,64 @@ fn invalid_bounds() {
         Err(Refusal::Invalid)
     );
 }
+#[test]
+fn exact_motion_equivalence_and_refusal_audit() {
+    let f = Flight::new().unwrap();
+    let a = fixture(vec![]);
+    let p = policy();
+    for (i, n) in [
+        (Intent([1, 1, 0, 0]), 1),
+        (Intent([2, 1, 0, 0]), 9),
+        (Intent([2, 0, 0, 0]), 27),
+    ] {
+        let c = compile(&f, &a, i, p).unwrap();
+        assert_eq!(c.distinct_forecasts, n);
+        verify(&f, &a, &c).unwrap();
+        let mut bad = c.clone();
+        bad.distinct_forecasts += 1;
+        assert!(verify(&f, &a, &bad).is_err());
+        assert!(audit_refusal(&f, &a, i, p, Refusal::NoFeasible).is_err());
+    }
+    let a = fixture(vec![
+        Aabb::new([1, -1000, -1000], [1000, 1000, 1000]).unwrap(),
+    ]);
+    let i = Intent([2, 1, 0, 0]);
+    assert_eq!(compile(&f, &a, i, p), Err(Refusal::NoFeasible));
+    let outcomes = audit_refusal(&f, &a, i, p, Refusal::NoFeasible).unwrap();
+    assert_eq!(outcomes.len(), 27);
+    assert!(outcomes.iter().all(|o| matches!(o, Outcome::Collision(_))));
+}
+#[test]
+fn verified_hint_learning_is_order_only() {
+    let a = fixture(vec![]);
+    let p = policy();
+    let i = Intent([2, 0, 0, 0]);
+    let mut trainer = HintTrainer::new(&a);
+    for x in 0..4 {
+        let f = Flight::with_state(InitialState {
+            position: [x * 1000, 0, 0],
+            ..Default::default()
+        })
+        .unwrap();
+        let c = compile(&f, &a, i, p).unwrap();
+        trainer.observe(&f, &c).unwrap();
+        assert!(trainer.observe(&f, &c).is_err());
+    }
+    let h = trainer.freeze();
+    assert_eq!(h.contexts(), 1);
+    let f = Flight::with_state(InitialState {
+        position: [9999, 0, 0],
+        ..Default::default()
+    })
+    .unwrap();
+    let normal = compile(&f, &a, Intent([2, 0, 2, 2]), p).unwrap();
+    assert_eq!(
+        h.preferred(&f, Intent([2, 0, 2, 2]), p).unwrap(),
+        Some(normal.winner)
+    );
+    assert_eq!(h.compile(&f, Intent([2, 0, 2, 2]), p).unwrap(), normal);
+    assert_eq!(
+        h.preferred(&f, i, Policy { clearance: 1, ..p }).unwrap(),
+        None
+    );
+}
