@@ -21,6 +21,8 @@ export type ResidentForecast = {
   reusedTicks: number;
   stateJoins: number;
   rootReused: boolean;
+  verificationFreshTicks: number;
+  verificationReusedTicks: number;
 };
 
 /** Read-only counterfactuals on two privately owned source runtimes.
@@ -41,7 +43,7 @@ export async function createResidentForecastSession(assets: FutureSource) {
   };
   const world = JSON.parse(source.worldText) as AtlasWorld;
   const dag = await ResidentDag.create(source, 1024, 64 * 1024 * 1024, "state");
-  const reference = await ResidentDag.create(source, 0);
+  const verifier = await ResidentDag.createVerifier(source);
   const reader = await createWasmSim(
     { world, worldText: source.worldText, gridBytes: source.grid.slice().buffer },
     { verifiedBytes: source.wasm.slice().buffer, seed: source.seed },
@@ -84,22 +86,9 @@ export async function createResidentForecastSession(assets: FutureSource) {
     ];
     const labels = ["No dispatch", "Dispatch now", "Dispatch after 4 s", "Dispatch after 8 s"];
     const optimized = dag.evaluate(rootCopy, branches);
-    const baseline = reference.evaluate(rootCopy, branches);
-    // All event boundaries, including full checkpoint bytes, must agree.
+    const proof = verifier.verify(rootCopy, branches, optimized.results);
     const alternatives = optimized.results.map((r, i) => {
-      const b = baseline.results[i];
-      if (!r.completed || !b.completed || r.trace.length !== b.trace.length)
-        throw Error("Forecast command refused");
-      for (let j = 0; j < r.trace.length; j++) {
-        const a = r.trace[j],
-          z = b.trace[j];
-        if (
-          JSON.stringify(a.receipt) !== JSON.stringify(z.receipt) ||
-          a.bytes.length !== z.bytes.length ||
-          !a.bytes.every((v, k) => v === z.bytes[k])
-        )
-          throw Error("Forecast replay mismatch");
-      }
+      if (!r.completed) throw Error("Forecast command refused");
       const last = r.trace.at(-1)!;
       if (
         !reader.restore(last.bytes) ||
@@ -135,6 +124,8 @@ export async function createResidentForecastSession(assets: FutureSource) {
       reusedTicks: optimized.work.reusedTicks,
       stateJoins: optimized.work.stateJoins,
       rootReused: optimized.work.rootReused,
+      verificationFreshTicks: proof.freshTicks,
+      verificationReusedTicks: proof.reusedTicks,
     };
   };
 }

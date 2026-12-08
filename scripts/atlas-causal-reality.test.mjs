@@ -100,3 +100,57 @@ test("unknown actor, cache limits, clear, output mutation and invalid input fail
   assert.equal(graph.size.bytes, 0);
   assert.deepEqual(graph.evaluate(root, branches).results, b.results);
 });
+
+test("independent exact-edge verifier caches only source-confirmed transitions and rejects forged receipts", async () => {
+  const graph = await factory(),
+    root = graph.genesis(),
+    verifier = await ResidentDag.createVerifier(source);
+  const branches = [
+    [t(120), t(120)],
+    [t(60), t(60), t(120)],
+    [t(120), c(999999, 0, 0), t(120)],
+  ];
+  const result = graph.evaluate(root, branches).results;
+  const first = verifier.verify(root, branches, result);
+  assert.equal(first.checked, 7);
+  assert.equal(first.reusedTicks, 240);
+  const again = verifier.verify(root, branches, result);
+  assert.equal(again.freshTicks, 0);
+  assert.equal(again.checked, 7);
+  const next = rootOf(result[0].trace[0]),
+    tail = graph.evaluate(next, [[t(120)]]).results;
+  assert.equal(verifier.verify(next, [[t(120)]], tail).freshTicks, 0);
+  const forged = structuredClone(result);
+  forged[0].trace[1].bytes[1] ^= 1;
+  assert.throws(() => verifier.verify(root, branches, forged), /replay mismatch/);
+  assert.equal(verifier.size.faulted, true);
+  assert.throws(() => verifier.verify(root, branches, result), /faulted/);
+  const cases = [
+    (x) => {
+      x[0].trace[0].receipt.hash = "0000000000000000";
+    },
+    (x) => {
+      x[0].trace.pop();
+    },
+    (x) => {
+      x[2].completed = true;
+    },
+    (x) => {
+      x[0].trace[0].receipt.code = 1;
+    },
+    (x) => {
+      x.pop();
+    },
+  ];
+  for (const mutate of cases) {
+    const v = await ResidentDag.createVerifier(source);
+    const copy = structuredClone(result);
+    mutate(copy);
+    assert.throws(() => v.verify(root, branches, copy));
+    assert.equal(v.size.faulted, true);
+  }
+  const bounded = await ResidentDag.createVerifier(source, 1);
+  bounded.verify(root, branches, result);
+  assert.ok(bounded.size.records <= 1);
+  assert.ok(bounded.verify(root, branches, result).freshTicks > 0);
+});

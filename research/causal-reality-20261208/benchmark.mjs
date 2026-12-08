@@ -57,19 +57,22 @@ const create = (mode) =>
   );
 async function run(mode, expected, verify = false) {
   const e = await create(mode),
-    oracle = verify ? await create("dense") : null,
+    oracle = verify === "full" ? await create("dense") : null,
+    certificate = verify === "edge" ? await ResidentDag.createVerifier(source) : null,
     work = [],
-    results = [];
+    results = [],
+    verification = [];
   const start = performance.now();
   for (const r of requests) {
     const a = e.evaluate(r.root, r.branches);
     if (oracle) assert.deepEqual(a.results, oracle.evaluate(r.root, r.branches).results);
+    if (certificate) verification.push(certificate.verify(r.root, r.branches, a.results));
     work.push(a.work);
     results.push(a.results);
   }
   const ms = performance.now() - start;
   if (expected) assert.deepEqual(results, expected);
-  return { ms, work, results, size: e.size };
+  return { ms, work, results, size: e.size, verification, verifierSize: certificate?.size };
 }
 const baseline = await run("dense"),
   prefix = await run("prefix", baseline.results),
@@ -99,13 +102,21 @@ for (let i = 0; i < requests.length; i++) {
     }
   }
 }
-const timing = { dense: [], prefix: [], state: [], prefixVerified: [], stateVerified: [] };
+const certified = await run("state", baseline.results, "edge");
+const timing = {
+  dense: [],
+  prefix: [],
+  state: [],
+  prefixVerified: [],
+  stateVerified: [],
+  stateCertified: [],
+};
 for (let i = 0; i < 8; i++) {
-  const modes = ["dense", "prefix", "state", "prefixVerified", "stateVerified"];
+  const modes = ["dense", "prefix", "state", "prefixVerified", "stateVerified", "stateCertified"];
   for (let j = 0; j < modes.length; j++) {
     const mode = modes[(i + j) % modes.length],
-      verified = mode.endsWith("Verified"),
-      route = mode.replace("Verified", "");
+      verified = mode.endsWith("Verified") ? "full" : mode.endsWith("Certified") ? "edge" : false,
+      route = mode.replace("Verified", "").replace("Certified", "");
     const r = await run(route, baseline.results, verified);
     timing[mode].push(r.ms);
   }
@@ -144,6 +155,8 @@ const receipt = {
   })),
   exactStates,
   exactBytes,
+  verification: certified.verification,
+  verifierSize: certified.verifierSize,
   work,
   timing,
   medianMs: Object.fromEntries(Object.entries(timing).map(([k, v]) => [k, median(v)])),
@@ -151,4 +164,16 @@ const receipt = {
     "Original pinned resident WASM, synthetic branch workload, exact state graph versus dense and prior prefix. Verified routes include uncached full replay and result comparison; excludes factory creation and post-run assertions.",
 };
 writeFileSync(process.argv[2], JSON.stringify(receipt, null, 2) + "\n");
-console.log(JSON.stringify({ exactStates, exactBytes, work, medianMs: receipt.medianMs }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      exactStates,
+      exactBytes,
+      work,
+      verification: certified.verification,
+      medianMs: receipt.medianMs,
+    },
+    null,
+    2,
+  ),
+);

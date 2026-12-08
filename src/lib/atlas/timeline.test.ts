@@ -473,6 +473,8 @@ test("resident forecast session reuses exact roots and does not mutate live time
   assert.deepEqual(first.alternatives, second.alternatives);
   assert.equal(second.rootReused, true);
   assert.equal(second.freshTicks, 0);
+  assert.equal(second.verificationFreshTicks, 0);
+  assert.equal(second.verificationReusedTicks, 1920);
   assert.equal(second.reusedTicks, 1920);
   a.timeline.idle(120);
   const advanced = capture();

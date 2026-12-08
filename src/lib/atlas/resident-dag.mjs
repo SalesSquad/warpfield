@@ -219,6 +219,14 @@ export class ResidentDag {
     );
     return new ResidentDag(OWNER, sim, limit, byteLimit, mode);
   }
+  static async createVerifier(source, limit = MAX_NODES, byteLimit = MAX_BYTES) {
+    assert(
+      bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES),
+      "verification budget",
+    );
+    const owned = await ResidentDag.create(source, 0);
+    return new ResidentReplayVerifier(OWNER, owned.#sim, limit, byteLimit);
+  }
   get size() {
     return { nodes: this.#nodes, bytes: this.#bytes, faulted: this.#faulted };
   }
@@ -384,6 +392,185 @@ export class ResidentDag {
       this.clear();
       this.#faulted = true;
       throw e;
+    }
+  }
+}
+
+// Independent exact-edge verifier. Only source-executed, byte-matched edges
+// enter this bounded private store. No trust in a candidate hash alone.
+export class ResidentReplayVerifier {
+  #sim;
+  #limit;
+  #byteLimit;
+  #records = new Map();
+  #count = 0;
+  #bytes = 0;
+  #faulted = false;
+  constructor(token, sim, limit, byteLimit) {
+    assert(token === OWNER, "exclusive verifier required");
+    this.#sim = sim;
+    this.#limit = limit;
+    this.#byteLimit = byteLimit;
+  }
+  get size() {
+    return { records: this.#count, bytes: this.#bytes, faulted: this.#faulted };
+  }
+  clear() {
+    this.#records.clear();
+    this.#count = 0;
+    this.#bytes = 0;
+  }
+  // Explicit field checks avoid any reliance on object insertion order.
+  #match(step, record) {
+    const r = step?.receipt;
+    assert(
+      r &&
+        exactKeys(r, ["kind", "code", "refused", "reason", "tick", "hash"]) &&
+        Object.keys(record.receipt).every((k) => Object.is(r[k], record.receipt[k])) &&
+        step.bytes instanceof Uint8Array &&
+        eq(step.bytes, record.state.bytes),
+      "Forecast replay mismatch",
+    );
+  }
+  #execute(event, parent, work) {
+    let code = null,
+      refused = false,
+      reason = null;
+    if (event.kind === "ticks") {
+      this.#sim.tick(event.count);
+      work.freshTicks += event.count;
+      assert(this.#sim.tickCount() === parent.tick + event.count, "Verification clock divergence");
+    } else if (
+      event.kind === "call" &&
+      !this.#sim.snapshot().agents.some((a) => a.kind === "villager" && a.id === event.agent)
+    ) {
+      refused = true;
+      reason = "unknown_villager";
+    } else {
+      const payload =
+        event.kind === "weather"
+          ? { cmd: "set_weather", kind: event.weather }
+          : { cmd: "call", agent: event.agent, x: event.x, z: event.z };
+      const r = this.#sim.command(payload);
+      work.freshCommands++;
+      assert(
+        Number.isSafeInteger(r?.code) && typeof r.ok === "boolean" && r.ok === r.code >= 0,
+        "Verification command receipt",
+      );
+      code = r.code;
+      if (!r.ok) {
+        refused = true;
+        reason = "source_rejected";
+        restore(this.#sim, parent);
+        work.restores++;
+      } else assert(this.#sim.tickCount() === parent.tick, "Verification command clock");
+    }
+    const state = checkpoint(this.#sim);
+    return {
+      state,
+      receipt: { kind: event.kind, code, refused, reason, tick: state.tick, hash: state.hash },
+    };
+  }
+  verify(rootInput, input, results) {
+    assert(!this.#faulted, "Verifier faulted");
+    const root = validRoot(rootInput),
+      branches = validate(root, input);
+    const work = {
+      freshTicks: 0,
+      reusedTicks: 0,
+      freshCommands: 0,
+      reusedCommands: 0,
+      checked: 0,
+      reusedEdges: 0,
+      restores: 0,
+    };
+    try {
+      assert(
+        Array.isArray(results) && results.length === branches.length,
+        "Forecast branch mismatch",
+      );
+      restore(this.#sim, root);
+      work.restores++;
+      let outputBytes = 0;
+      for (let i = 0; i < branches.length; i++) {
+        const branch = branches[i],
+          result = results[i];
+        assert(
+          result &&
+            Array.isArray(result.trace) &&
+            result.trace.length > 0 &&
+            result.trace.length <= branch.length &&
+            typeof result.completed === "boolean",
+          "Forecast trace mismatch",
+        );
+        let parent = root,
+          loaded = false,
+          refused = false;
+        for (let j = 0; j < branch.length; j++) {
+          assert(!refused && j < result.trace.length, "Forecast trace truncated");
+          const event = branch[j],
+            step = result.trace[j];
+          assert(
+            step?.bytes instanceof Uint8Array &&
+              step.bytes.length > 0 &&
+              step.bytes.length <= MAX_SAVE,
+            "Invalid forecast step",
+          );
+          outputBytes += step.bytes.length;
+          assert(outputBytes <= MAX_BYTES, "Verification output budget");
+          const key =
+            parent.tick +
+            ":" +
+            parent.hash +
+            ":" +
+            parent.bytes.length +
+            ":" +
+            JSON.stringify(event);
+          let record = this.#records.get(key)?.find((r) => eq(r.parent.bytes, parent.bytes));
+          if (record) {
+            this.#match(step, record);
+            work.reusedEdges++;
+            if (event.kind === "ticks") work.reusedTicks += event.count;
+            else if (record.receipt.code !== null) work.reusedCommands++;
+            loaded = false;
+          } else {
+            if (!loaded) {
+              restore(this.#sim, parent);
+              work.restores++;
+            }
+            record = { parent, ...this.#execute(event, parent, work) };
+            this.#match(step, record);
+            loaded = true;
+            const size = parent.bytes.length + record.state.bytes.length;
+            if (this.#count < this.#limit && this.#bytes + size <= this.#byteLimit) {
+              const bucket = this.#records.get(key) ?? [];
+              bucket.push(record);
+              this.#records.set(key, bucket);
+              this.#count++;
+              this.#bytes += size;
+            }
+          }
+          work.checked++;
+          parent = record.state;
+          refused = record.receipt.refused;
+          if (refused) {
+            assert(j + 1 === result.trace.length && !result.completed, "Forecast refusal mismatch");
+            break;
+          }
+          if (j + 1 === branch.length)
+            assert(
+              result.trace.length === branch.length && result.completed,
+              "Forecast completion mismatch",
+            );
+        }
+      }
+      restore(this.#sim, root);
+      work.restores++;
+      return work;
+    } catch (error) {
+      this.clear();
+      this.#faulted = true;
+      throw error;
     }
   }
 }
