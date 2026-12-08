@@ -1,0 +1,216 @@
+{
+  "schema": "warpfield.adaptive-fleet-advice/v1",
+  "qualification": "manual scoped advisory only; original Nexus planner; estimates warmed compute only, not end-to-end or lease",
+  "input": {
+    "schema": "nexus.elastic-gradient-round/v1",
+    "asOf": "2026-12-08T13:35:11Z",
+    "work": "warpfield-full-model-fleet",
+    "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+    "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+    "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+    "allocationSha256": "e0b6838007a4c1bce1f82969904d212dcfc7d2535824c8a8a66bee4ec19837b5",
+    "step": 0,
+    "start": 0,
+    "count": 768,
+    "quantum": 128,
+    "dimension": 8192,
+    "maxRoundMs": 1000,
+    "maxAgeSeconds": 120,
+    "previousAttempt": "not_started",
+    "availableResources": {
+      "pro:slot": 1,
+      "mini:slot": 1
+    },
+    "handoffs": [
+      {
+        "stageId": "gradient-pro",
+        "executor": "pro",
+        "work": "warpfield-full-model-fleet",
+        "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "observationSha256": "af99a671769dd72c49e2332fa4eba76f417a2c825193841fbfa3551332eff9f3",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false,
+        "resources": {
+          "pro:slot": 1
+        }
+      },
+      {
+        "stageId": "gradient-mini",
+        "executor": "mini",
+        "work": "warpfield-full-model-fleet",
+        "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "observationSha256": "6e6cf3d516abbc1035b0c4aa8414d50950aa51efdbd41ca6fa803be80fb29130",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false,
+        "resources": {
+          "mini:slot": 1
+        }
+      }
+    ],
+    "profiles": [
+      {
+        "worker": "pro",
+        "executor": "pro",
+        "stageId": "gradient-pro",
+        "stageWork": "warpfield-full-model-fleet",
+        "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "observationSha256": "af99a671769dd72c49e2332fa4eba76f417a2c825193841fbfa3551332eff9f3",
+        "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "roundWork": "warpfield-full-model-fleet",
+        "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+        "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+        "step": 0,
+        "quantum": 128,
+        "observedAt": "2026-12-08T13:34:47.348648+00:00",
+        "measurementSha256": "93f2ac22e4088654e562ff5806358ff8cf8598ad1faeaab2cbf5a66432eb9676",
+        "gradientEquivalent": true,
+        "workloadAllowed": true,
+        "runtimeVerified": true,
+        "hostHealthClear": true,
+        "transportVerified": true,
+        "rangeFlexibleVerified": true,
+        "checkpointCompatible": true,
+        "quantumMs": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "maxQuanta": 2,
+        "setupMs": 0,
+        "transferMs": 0
+      },
+      {
+        "worker": "mini",
+        "executor": "mini",
+        "stageId": "gradient-mini",
+        "stageWork": "warpfield-full-model-fleet",
+        "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "observationSha256": "6e6cf3d516abbc1035b0c4aa8414d50950aa51efdbd41ca6fa803be80fb29130",
+        "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "roundWork": "warpfield-full-model-fleet",
+        "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+        "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+        "step": 0,
+        "quantum": 128,
+        "observedAt": "2026-12-08T13:34:52.156447+00:00",
+        "measurementSha256": "5058582be7a335878d1de07993ca3bb3ce70101794282610ce12f0df86f9dbae",
+        "gradientEquivalent": true,
+        "workloadAllowed": true,
+        "runtimeVerified": true,
+        "hostHealthClear": true,
+        "transportVerified": true,
+        "rangeFlexibleVerified": true,
+        "checkpointCompatible": true,
+        "quantumMs": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "maxQuanta": 6,
+        "setupMs": 0,
+        "transferMs": 0
+      }
+    ]
+  },
+  "advice": {
+    "schema": "nexus.elastic-gradient-round-advice/v1",
+    "work": "warpfield-full-model-fleet",
+    "step": 0,
+    "allocationSha256": "e0b6838007a4c1bce1f82969904d212dcfc7d2535824c8a8a66bee4ec19837b5",
+    "dispatchAuthorized": false,
+    "optimizerUpdateAuthorized": false,
+    "providerInvoked": false,
+    "rejected": [],
+    "status": "complete_round_planned",
+    "estimatedMakespanMs": 28,
+    "manifest": {
+      "schema": "nexus.gradient-round/v1",
+      "work": "warpfield-full-model-fleet",
+      "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+      "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+      "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+      "step": 0,
+      "start": 0,
+      "count": 768,
+      "dimension": 8192,
+      "shards": [
+        {
+          "id": "shard-00",
+          "worker": "mini",
+          "start": 0,
+          "count": 512
+        },
+        {
+          "id": "shard-01",
+          "worker": "pro",
+          "start": 512,
+          "count": 256
+        }
+      ]
+    },
+    "assignments": [
+      {
+        "id": "shard-00",
+        "worker": "mini",
+        "start": 0,
+        "count": 512,
+        "stageId": "gradient-mini",
+        "stageWork": "warpfield-full-model-fleet",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "observationSha256": "6e6cf3d516abbc1035b0c4aa8414d50950aa51efdbd41ca6fa803be80fb29130",
+        "measurementSha256": "5058582be7a335878d1de07993ca3bb3ce70101794282610ce12f0df86f9dbae",
+        "resources": {
+          "mini:slot": 1
+        },
+        "estimatedMs": 28,
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false
+      },
+      {
+        "id": "shard-01",
+        "worker": "pro",
+        "start": 512,
+        "count": 256,
+        "stageId": "gradient-pro",
+        "stageWork": "warpfield-full-model-fleet",
+        "adapterRef": "warpfield/neural/fleet_worker.py",
+        "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+        "observationSha256": "af99a671769dd72c49e2332fa4eba76f417a2c825193841fbfa3551332eff9f3",
+        "measurementSha256": "93f2ac22e4088654e562ff5806358ff8cf8598ad1faeaab2cbf5a66432eb9676",
+        "resources": {
+          "pro:slot": 1
+        },
+        "estimatedMs": 6,
+        "requiresOwnerAdmission": true,
+        "dispatchAuthorized": false
+      }
+    ]
+  },
+  "routes": {
+    "pro": {
+      "backend": "numpy",
+      "residentDepth": 1,
+      "residentBatch": 128,
+      "noGpu": true
+    },
+    "mini": {
+      "backend": "mlx-gpu-resident",
+      "residentDepth": 4,
+      "residentBatch": 128,
+      "noGpu": false
+    }
+  },
+  "dispatchAuthorized": false,
+  "optimizerUpdateAuthorized": false
+}

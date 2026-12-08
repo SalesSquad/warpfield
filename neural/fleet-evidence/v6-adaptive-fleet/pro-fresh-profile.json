@@ -1,0 +1,42 @@
+{
+  "schema": "warpfield.pipeline-profile/v1",
+  "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+  "worker": "pro",
+  "observedAt": "2026-12-08T13:34:47.348648+00:00",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+  "seed": 20261281,
+  "total": 768,
+  "quantum": 128,
+  "rows": [
+    {
+      "route": "numpy",
+      "depth": 0,
+      "relativeL2": 0.0,
+      "relativeLoss": 0.0,
+      "samplesMs": [
+        14.53449996188283,
+        13.324957923032343,
+        13.524290989153087,
+        13.568458030931652,
+        12.826666934415698,
+        13.815499958582222,
+        12.646125047467649,
+        12.55412504542619
+      ],
+      "medianMs": 13.424624456092715,
+      "p95Ms": 14.53449996188283,
+      "eligible": true
+    }
+  ],
+  "chosen": "numpy",
+  "quantumMs": [
+    2.2352089872583747,
+    2.2869999520480633,
+    2.251334022730589,
+    2.2242909763008356,
+    2.129166037775576,
+    2.099291072227061
+  ],
+  "scope": "CPU-only two 64-row calls per quantum; warmed compute only; no MLX or GPU import, no transfer or lease"
+}

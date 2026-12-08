@@ -1,0 +1,40 @@
+{
+  "schema": "warpfield.manual-fleet-advisory/v1",
+  "work": "warpfield-full-model-fleet",
+  "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+  "seed": 20261281,
+  "step": 0,
+  "count": 768,
+  "quantum": 128,
+  "dispatchAuthorized": false,
+  "optimizerUpdateAuthorized": false,
+  "scope": "manual bounded RDC only; pro CPU cap 256 rows on battery; mini AC; no live Conductor lease or thermal attestation",
+  "slots": [
+    {
+      "worker": "pro",
+      "maxQuanta": 2,
+      "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+      "manualScopeApproved": true,
+      "measurementSha256": "93f2ac22e4088654e562ff5806358ff8cf8598ad1faeaab2cbf5a66432eb9676",
+      "observationSha256": "af99a671769dd72c49e2332fa4eba76f417a2c825193841fbfa3551332eff9f3",
+      "observedAt": "2026-12-08T13:34:47Z",
+      "power": "battery",
+      "healthClear": true,
+      "transportVerified": true
+    },
+    {
+      "worker": "mini",
+      "maxQuanta": 6,
+      "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+      "manualScopeApproved": true,
+      "measurementSha256": "5058582be7a335878d1de07993ca3bb3ce70101794282610ce12f0df86f9dbae",
+      "observationSha256": "6e6cf3d516abbc1035b0c4aa8414d50950aa51efdbd41ca6fa803be80fb29130",
+      "observedAt": "2026-12-08T13:34:52Z",
+      "power": "AC",
+      "healthClear": true,
+      "transportVerified": true
+    }
+  ]
+}
