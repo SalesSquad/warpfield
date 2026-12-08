@@ -17,11 +17,11 @@ fn branches() -> Vec<Vec<Action>> {
             (0..96)
                 .map(|t| {
                     if t < 64 {
-                        action(1800, 0, 0)
+                        action(600, 0, 0)
                     } else if t < 80 {
-                        action(1800, ((i % 8) as i32 - 4) * 64, 0)
+                        action(600, ((i % 8) as i32 - 4) * 64, 0)
                     } else {
-                        action(1600 + (i / 8) as i32 * 80, 0, ((i % 8) as i32 - 4) * 32)
+                        action(500 + (i / 8) as i32 * 30, 0, ((i % 8) as i32 - 4) * 32)
                     }
                 })
                 .collect()
@@ -121,7 +121,7 @@ fn main() {
             .join(",")
     };
     let counts = |x: &[Work]| {
-        x.iter().map(|w|format!("{{\"physicsMisses\":{},\"physicsHits\":{},\"geometryMisses\":{},\"geometryHits\":{},\"evictions\":{}}}",w.physics_misses,w.physics_hits,w.geometry_misses,w.geometry_hits,w.evictions)).collect::<Vec<_>>().join(",")
+        x.iter().map(|w|format!("{{\"physicsMisses\":{},\"physicsHits\":{},\"geometryMisses\":{},\"geometryHits\":{},\"evictions\":{},\"prefixReused\":{}}}",w.physics_misses,w.physics_hits,w.geometry_misses,w.geometry_hits,w.evictions,w.prefix_reused)).collect::<Vec<_>>().join(",")
     };
     println!(
         "{{\"schema\":\"warpfield.predictive-reality-native/v1\",\"branches\":{branches},\"exactPoses\":{poses},\"collisions\":{collisions},\"dynamicCases\":{dynamic},\"dynamicCollisions\":{dynamic_collisions},\"uncachedWork\":[{}],\"cachedWork\":[{}],\"uncachedMs\":[{}],\"cachedMs\":[{}],\"uncachedMedianMs\":{:.6},\"cachedMedianMs\":{:.6}}}",

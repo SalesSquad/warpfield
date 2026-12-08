@@ -37,6 +37,7 @@ pub struct Work {
     pub geometry_misses: u64,
     pub geometry_hits: u64,
     pub evictions: u64,
+    pub prefix_reused: u64,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct PoseKey {
@@ -69,6 +70,47 @@ struct GeometryKey {
     to_tick: u64,
     from: [i64; 3],
     to: [i64; 3],
+}
+#[derive(Default)]
+struct PrefixNode {
+    children: Vec<(Action, usize)>,
+    leaves: Vec<usize>,
+}
+fn tree(branches: &[Vec<Action>]) -> Vec<PrefixNode> {
+    let mut nodes = vec![PrefixNode::default()];
+    for (id, branch) in branches.iter().enumerate() {
+        let mut at = 0;
+        for &a in branch {
+            let next = if let Some((_, n)) = nodes[at].children.iter().find(|(b, _)| *b == a) {
+                *n
+            } else {
+                let n = nodes.len();
+                nodes.push(PrefixNode::default());
+                nodes[at].children.push((a, n));
+                n
+            };
+            at = next;
+        }
+        nodes[at].leaves.push(id);
+    }
+    nodes
+}
+fn blocked_leaves(
+    nodes: &[PrefixNode],
+    at: usize,
+    poses: &[Pose],
+    tick: u64,
+    out: &mut [Option<Future>],
+) {
+    for &id in &nodes[at].leaves {
+        out[id] = Some(Future {
+            poses: poses.to_vec(),
+            collision: Some(tick),
+        });
+    }
+    for &(_, n) in &nodes[at].children {
+        blocked_leaves(nodes, n, poses, tick, out);
+    }
 }
 pub struct Predictor {
     physics: HashMap<PhysicsKey, Pose>,
@@ -149,6 +191,35 @@ impl Predictor {
         }
         clear
     }
+    fn walk(
+        &mut self,
+        nodes: &[PrefixNode],
+        at: usize,
+        scene: Scene,
+        margin: i64,
+        path: &mut Vec<Pose>,
+        out: &mut [Option<Future>],
+        w: &mut Work,
+    ) -> Result<(), Failure> {
+        let p = *path.last().ok_or(Failure::Invalid)?;
+        for &id in &nodes[at].leaves {
+            out[id] = Some(Future {
+                poses: path.clone(),
+                collision: None,
+            });
+        }
+        for &(a, n) in &nodes[at].children {
+            let q = self.physical(p, a, w)?;
+            if self.geometry(scene, p, q, margin, w) {
+                path.push(q);
+                self.walk(nodes, n, scene, margin, path, out, w)?;
+                path.pop();
+            } else {
+                blocked_leaves(nodes, n, path, q.tick, out);
+            }
+        }
+        Ok(())
+    }
     /// A failed input is rejected before touching caches. Initial obstruction is
     /// evaluated independently for each scenario; never treat it as a valid path.
     pub fn forecast(
@@ -166,6 +237,21 @@ impl Predictor {
         let mut w = Work::default();
         if !self.geometry(scene, start, start, margin, &mut w) {
             return Err(Failure::Blocked);
+        }
+        if self.capacity > 0 {
+            let nodes = tree(branches);
+            let mut out = vec![None; branches.len()];
+            self.walk(&nodes, 0, scene, margin, &mut vec![start], &mut out, &mut w)?;
+            let out = out
+                .into_iter()
+                .collect::<Option<Vec<_>>>()
+                .ok_or(Failure::Parity)?;
+            let logical = out
+                .iter()
+                .map(|f| f.poses.len() as u64 - 1 + u64::from(f.collision.is_some()))
+                .sum::<u64>();
+            w.prefix_reused = logical - (w.physics_misses + w.physics_hits);
+            return Ok((out, w));
         }
         let mut out = Vec::with_capacity(branches.len());
         for branch in branches {
@@ -257,7 +343,8 @@ mod tests {
         let (v, w) = e.forecast(&f, s, 1024, &b).unwrap();
         verify(&f, s, 1024, &b, &v).unwrap();
         assert_eq!(w.physics_misses, 24);
-        assert_eq!(w.physics_hits, 24);
+        assert_eq!(w.physics_hits, 0);
+        assert_eq!(w.prefix_reused, 24);
         let mut b2 = b.clone();
         b2[1][23] = a(900);
         let (v2, w2) = e.forecast(&f, s, 1024, &b2).unwrap();
