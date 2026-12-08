@@ -118,13 +118,9 @@ test("adaptive sparse encoder preserves every Float32 bit of the dense reference
   }
   const texts = ["left and up", "oikealle, nouse, violetti", "", "not left", "🪐 tähtisumu"];
   const inputs = [
-    ...Array.from({ length: 64 }, (_, i) =>
-      navFeatures(texts[i % texts.length], i / 10, i % 9),
-    ),
+    ...Array.from({ length: 64 }, (_, i) => navFeatures(texts[i % texts.length], i / 10, i % 9)),
     new Float32Array(weights.featureDim + weights.stateDim),
-    Float32Array.from({ length: weights.featureDim + weights.stateDim }, (_, i) =>
-      Math.sin(i),
-    ),
+    Float32Array.from({ length: weights.featureDim + weights.stateDim }, (_, i) => Math.sin(i)),
   ];
   for (const x of inputs) {
     const hidden = reference("e2", reference("e1", x, true), true);

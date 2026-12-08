@@ -43,7 +43,10 @@ function dense(name: keyof typeof weights.layers, x: Float32Array, relu = false)
     const indices = new Uint32Array(x.length);
     let finite = true;
     for (let i = 0; i < x.length; i++) {
-      if (!Number.isFinite(x[i])) { finite = false; break; }
+      if (!Number.isFinite(x[i])) {
+        finite = false;
+        break;
+      }
       if (x[i] !== 0) indices[count++] = i;
     }
     if (finite && count * 2 < x.length) active = indices;

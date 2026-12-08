@@ -22,11 +22,11 @@ Full existing `npm test`: scripts 202/202 pass, TypeScript test phase 50/52 pass
 
 Benchmark script: `scripts/warpfield-adaptive-bench.mjs`, executed at `5f6fda758d06507287b1dec2e10cd909e0413aae`, same neural runtime blob as tested source. Baseline blob `e6fdee3e81e19f3cc87350ea1a0e1a9d8d265ae7`, shared checkpoint blob `adc5cea706071f2ebffe8a3820be7d2d826b0267`. Exact full-response comparison: 512 generated fixture inputs, 1,024/1,024 clearance/log results identical. Warmed, alternating order 24 paired trials, each 64 calls; below are quantiles of batch-average ms/call, not individual-request tail latency.
 
-| Workload | baseline p50 | candidate p50 | baseline p95 | candidate p95 |
-|---|---:|---:|---:|---:|
-| Encoder incl. features | 0.0983086 | 0.0207721 | 0.1010319 | 0.0233216 |
-| Clearance | 0.3482018 | 0.2022018 | 0.4088184 | 0.3317266 |
-| Log | 0.2791322 | 0.1037363 | 0.2937487 | 0.1140417 |
+| Workload               | baseline p50 | candidate p50 | baseline p95 | candidate p95 |
+| ---------------------- | -----------: | ------------: | -----------: | ------------: |
+| Encoder incl. features |    0.0983086 |     0.0207721 |    0.1010319 |     0.0233216 |
+| Clearance              |    0.3482018 |     0.2022018 |    0.4088184 |     0.3317266 |
+| Log                    |    0.2791322 |     0.1037363 |    0.2937487 |     0.1140417 |
 
 Separate V8 isolate executed exact extracted old and candidate dense function bodies after explicit TypeScript annotation stripping, on actual decoded checkpoint: 6,186 layer comparisons, 602,720 identical Float32 values (Object.is), dense and sparse input, zeros and nonfinite rejection. E1 only: 12 matched rounds of 1,024 calls, batch median 6,859 ms versus 444 ms. Isolate timing is not portable native performance evidence; prefer the Mac full model measurement above.
 

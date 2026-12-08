@@ -16,24 +16,41 @@ assert.equal(git("rev-parse", base + ":" + weightPath), git("rev-parse", "HEAD:"
 assert.equal(git("hash-object", runtimePath), git("rev-parse", "HEAD:" + runtimePath));
 assert.equal(git("hash-object", weightPath), git("rev-parse", "HEAD:" + weightPath));
 const weightUrl = new URL("../src/lib/neural/weights.ts", import.meta.url).href;
-const original = stripTypeScriptTypes(git("show", base + ":" + runtimePath))
-  .replace('"./weights.ts"', JSON.stringify(weightUrl));
-const baseline = await import("data:text/javascript;base64," + Buffer.from(original).toString("base64"));
+const original = stripTypeScriptTypes(git("show", base + ":" + runtimePath)).replace(
+  '"./weights.ts"',
+  JSON.stringify(weightUrl),
+);
+const baseline = await import(
+  "data:text/javascript;base64," + Buffer.from(original).toString("base64")
+);
 const phrases = [
-  "take me left and up through icy blue", "oikealle, nouse, violetti",
-  "straight and level, golden light", "somewhere quiet and cold",
-  "veer right and drop altitude", "vie minut vasemmalle päin",
-  "not left", "", "🪐 tähtisumu", "go left or right", "please do not turn right",
+  "take me left and up through icy blue",
+  "oikealle, nouse, violetti",
+  "straight and level, golden light",
+  "somewhere quiet and cold",
+  "veer right and drop altitude",
+  "vie minut vasemmalle päin",
+  "not left",
+  "",
+  "🪐 tähtisumu",
+  "go left or right",
+  "please do not turn right",
 ];
 const inputs = Array.from({ length: 512 }, (_, i) => ({
-  wish: phrases[i % phrases.length], heading: i * 0.027, warp: (i % 81) / 10,
+  wish: phrases[i % phrases.length],
+  heading: i * 0.027,
+  warp: (i % 81) / 10,
   places: Array.from({ length: i % 25 }, (_, j) => ({
-    sector: "Recorded-" + j, mood: ["ice", "amber", "violet"][(i + j) % 3],
+    sector: "Recorded-" + j,
+    mood: ["ice", "amber", "violet"][(i + j) % 3],
   })),
 }));
 let compared = 0;
 for (const x of inputs) {
-  assert.deepEqual(candidate.neuralClearance(x.wish, x.heading, x.warp), baseline.neuralClearance(x.wish, x.heading, x.warp));
+  assert.deepEqual(
+    candidate.neuralClearance(x.wish, x.heading, x.warp),
+    baseline.neuralClearance(x.wish, x.heading, x.warp),
+  );
   assert.deepEqual(candidate.neuralLog(x.places), baseline.neuralLog(x.places));
   compared += 2;
 }
@@ -46,7 +63,8 @@ const workloads = {
 const quantile = (a, q) => [...a].sort((x, y) => x - y)[Math.ceil(a.length * q) - 1];
 for (const [name, run] of Object.entries(workloads)) {
   const values = { baseline: [], candidate: [] };
-  for (let i = 0; i < 4; i++) for (const m of [baseline, candidate]) for (const x of sample) run(m, x);
+  for (let i = 0; i < 4; i++)
+    for (const m of [baseline, candidate]) for (const x of sample) run(m, x);
   for (let i = 0; i < 24; i++) {
     for (const key of i % 2 ? ["candidate", "baseline"] : ["baseline", "candidate"]) {
       const m = key === "baseline" ? baseline : candidate;
@@ -55,9 +73,27 @@ for (const [name, run] of Object.entries(workloads)) {
       values[key].push((performance.now() - start) / sample.length);
     }
   }
-  console.log(JSON.stringify({ workload: name, unit: "ms/call (batch average)", trials: 24, callsPerTrial: sample.length,
-    baselineP50: quantile(values.baseline, 0.5), candidateP50: quantile(values.candidate, 0.5),
-    baselineP95: quantile(values.baseline, 0.95), candidateP95: quantile(values.candidate, 0.95),
-    raw: values }));
+  console.log(
+    JSON.stringify({
+      workload: name,
+      unit: "ms/call (batch average)",
+      trials: 24,
+      callsPerTrial: sample.length,
+      baselineP50: quantile(values.baseline, 0.5),
+      candidateP50: quantile(values.candidate, 0.5),
+      baselineP95: quantile(values.baseline, 0.95),
+      candidateP95: quantile(values.candidate, 0.95),
+      raw: values,
+    }),
+  );
 }
-console.log(JSON.stringify({ comparisons: compared, source: git("rev-parse", "HEAD"), baseline: base, node: process.version, arch: process.arch, platform: process.platform }));
+console.log(
+  JSON.stringify({
+    comparisons: compared,
+    source: git("rev-parse", "HEAD"),
+    baseline: base,
+    node: process.version,
+    arch: process.arch,
+    platform: process.platform,
+  }),
+);

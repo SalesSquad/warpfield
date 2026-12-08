@@ -177,6 +177,9 @@ export class ResidentTimeline {
     this.advance(Math.min(n, MAX_TICK - this.tick));
   }
   call(agent: number, poiId: string, survey?: MissionReceipt): GroundTask {
+    return this.atomicResident(() => this.issueCall(agent, poiId, survey));
+  }
+  private issueCall(agent: number, poiId: string, survey?: MissionReceipt): GroundTask {
     this.requireHealthy();
     if (this.inFlight) throw Error("Finish the flight before dispatching residents");
     if (this.tick + CALL_TICKS > MAX_TICK || this.events.length + 3 > MAX_EVENTS)
@@ -252,14 +255,21 @@ export class ResidentTimeline {
     )
       throw Error("Ground dispatch exceeds resident budget");
     const plan = assignGroundChecks(actors, sites);
-    // The original WASM authority exposes a source-owned checkpoint. Never
-    // partially publish a survey if a later command is rejected.
+    return this.atomicResident(() =>
+      plan.map((a) => ({ assignment: a, task: this.issueCall(a.agent, a.poiId, receipt) })),
+    );
+  }
+  // One source-owned checkpoint per operation, including individual commands.
+  private atomicResident<T>(operation: () => T): T {
+    this.requireHealthy();
     if (!this.sim.save || !this.sim.restore) throw Error("Atomic resident dispatch unavailable");
     const checkpoint = this.sim.save().slice();
-    const before = this.hash, tick = this.tick;
-    const eventCount = this.events.length, taskCount = this.tasks.length;
+    const before = this.hash,
+      tick = this.tick;
+    const eventCount = this.events.length,
+      taskCount = this.tasks.length;
     try {
-      return plan.map((a) => ({ assignment: a, task: this.call(a.agent, a.poiId, receipt) }));
+      return operation();
     } catch (error) {
       try {
         if (!this.sim.restore(checkpoint) || this.tick !== tick || this.hash !== before)
@@ -294,7 +304,14 @@ export class ResidentTimeline {
       flightDigest: p.start,
       residentHash: this.hash,
     });
-    this.inFlight = { id: p.id, tick: this.tick, start: p.start, phase: this.phase, accepted: 0, planned: p.ticks };
+    this.inFlight = {
+      id: p.id,
+      tick: this.tick,
+      start: p.start,
+      phase: this.phase,
+      accepted: 0,
+      planned: p.ticks,
+    };
   }
   flightTicks(n: number) {
     this.requireHealthy();

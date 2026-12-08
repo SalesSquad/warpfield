@@ -17,8 +17,7 @@ export class ResidentProjection<T extends { tick: number }> {
   read(): { snapshot: T; changed: boolean } {
     const tick = this.source.tickCount();
     if (!Number.isSafeInteger(tick) || tick < 0) throw Error("Invalid resident tick");
-    if (!this.dirty && this.cached?.tick === tick)
-      return { snapshot: this.cached, changed: false };
+    if (!this.dirty && this.cached?.tick === tick) return { snapshot: this.cached, changed: false };
     const next = this.source.snapshot();
     if (next.tick !== tick) throw Error("Resident projection clock divergence");
     this.cached = next;
