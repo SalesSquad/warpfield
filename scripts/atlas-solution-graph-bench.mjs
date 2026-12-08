@@ -33,7 +33,9 @@ const branches = Array.from({ length: atlasPin.destinations.length }, (_, i) => 
   [i, 3],
 ]);
 // Interleave 16 independent branches and repeatedly return to each one.
-const cases = Array.from({length:5},(_,round)=>Array.from({length:16},(_,i)=>branches[(i*7+round)%16])).flat();
+const cases = Array.from({ length: 5 }, (_, round) =>
+  Array.from({ length: 16 }, (_, i) => branches[(i * 7 + round) % 16]),
+).flat();
 function preview(a, req, candidate) {
   assert.equal(a.wf_atlas_program_begin(), 1);
   for (const [i, d] of req) assert.equal(a.wf_atlas_program_add(i, d), 1);
