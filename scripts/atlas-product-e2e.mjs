@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { checkedUrl } from "./browser-guard.mjs";
+import { readAtlasCheckpoint } from "./atlas-checkpoint-reader.mjs";
 const url = checkedUrl(process.argv[2] || "http://127.0.0.1:18198/atlas");
 const expectResidents = process.env.ATLAS_REQUIRE_RESIDENTS === "1";
 const browser = await chromium.launch({
@@ -48,13 +49,7 @@ try {
     /Verified flight[\s\S]*3\/3 visits[\s\S]*36f3596972efa2d6/,
   );
   assert.equal(await page.getByTestId("atlas-digest").innerText(), "36f3596972efa2d6");
-  const restored = await page.evaluate(() =>
-    JSON.parse(
-      localStorage.getItem(
-        Object.keys(localStorage).find((k) => k.startsWith("warpfield.atlas.experience.v1.")),
-      ),
-    ),
-  );
+  const restored = await page.evaluate(readAtlasCheckpoint);
   assert.equal(restored.receipts.length, 1);
   assert.equal(restored.receipts[0].actualEnd, "36f3596972efa2d6");
   await page.reload({ waitUntil: "domcontentloaded" });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { checkedUrl } from "./browser-guard.mjs";
+import { readAtlasCheckpoint, readAtlasManifest } from "./atlas-checkpoint-reader.mjs";
 const url = checkedUrl(process.argv[2] || "http://127.0.0.1:18207/atlas");
 const nativeGpu = process.env.ATLAS_NATIVE_GPU === "1";
 const browser = await chromium.launch({
@@ -33,13 +34,8 @@ try {
   assert.ok(gpu);
   if (nativeGpu) assert.doesNotMatch(gpu.renderer, /swiftshader|llvmpipe|software/i);
   console.log("WEBGL_BACKEND", JSON.stringify(gpu));
-  const store = () =>
-    page.evaluate(() => {
-      const key = Object.keys(localStorage).find((k) =>
-        k.startsWith("warpfield.atlas.experience.v1."),
-      );
-      return key ? JSON.parse(localStorage.getItem(key)) : null;
-    });
+  const store = () => page.evaluate(readAtlasCheckpoint);
+  const manifest = () => page.evaluate(readAtlasManifest);
   const quality = page.getByLabel("Render quality", { exact: true });
   const nextFrame = async () => {
     const before = Number(await page.getByTestId("atlas-metrics").getAttribute("data-frames"));
@@ -67,6 +63,15 @@ try {
   const first = await store(),
     r = first.receipts[0],
     events = first.residentTimeline.events;
+  const firstManifest = await manifest();
+  assert.equal(firstManifest.root.schema, "warpfield.atlas.checkpoint/v2");
+  assert.equal(firstManifest.root.receipts.length, 1);
+  assert.equal(firstManifest.root.events.length, 2);
+  const anotherWriter = await page.evaluate(
+    (key) => navigator.locks.request(key, { ifAvailable: true }, (lock) => !!lock),
+    firstManifest.key,
+  );
+  assert.equal(anotherWriter, false);
   assert.equal(r.actualEnd, "36f3596972efa2d6");
   assert.equal(events.length, 2);
   assert.equal(events[0].kind, "flight-start");
@@ -77,6 +82,10 @@ try {
   await page.getByTestId("resident-command").waitFor();
   const after = await store(),
     calls = after.residentTimeline.events.filter((e) => e.kind === "call");
+  const nextManifest = await manifest();
+  assert.deepEqual(nextManifest.root.receipts, firstManifest.root.receipts);
+  assert.deepEqual(nextManifest.root.events.slice(0, 2), firstManifest.root.events);
+  assert.equal(nextManifest.root.events.length, 5);
   assert.equal(calls.length, 3);
   assert.equal(new Set(calls.map((e) => e.agent)).size, 3);
   assert.ok(
@@ -112,6 +121,10 @@ try {
         nativeGpuRequested: nativeGpu,
         browserSandboxRequested: true,
         qualitySwitchAndResize: true,
+        checkpointSchema: firstManifest.root.schema,
+        reusedFlightAndBoundaryParts: 3,
+        newGroundParts: 3,
+        competingWriterRejected: true,
         qualification:
           "Actual sandbox-requested desktop Chromium with reported scene WebGL backend; local journal replay, not joint continuous collision or GPU frame-time qualification.",
       },
