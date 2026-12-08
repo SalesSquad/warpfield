@@ -1,0 +1,97 @@
+{
+  "schema": "warpfield.solution-reconvergence/v1",
+  "base_commit": "d427437d47cffc31a55ee35173c23ede67025181",
+  "base_tree": "27a1c99a8bd0127a4f0f940f170edea50a6a1369",
+  "environment": "Linux x86_64 Rust 1.100.1, Node 22.16.0, lock-pinned dependencies; Mac native browser consumed Linux prebuilt output without compilation",
+  "rust_tests": 62,
+  "script_tests": 207,
+  "typescript_tests": 119,
+  "failed_tests": 0,
+  "typecheck": "pass",
+  "changed_files_lint": "pass",
+  "production_build": "pass (local config; no production DB migration)",
+  "wasm_sha256": "73be408084d0683ba9e70afc268001c5d2bbdd6371f6005eb20591fa3b0c6f04",
+  "benchmark": {
+    "cases": 80,
+    "live": 8,
+    "logical": 192390,
+    "oldReused": 0,
+    "newReused": 192390,
+    "oldFresh": 192390,
+    "newFresh": 0,
+    "medianMs": [
+      197.67492700000275,
+      71.63964899999587
+    ],
+    "timings": [
+      [
+        196.4402579999978,
+        197.12010400000054,
+        202.409987,
+        201.2718270000023,
+        198.22975000000497,
+        194.35787000000346,
+        193.72259099999246,
+        202.57246100000884
+      ],
+      [
+        71.46695699999827,
+        69.74849899999936,
+        76.13749200000075,
+        70.02766599999904,
+        71.81234099999347,
+        72.60517500001151,
+        69.925888999991,
+        74.08512800000244
+      ]
+    ],
+    "oldSha": "1247e0b06c5a75fb0c8f257b1ab8acc5e5ae5f952c47be2c732ca8a7ea48aebb",
+    "newSha": "73be408084d0683ba9e70afc268001c5d2bbdd6371f6005eb20591fa3b0c6f04",
+    "scope": "candidate finalization only; world/seed/initial executed segment excluded; full authority replay included"
+  },
+  "native_browser": {
+    "verified": true,
+    "initial": "c2849eb362970dab",
+    "after": "766ae0bdf8c3156e",
+    "final": "36f3596972efa2d6",
+    "reusedStops": 2,
+    "newCandidateSteps": 0,
+    "receipts": 2,
+    "reloadVerified": true,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+    "errors": [],
+    "consoleErrors": []
+  },
+  "dwell_memory_browser": {
+    "verified": true,
+    "initialDigest": "c2849eb362970dab",
+    "retainedAcrossReload": true,
+    "editedDwell": 60,
+    "adaptedTicks": 472,
+    "additionalCandidateSteps": 0,
+    "liveReceipts": 0,
+    "errors": [],
+    "consoleErrors": [],
+    "renderer": "Chromium SwiftShader software WebGL (not physical GPU)"
+  },
+  "limits": "Only internally admitted legs with identical full physical origin and destination. Commands rebased and all steps checked. Existing graph memory bound 4 roots/128 edges/30000 ticks; no persisted compiled proofs, approximate physical equivalence, SAMPO/GENOME integration or external deployment. Saved requests still compile on reload. Benchmark excludes seed and first executed segment. No GPU kernel speedup claim.",
+  "logs_sha256": {
+    "warp-v4-final-rust.log": "ed118c8c25c0bc3155025ab0adc8d4b38e05286bf5047c1f540cb0c401a0a606",
+    "warp-v4-final-npm.log": "c3dac461d495638505a41505c85789c145b3dd5e07caa339e54d0be6620fd30c",
+    "warp-v4-final-typecheck.log": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f",
+    "warp-v4-build.log": "81c18a32e98a33777c3a3f753c72e3c04295a0c2ea4d1563930aca90d5cf4069",
+    "warp-v4-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "warp-v4-wasm-final.log": "4d943443b3a56ef4ce554c1f94c4dab08cdbc0e8495350c2d5a7ed6852528540",
+    "warp-v4-bench.json": "2893a270a1a00e5ff9a3a05c75cc6899c7eaed32d0a84ef4012e5502ead0a78d"
+  },
+  "prebuilt_browser_archive_sha256": "82cd8dfade8dc533c294607ef77b14b53140cae042ac60fe0fb8d6ba48506bc8",
+  "plan_library_browser": {
+    "persistedPlans": 2,
+    "reloaded": true,
+    "freshApprovalRequired": true,
+    "malformedStorageRejected": true,
+    "cleared": true,
+    "flightDigest": "c2849eb362970dab",
+    "pageErrors": []
+  }
+}
