@@ -24,6 +24,8 @@ try {
   const result = page.getByTestId("atlas-forecast-result");
   await result.waitFor({ timeout: 20000 });
   const text = await result.innerText();
+  if (process.env.ATLAS_COMPONENT_EXPECTED === "1")
+    assert.ok(text.includes("path searches reused"), text);
   for (const label of [
     "No dispatch",
     "Dispatch now",
@@ -38,6 +40,8 @@ try {
   await button.click();
   await result.waitFor({ timeout: 20000 });
   const second = await result.innerText();
+  if (process.env.ATLAS_COMPONENT_EXPECTED === "1")
+    assert.ok(second.includes("path searches reused"), second);
   assert.ok(second.includes("Exact replay verified"));
   assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
   assert.equal(await page.getByTestId("resident-command").count(), 0);

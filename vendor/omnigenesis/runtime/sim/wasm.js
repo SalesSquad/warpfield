@@ -5,7 +5,7 @@
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-export async function createWasmSim(pkg, { seed, url = 'og_sim.wasm', verifiedBytes } = {}) {
+export async function createWasmSim(pkg, { seed, url = 'og_sim.wasm', verifiedBytes, componentMode = 0 } = {}) {
   const bytes = verifiedBytes ?? await fetch(url).then(r=>{if(!r.ok)throw Error(`og_sim.wasm: HTTP ${r.status}`);return r.arrayBuffer()});
   if (bytes.byteLength < 8) throw new Error('og_sim.wasm: empty');
   const mod = await WebAssembly.compile(bytes);
@@ -33,8 +33,12 @@ export async function createWasmSim(pkg, { seed, url = 'og_sim.wasm', verifiedBy
   const rc = X.og_create(gp, grid.length, wp, world.length, BigInt.asUintN(64, BigInt(seed ?? pkg.world.seed ?? 0)));
   X.og_free(gp, grid.length); X.og_free(wp, world.length);
   if (rc !== 0) throw new Error(`og_create failed (${rc})`);
+  if(componentMode!==0){
+    if(componentMode!==4||!verifiedBytes||typeof X.og_component_mode!=='function'||typeof X.og_component_stat!=='function'||X.og_component_mode(componentMode)!==0)throw Error('component forecast mode unavailable');
+  }
   let tick = 0;
   const sim = {
+    componentStats() { return componentMode===4 ? { pathsFresh:Number(X.og_component_stat(7)),pathsReused:Number(X.og_component_stat(8)) } : { pathsFresh:0,pathsReused:0 }; },
     kind: 'wasm',
     label: 'og-sim (wasm32, deterministic Rust core)',
     tick(n = 1) { if (n > 0) { X.og_tick(n >>> 0); tick += n; } },

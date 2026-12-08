@@ -1,0 +1,56 @@
+   Compiling og-sim v0.1.0 (/private/tmp/warpfield-og-causal.9uXYkf/omnigenesis/crates/og-sim)
+    Finished `test` profile [optimized + debuginfo] target(s) in 9.03s
+     Running unittests src/lib.rs (/tmp/warpfield-og-causal-target/debug/deps/og_sim-d4c407836809577e)
+
+running 4 tests
+test math::tests::quat_normalised ... ok
+test path::memo_tests::exact_footprint_invalidation ... ok
+test path::memo_tests::negative_search_is_invalidated_by_new_walkable_cells ... ok
+test math::tests::trig_error ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/bin/og_sim.rs (/tmp/warpfield-og-causal-target/debug/deps/og_sim-b0af14a83ea557c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/component_replay.rs (/tmp/warpfield-og-causal-target/debug/deps/component_replay-c7e6a664edd19c98)
+
+running 3 tests
+test exact_bird_dependency_changes ... ok
+PATH_REPLAY path=PathMemoStats { fresh: 79, reused: 167, cells_checked: 216905, invalidated: 0, evictions: 0 } path_only=PathMemoStats { fresh: 79, reused: 167, cells_checked: 216905, invalidated: 0, evictions: 0 }
+COMPONENT_NATIVE exact=23040 broad=ComponentStats { weather_fresh: 5380, weather_reused: 380, bird_fresh: 42193, bird_reused: 6047, bird_fallback: 12900, other_fresh: 97920, evictions: 0 } causal=ComponentStats { weather_fresh: 5380, weather_reused: 380, bird_fresh: 18811, bird_reused: 29429, bird_fallback: 12900, other_fresh: 97920, evictions: 0 }
+test synthetic_branch_replay ... ok
+PATH_REPLAY path=PathMemoStats { fresh: 61, reused: 134, cells_checked: 707673, invalidated: 0, evictions: 0 } path_only=PathMemoStats { fresh: 61, reused: 134, cells_checked: 707673, invalidated: 0, evictions: 0 }
+COMPONENT_NATIVE exact=23040 broad=ComponentStats { weather_fresh: 5380, weather_reused: 380, bird_fresh: 25955, bird_reused: 10765, bird_fallback: 6704, other_fresh: 69120, evictions: 0 } causal=ComponentStats { weather_fresh: 5380, weather_reused: 380, bird_fresh: 12300, bird_reused: 24420, bird_fallback: 6704, other_fresh: 69120, evictions: 0 }
+test actual_atlas_branch_replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+
+     Running tests/invariants.rs (/tmp/warpfield-og-causal-target/debug/deps/invariants-8eda99e9587f0b1f)
+
+running 12 tests
+test real_world_package_runs_clean ... ok
+standing hip height 0.5450, hip->ankle 0.9900 of leg, knee bend 16.2 deg
+test standing_rest_pose_is_nearly_straight ... ok
+test finished_bridge_shortcuts_the_ford ... ok
+test path_respects_water ... ok
+test world_files_roundtrip ... ok
+test snapshot_is_valid_json_with_spec_fields ... ok
+test recorded_journal_replays ... ok
+test deterministic_rerun ... ok
+test save_restore_reproduces_trajectory ... ok
+test locomotion_contact_and_ik ... ok
+test agents_only_target_known_pois_and_knowledge_spreads ... ok
+test ecology_grows_and_weather_moves ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+   Doc-tests og_sim
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

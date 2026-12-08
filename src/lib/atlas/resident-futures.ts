@@ -1,10 +1,14 @@
 import { ResidentDag, type ResidentEvent, type ResidentRoot } from "./resident-dag.mjs";
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
+import { componentPin } from "./component-pin.ts";
 import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
 import type { AtlasAssets, AtlasWorld } from "./assets.ts";
 
-export type FutureSource = Pick<AtlasAssets, "world" | "worldText" | "gridBytes" | "residentBytes">;
+export type FutureSource = Pick<
+  AtlasAssets,
+  "world" | "worldText" | "gridBytes" | "residentBytes"
+> & { componentBytes?: ArrayBuffer };
 export type ResidentForecast = {
   rootTick: number;
   rootHash: string;
@@ -23,6 +27,9 @@ export type ResidentForecast = {
   rootReused: boolean;
   verificationFreshTicks: number;
   verificationReusedTicks: number;
+  predictionEngine: "original" | "component-path";
+  pathsFresh: number;
+  pathsReused: number;
 };
 
 /** Read-only counterfactuals on two privately owned source runtimes.
@@ -42,7 +49,26 @@ export async function createResidentForecastSession(assets: FutureSource) {
     },
   };
   const world = JSON.parse(source.worldText) as AtlasWorld;
-  const dag = await ResidentDag.create(source, 1024, 64 * 1024 * 1024, "state");
+  // Candidate may only forecast; the verifier and terminal reader are
+  // always the original source. Both source pins must be present.
+  if (
+    assets.componentBytes &&
+    (residentPin.sha256 !== componentPin.parentSha256 ||
+      assets.componentBytes.byteLength !== componentPin.bytes)
+  )
+    throw Error("Component source binding");
+  const candidate = assets.componentBytes
+    ? {
+        ...source,
+        wasm: new Uint8Array(assets.componentBytes.slice(0)),
+        expected: { ...source.expected, wasm: componentPin.sha256 },
+        componentMode: 4 as const,
+      }
+    : source;
+  const dag = await ResidentDag.create(candidate, 1024, 64 * 1024 * 1024, "state");
+  const predictionEngine = assets.componentBytes
+    ? ("component-path" as const)
+    : ("original" as const);
   const verifier = await ResidentDag.createVerifier(source);
   const reader = await createWasmSim(
     { world, worldText: source.worldText, gridBytes: source.grid.slice().buffer },
@@ -85,7 +111,9 @@ export async function createResidentForecastSession(assets: FutureSource) {
       [tick, tick, call, tick, tick],
     ];
     const labels = ["No dispatch", "Dispatch now", "Dispatch after 4 s", "Dispatch after 8 s"];
+    const before = dag.componentStats;
     const optimized = dag.evaluate(rootCopy, branches);
+    const after = dag.componentStats;
     const proof = verifier.verify(rootCopy, branches, optimized.results);
     const alternatives = optimized.results.map((r, i) => {
       if (!r.completed) throw Error("Forecast command refused");
@@ -126,6 +154,9 @@ export async function createResidentForecastSession(assets: FutureSource) {
       rootReused: optimized.work.rootReused,
       verificationFreshTicks: proof.freshTicks,
       verificationReusedTicks: proof.reusedTicks,
+      predictionEngine,
+      pathsFresh: after.pathsFresh - before.pathsFresh,
+      pathsReused: after.pathsReused - before.pathsReused,
     };
   };
 }

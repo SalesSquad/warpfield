@@ -1,0 +1,62 @@
+{
+  "schema": "warpfield.component-product/v1",
+  "sourceSha": "811733eb5223e632f36d5b0a6dbdf85a98e52c33",
+  "requests": 12,
+  "alternatives": 48,
+  "exact": true,
+  "pathsFresh": 53,
+  "pathsReused": 54,
+  "timing": {
+    "original": [
+      184.12591599999996,
+      187.76704199999995,
+      180.12749999999983,
+      174.32629099999986,
+      184.73520800000006,
+      169.20533399999977,
+      167.54174999999987,
+      176.8074590000001
+    ],
+    "component": [
+      171.58791599999995,
+      174.310834,
+      192.23175000000015,
+      172.34287500000005,
+      172.43879199999992,
+      172.2283749999997,
+      163.13704099999995,
+      183.67758300000014
+    ]
+  },
+  "initialization": {
+    "original": [
+      11.313958000000014,
+      9.322415999999976,
+      11.509958000000097,
+      9.916375000000016,
+      9.430249999999887,
+      9.139999999999873,
+      9.31229200000007,
+      9.8689159999999
+    ],
+    "component": [
+      10.861833000000047,
+      9.961875000000077,
+      14.624291000000085,
+      9.585291999999981,
+      11.504207999999835,
+      10.578375000000051,
+      9.111750000000029,
+      13.848500000000058
+    ]
+  },
+  "medianMs": {
+    "original": 178.46747949999997,
+    "component": 172.39083349999999
+  },
+  "initializationMedianMs": {
+    "original": 9.649582999999893,
+    "component": 10.720104000000049
+  },
+  "scope": "Actual forecastResident session with isolated graph and original verifier; original vs candidate prediction only. Synthetic root/target requests, includes verification and terminal projection, excludes session setup reported separately and network."
+}
