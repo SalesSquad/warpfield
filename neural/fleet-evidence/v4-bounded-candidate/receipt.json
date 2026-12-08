@@ -1,0 +1,110 @@
+{
+  "schema": "warpfield.autonomous-candidate/v1",
+  "sourceSha": "fe0738ca90ec58d5e9684fd990d1c2deb968e04a",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "candidateSha256": "2c9b763d7ab8acf3f2c9386d648d6f1f09092313431907b5faa8d392c8481cab",
+  "numpy": "2.5.4",
+  "backend": "existing fleet NumPy full-model gradient",
+  "train": {
+    "seed": 20261281,
+    "rows": 768,
+    "rounds": 3,
+    "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc"
+  },
+  "validation": {
+    "seed": 20261282,
+    "rows": 384,
+    "datasetSha256": "e4ad1d659d20c597299b31b0f3a1dc1a3c06adf4b5ea514c5f4a5565b02fdce9",
+    "baseline": {
+      "rows": 384,
+      "navigation": 269,
+      "joint": 1.0,
+      "allIntents": 1.0,
+      "tokens": 3828,
+      "tokenAccuracy": 0.9926854754440961,
+      "meanLoss": 0.026925263644736113
+    }
+  },
+  "arms": [
+    {
+      "rate": 0.005,
+      "validation": {
+        "rows": 384,
+        "navigation": 269,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "tokens": 3828,
+        "tokenAccuracy": 0.9926854754440961,
+        "meanLoss": 0.026880433539545057
+      },
+      "parametersChanged": 93255
+    },
+    {
+      "rate": 0.025,
+      "validation": {
+        "rows": 384,
+        "navigation": 269,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "tokens": 3828,
+        "tokenAccuracy": 0.9921630094043887,
+        "meanLoss": 0.02674201335678304
+      },
+      "parametersChanged": 97607
+    }
+  ],
+  "selectedRate": 0.025,
+  "selectedParametersChanged": 97607,
+  "parameterCount": 170928,
+  "heldout": [
+    {
+      "seed": 20261203,
+      "datasetSha256": "9764ed0e3de99b7f12167b7d572671539060dd51ff86b4943f480bc11b91f321",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9440692290309013
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7,
+        "allIntents": 0.6430555555555556,
+        "tokens": 10235,
+        "tokenAccuracy": 0.9193942354665364,
+        "meanLoss": 0.9495951874215376
+      },
+      "passed": false
+    },
+    {
+      "seed": 20261283,
+      "datasetSha256": "3c57a2a6676327764558d9f5ba977bdcdd2a7f9340fb1e71bbf6fc05ac34bdc4",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9602698002756864
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7110799438990182,
+        "allIntents": 0.6774193548387096,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9249611197511665,
+        "meanLoss": 0.9646513629073941
+      },
+      "passed": false
+    }
+  ],
+  "eligibleForProductReview": false,
+  "promoted": false,
+  "qualification": "Synthetic source-owned lexical families, separate seeds; heldout families not used in candidate training or selection. Existing incumbent retained. Product/browser review required even if eligible."
+}
