@@ -70,3 +70,17 @@ fn tampering_and_same_identity_changed_geometry(){
     let blocked=fixture(vec![Aabb::new([1,1,-1],[300,300,1]).unwrap()]);
     assert!(verify_optimal(&f,&blocked,i,p,&Decision::Symbolic(c)).is_err());
 }
+
+#[test]
+fn superior_collision_must_be_proven_before_accepting_second_best(){
+    let a=fixture(vec![Aabb::new([250,-1000,-2],[250,1000,2]).unwrap()]);
+    let f=Flight::new().unwrap();
+    let i=Intent([2,2,0,0]);
+    let p=Policy{clearance:0,max_error:128,max_terminal_speed:0};
+    let Some(Decision::Symbolic(c))=compare(&f,&a,i,p) else {panic!("expected a safe lower-ranked candidate")};
+    assert!(!c.collisions.is_empty());
+    let mut bad=c.clone();bad.collisions.pop();
+    assert!(verify_optimal(&f,&a,i,p,&Decision::Symbolic(bad)).is_err());
+    let mut bad=c;bad.collisions[0].1+=1;
+    assert!(verify_optimal(&f,&a,i,p,&Decision::Symbolic(bad)).is_err());
+}
