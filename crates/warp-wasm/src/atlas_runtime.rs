@@ -91,40 +91,60 @@ impl SolutionGraph {
             .iter()
             .position(|e| e.parent == parent && e.request == request)
     }
-    fn prefix_count(&self, requests: &[(usize, u32)]) -> usize {
-        let mut parent = None;
-        let mut count = 0;
-        for &r in requests {
-            let Some(i) = self.child(parent, r) else {
-                break;
+    fn best_path(&self, requests: &[(usize, u32)]) -> Vec<usize> {
+        // Bounded trie search: each retained edge is visited at most once.
+        fn walk(
+            g: &SolutionGraph,
+            parent: Option<usize>,
+            requests: &[(usize, u32)],
+            path: &mut Vec<usize>,
+            exact: usize,
+            best: &mut (usize, Vec<usize>),
+        ) {
+            if (path.len(), exact) > (best.1.len(), best.0) {
+                *best = (exact, path.clone());
+            }
+            let Some(r) = requests.get(path.len()) else {
+                return;
             };
-            parent = Some(i);
-            count += 1;
+            for (i, e) in g.edges.iter().enumerate() {
+                if e.parent == parent && e.request.0 == r.0 {
+                    path.push(i);
+                    walk(
+                        g,
+                        Some(i),
+                        requests,
+                        path,
+                        exact + usize::from(e.request == *r),
+                        best,
+                    );
+                    path.pop();
+                }
+            }
         }
-        count
+        let mut best = (0, Vec::new());
+        walk(self, None, requests, &mut Vec::new(), 0, &mut best);
+        best.1
     }
     fn prefix(&self, requests: &[(usize, u32)]) -> Option<Cache> {
-        let mut parent = None;
+        let path = self.best_path(requests);
         let mut commands = Vec::new();
         let mut trace = vec![self.origin];
         let mut visits = Vec::new();
-        for &r in requests {
-            let Some(i) = self.child(parent, r) else {
-                break;
-            };
+        let mut stored_requests = Vec::new();
+        for i in path {
             let e = &self.edges[i];
             commands.extend_from_slice(&e.commands);
             trace.extend_from_slice(&e.trace);
             visits.push(e.visit.clone());
-            parent = Some(i);
+            stored_requests.push(e.request);
         }
         let last = visits.last()?;
         let candidate_ticks = last.candidate_ticks;
         let end = last.digest;
-        let n = visits.len();
         Some(Cache {
             root: self.root.clone(),
-            requests: requests[..n].to_vec(),
+            requests: stored_requests,
             plan: Pending {
                 commands,
                 trace,
@@ -239,12 +259,18 @@ impl SolutionMemory {
                 if !g.pose.is_some_and(|p| same_physical_pose(p, pose)) {
                     return None;
                 }
-                let count = g.prefix_count(requests);
+                let path = g.best_path(requests);
+                let count = path.len();
                 if count == 0 {
                     return None;
                 }
                 let exact = g.root == root && g.start == digest;
-                Some(((count, exact), g))
+                let matching = path
+                    .iter()
+                    .zip(requests)
+                    .filter(|(i, r)| g.edges[**i].request == **r)
+                    .count();
+                Some(((count, matching, exact), g))
             })
             .max_by_key(|(score, _)| *score)?;
         graph.prefix(requests)
@@ -404,65 +430,94 @@ fn compile(
                     && old.pose().is_ok_and(|p| same_physical_pose(p, pose))
             })
     }) {
-        let exact = cached.root == root && cached.plan.start == start;
+        let mut exact = cached.root == root && cached.plan.start == start;
         let n = cached
             .requests
             .iter()
             .zip(requests)
-            .take_while(|(a, b)| a == b)
+            .take_while(|(a, b)| a.0 == b.0)
             .count();
-        if n > 0 {
-            let last = cached.plan.visits.get(n - 1)?;
-            let end = last.complete_at;
-            // Do not trust a cached end state: replay the exact accepted prefix
-            // against the current authoritative root and installed geometry.
-            if end > MAX_REPLAY_COMMANDS || last.candidate_ticks > 500_000 {
+        let mut offset = 0;
+        for (k, (&(i, dwell), &(_, old_dwell))) in
+            requests[..n].iter().zip(&cached.requests[..n]).enumerate()
+        {
+            let v = cached.plan.visits.get(k)?;
+            let end = v.complete_at;
+            let moving_end = end.checked_sub(old_dwell as usize + 1)?;
+            if v.index != i
+                || moving_end < offset
+                || end > MAX_REPLAY_COMMANDS
+                || v.candidate_ticks < candidate_ticks
+                || v.candidate_ticks > 500_000
+                || !(1..=480).contains(&dwell)
+                || !(1..=480).contains(&old_dwell)
+            {
                 return None;
             }
-            for (j, &stored) in cached.plan.commands.get(..end)?.iter().enumerate() {
+            let goal = a.destinations().get(i)?;
+            // All movement controls are autonomous in absolute time. After the
+            // first brake step the ship is stationary, so changing only the
+            // number of stationary steps preserves the next leg's full pose.
+            for (j, &stored) in cached
+                .plan
+                .commands
+                .get(offset..moving_end)?
+                .iter()
+                .enumerate()
+            {
                 let before = flight.pose().ok()?;
-                let mut command = stored;
-                if !exact {
-                    // Reissue identity for this speculative root, never reuse
-                    // an old approval, command id, or boundary digest.
-                    if stored.command_id != u128::from(stored.expected_tick) {
-                        return None;
-                    }
-                    command.expected_tick = before.tick;
-                    command.command_id = u128::from(before.tick);
+                if stored.command_id != u128::from(stored.expected_tick) {
+                    return None;
                 }
-                let predicted = warp_core::predict_pose(before, command).ok()?;
-                if !clear(a, before, predicted)
-                    || cached.plan.trace.get(j + 1) != Some(&predicted.position)
-                    || flight.apply(command).ok()?.after != predicted
+                let mut command = stored;
+                command.expected_tick = before.tick;
+                command.command_id = u128::from(before.tick);
+                let after = warp_core::predict_pose(before, command).ok()?;
+                if commands.len() >= MAX_REPLAY_COMMANDS
+                    || !clear(a, before, after)
+                    || cached.plan.trace.get(offset + j + 1) != Some(&after.position)
+                    || flight.apply(command).ok()?.after != after
                 {
                     return None;
                 }
                 commands.push(command);
-                trace.push(predicted.position);
-                if let Some(v) = cached.plan.visits[..n]
-                    .iter()
-                    .find(|v| v.complete_at == j + 1)
-                {
-                    let digest = flight.digest();
-                    let goal = a.destinations().get(v.index)?;
-                    if (exact && digest != v.digest)
-                        || !near(predicted, goal.position)
-                        || predicted.velocity != [0; 3]
-                    {
-                        return None;
-                    }
-                    let mut visit = v.clone();
-                    visit.digest = digest;
-                    visits.push(visit);
-                }
+                trace.push(after.position);
             }
-            if visits.len() != n {
+            // Regenerate every brake/dwell tick, not an old command identity.
+            // Compare the old stationary trace as well, even for shorter dwell.
+            for step in 0..=dwell {
+                let before = flight.pose().ok()?;
+                let c = input_command(before, 0, 0, 0, false);
+                let after = warp_core::predict_pose(before, c).ok()?;
+                let old_step = (step.min(old_dwell)) as usize;
+                if commands.len() >= MAX_REPLAY_COMMANDS
+                    || !clear(a, before, after)
+                    || !near(after, goal.position)
+                    || after.velocity != [0; 3]
+                    || (step > 0 && before.position != after.position)
+                    || cached.plan.trace.get(moving_end + old_step + 1) != Some(&after.position)
+                    || flight.apply(c).ok()?.after != after
+                {
+                    return None;
+                }
+                commands.push(c);
+                trace.push(after.position);
+            }
+            exact &= dwell == old_dwell;
+            let digest = flight.digest();
+            if exact && digest != v.digest {
                 return None;
             }
-            candidate_ticks = last.candidate_ticks;
+            candidate_ticks = v.candidate_ticks;
+            visits.push(Visit {
+                index: i,
+                complete_at: commands.len(),
+                candidate_ticks,
+                digest,
+            });
+            offset = end;
+            reused_visits += 1;
             reused_candidate_ticks = candidate_ticks;
-            reused_visits = n;
         }
     }
     for &(i, dwell) in &requests[reused_visits..] {
@@ -1034,5 +1089,41 @@ mod solution_memory_tests {
             assert!(memory.roots.iter().map(|g| g.ticks).sum::<usize>() <= GRAPH_TICKS);
         }
         assert!(memory.roots.iter().all(|g| g.root != f.snapshot()));
+    }
+}
+
+#[cfg(test)]
+mod dwell_manifold_tests {
+    use super::*;
+    #[test]
+    fn independently_recompiled_dwell_families() {
+        let a =
+            Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
+        let f = Flight::new().unwrap();
+        let initial = [(0, 3), (1, 3), (2, 3)];
+        let mut memory = SolutionMemory::new();
+        let baseline = compile(&a, &f, &initial, None).unwrap();
+        memory.insert(&f, &initial, &baseline).unwrap();
+        let mut shifted = f.clone();
+        for _ in 0..11 {
+            let p = shifted.pose().unwrap();
+            shifted.apply(input_command(p, 0, 0, 0, false)).unwrap();
+        }
+        for root in [&f, &shifted] {
+            for dwell in [1, 2, 4, 12, 120, 480] {
+                let request = [(0, dwell), (1, 480 - dwell + 1), (2, dwell)];
+                let cold = compile(&a, root, &request, None).unwrap();
+                let warm =
+                    compile(&a, root, &request, memory.prefix(root, &request).as_ref()).unwrap();
+                assert_eq!(cold.commands, warm.commands);
+                assert_eq!(cold.trace, warm.trace);
+                assert_eq!(cold.visits, warm.visits);
+                assert_eq!(cold.end, warm.end);
+                assert_eq!(cold.candidate_ticks, warm.candidate_ticks);
+                assert_eq!(warm.reused_visits, 3);
+                assert_eq!(warm.reused_candidate_ticks, cold.candidate_ticks);
+                assert_eq!(root.digest(), warm.start);
+            }
+        }
     }
 }

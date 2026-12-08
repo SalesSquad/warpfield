@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { checkedUrl } from "./browser-guard.mjs";
+import { readAtlasCheckpoint } from "./atlas-checkpoint-reader.mjs";
+const url = checkedUrl(process.argv[2] || "http://127.0.0.1:8081/atlas");
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.ATLAS_CHROMIUM_PATH || undefined,
+  args: ["--enable-webgl", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = [],
+    consoleErrors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => {
+    if (m.type() === "error") consoleErrors.push(m.text());
+  });
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  const ready = () => page.getByTestId("atlas-ready").waitFor({ timeout: 60000 });
+  await ready();
+  await page.getByLabel("Render quality", { exact: true }).selectOption("low");
+  const digest = await page.getByTestId("atlas-digest").innerText();
+  const preview = async () => {
+    await page.getByRole("button", { name: "Preview expedition", exact: true }).click();
+    const result = page.getByTestId("atlas-preview");
+    await result.waitFor();
+    assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
+    return result.innerText();
+  };
+  assert.match(await preview(), /415 ticks/);
+  await page.getByRole("button", { name: "Save preview itinerary", exact: true }).click();
+  const hints = await page.evaluate(() => {
+    const k = Object.keys(localStorage).find((k) => k.startsWith("warpfield.atlas.plans.v1."));
+    return k ? JSON.parse(localStorage.getItem(k)) : null;
+  });
+  assert.equal(hints.schema, "warpfield.atlas.plans/v1");
+  assert.equal(hints.plans.length, 1);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await ready();
+  await page.getByLabel("Render quality", { exact: true }).selectOption("low");
+  assert.equal(await page.getByRole("button", { name: "Confirm flight", exact: true }).count(), 0);
+  assert.match(await preview(), /0 newly simulated candidate steps/);
+  await page.getByLabel("Dwell ticks for stop 1", { exact: true }).selectOption("60");
+  assert.equal(await page.getByRole("button", { name: "Confirm flight", exact: true }).count(), 0);
+  const adapted = await preview();
+  assert.match(adapted, /472 ticks/);
+  assert.match(adapted, /0 newly simulated candidate steps/);
+  assert.match(adapted, /3 verified prefix stops/);
+  const saved = await page.evaluate(readAtlasCheckpoint);
+  assert.equal(saved?.receipts.length ?? 0, 0);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(consoleErrors, []);
+  console.log(
+    JSON.stringify({
+      verified: true,
+      initialDigest: digest,
+      retainedAcrossReload: true,
+      editedDwell: 60,
+      adaptedTicks: 472,
+      additionalCandidateSteps: 0,
+      liveReceipts: 0,
+      errors,
+      consoleErrors,
+      renderer: "Chromium SwiftShader software WebGL (not physical GPU)",
+    }),
+  );
+} finally {
+  await browser.close();
+}
