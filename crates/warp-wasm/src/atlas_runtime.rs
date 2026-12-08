@@ -16,6 +16,8 @@ thread_local! {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Visit {
+    // Exact physical origin of this independently compiled leg.
+    origin: Pose,
     index: usize,
     complete_at: usize,
     candidate_ticks: usize,
@@ -54,6 +56,7 @@ struct Edge {
     commands: Vec<FlightCommand>,
     trace: Vec<[i64; 3]>,
     visit: Visit,
+    work: usize,
 }
 struct SolutionGraph {
     root: Vec<u8>,
@@ -175,11 +178,18 @@ impl SolutionGraph {
             return;
         }
         let mut previous = 0;
+        let mut previous_work = 0;
         for (r, v) in requests.iter().zip(&p.visits) {
-            if r.0 != v.index || v.complete_at <= previous || v.complete_at > p.commands.len() {
+            if r.0 != v.index
+                || v.complete_at <= previous
+                || v.complete_at > p.commands.len()
+                || v.candidate_ticks < previous_work
+                || v.candidate_ticks > 500_000
+            {
                 return;
             }
             previous = v.complete_at;
+            previous_work = v.candidate_ticks;
         }
         if previous != p.commands.len() {
             return;
@@ -216,6 +226,11 @@ impl SolutionGraph {
             offset = 0;
             parent = None;
         }
+        let mut prior_work = if prefix == 0 {
+            0
+        } else {
+            p.visits[prefix - 1].candidate_ticks
+        };
         for (&r, v) in requests[prefix..].iter().zip(&p.visits[prefix..]) {
             self.edges.push(Edge {
                 parent,
@@ -223,7 +238,9 @@ impl SolutionGraph {
                 commands: p.commands[offset..v.complete_at].to_vec(),
                 trace: p.trace[offset + 1..=v.complete_at].to_vec(),
                 visit: v.clone(),
+                work: v.candidate_ticks - prior_work,
             });
+            prior_work = v.candidate_ticks;
             self.ticks += v.complete_at - offset;
             offset = v.complete_at;
             parent = Some(self.edges.len() - 1);
@@ -275,8 +292,16 @@ impl SolutionMemory {
             .max_by_key(|(score, _)| *score)?;
         graph.prefix(requests)
     }
-    fn forget(&mut self, root: &[u8]) {
-        self.roots.retain(|g| g.root.as_slice() != root);
+    /// A leg is reusable independently of the prefix that reached its origin.
+    /// All physical pose fields other than absolute tick remain exact; no spatial
+    /// tolerance, approximate hash, or externally supplied command is trusted.
+    fn leg(&self, origin: Pose, destination: usize, dwell: u32) -> Option<&Edge> {
+        self.roots
+            .iter()
+            .rev()
+            .flat_map(|g| g.edges.iter().rev())
+            .filter(|e| e.request.0 == destination && same_physical_pose(e.visit.origin, origin))
+            .max_by_key(|e| (e.request.1 == dwell, e.work))
     }
     fn insert(&mut self, f: &Flight, requests: &[(usize, u32)], p: &Pending) -> Option<()> {
         let root = f.snapshot();
@@ -404,11 +429,21 @@ fn near(p: Pose, target: [i64; 3]) -> bool {
         .sum();
     sq <= 2500i128 * 2500 && speed <= 300i128 * 300
 }
+#[cfg(test)]
 fn compile(
     a: &Atlas,
     initial: &Flight,
     requests: &[(usize, u32)],
     cache: Option<&Cache>,
+) -> Option<Pending> {
+    compile_with_memory(a, initial, requests, cache, None)
+}
+fn compile_with_memory(
+    a: &Atlas,
+    initial: &Flight,
+    requests: &[(usize, u32)],
+    cache: Option<&Cache>,
+    memory: Option<&SolutionMemory>,
 ) -> Option<Pending> {
     if requests.is_empty() || requests.len() > MAX_VISITS {
         return None;
@@ -441,10 +476,12 @@ fn compile(
         for (k, (&(i, dwell), &(_, old_dwell))) in
             requests[..n].iter().zip(&cached.requests[..n]).enumerate()
         {
+            let origin = flight.pose().ok()?;
             let v = cached.plan.visits.get(k)?;
             let end = v.complete_at;
             let moving_end = end.checked_sub(old_dwell as usize + 1)?;
             if v.index != i
+                || !same_physical_pose(v.origin, origin)
                 || moving_end < offset
                 || end > MAX_REPLAY_COMMANDS
                 || v.candidate_ticks < candidate_ticks
@@ -510,6 +547,7 @@ fn compile(
             }
             candidate_ticks = v.candidate_ticks;
             visits.push(Visit {
+                origin,
                 index: i,
                 complete_at: commands.len(),
                 candidate_ticks,
@@ -520,8 +558,74 @@ fn compile(
             reused_candidate_ticks = candidate_ticks;
         }
     }
-    for &(i, dwell) in &requests[reused_visits..] {
+    let prefix_visits = reused_visits;
+    for &(i, dwell) in &requests[prefix_visits..] {
+        let origin = flight.pose().ok()?;
         let goal = a.destinations().get(i)?;
+        if let Some(edge) = memory.and_then(|m| m.leg(origin, i, dwell)) {
+            // Commands belong to an internally accepted leg. Rebase identity,
+            // regenerate dwell, and check every physical step and old trace.
+            let old_dwell = edge.request.1;
+            let moving = edge.commands.len().checked_sub(old_dwell as usize + 1)?;
+            if !(1..=480).contains(&dwell)
+                || !(1..=480).contains(&old_dwell)
+                || edge.trace.len() != edge.commands.len()
+                || edge.visit.index != i
+            {
+                return None;
+            }
+            for (j, &stored) in edge.commands[..moving].iter().enumerate() {
+                let before = flight.pose().ok()?;
+                if stored.command_id != u128::from(stored.expected_tick) {
+                    return None;
+                }
+                let mut c = stored;
+                c.expected_tick = before.tick;
+                c.command_id = u128::from(before.tick);
+                let after = warp_core::predict_pose(before, c).ok()?;
+                if commands.len() >= MAX_REPLAY_COMMANDS
+                    || !clear(a, before, after)
+                    || edge.trace.get(j) != Some(&after.position)
+                    || flight.apply(c).ok()?.after != after
+                {
+                    return None;
+                }
+                commands.push(c);
+                trace.push(after.position);
+            }
+            for step in 0..=dwell {
+                let before = flight.pose().ok()?;
+                let c = input_command(before, 0, 0, 0, false);
+                let after = warp_core::predict_pose(before, c).ok()?;
+                if commands.len() >= MAX_REPLAY_COMMANDS
+                    || !clear(a, before, after)
+                    || !near(after, goal.position)
+                    || after.velocity != [0; 3]
+                    || (step > 0 && before.position != after.position)
+                    || edge.trace.get(moving + step.min(old_dwell) as usize)
+                        != Some(&after.position)
+                    || flight.apply(c).ok()?.after != after
+                {
+                    return None;
+                }
+                commands.push(c);
+                trace.push(after.position);
+            }
+            candidate_ticks = candidate_ticks.checked_add(edge.work)?;
+            if candidate_ticks > 500_000 {
+                return None;
+            }
+            reused_candidate_ticks += edge.work;
+            reused_visits += 1;
+            visits.push(Visit {
+                origin,
+                index: i,
+                complete_at: commands.len(),
+                candidate_ticks,
+                digest: flight.digest(),
+            });
+            continue;
+        }
         if !near(flight.pose().ok()?, goal.position) {
             let contract = MissionContract {
                 atlas: a.identity(),
@@ -578,6 +682,7 @@ fn compile(
             commands.push(c);
         }
         visits.push(Visit {
+            origin,
             index: i,
             complete_at: commands.len(),
             candidate_ticks,
@@ -641,14 +746,16 @@ pub extern "C" fn wf_atlas_program_finalize() -> i32 {
                 CACHE.with(|cache| {
                     let mut cache = cache.borrow_mut();
                     let prefix = cache.prefix(f, &requests);
-                    let plan = compile(a, f, &requests, prefix.as_ref()).or_else(|| {
-                        if let Some(bad) = &prefix {
-                            cache.forget(&bad.root);
-                            compile(a, f, &requests, None)
-                        } else {
-                            None
-                        }
-                    })?;
+                    let plan = compile_with_memory(a, f, &requests, prefix.as_ref(), Some(&cache))
+                        .or_else(|| {
+                            if cache.roots.is_empty() {
+                                return None;
+                            }
+                            // Any failed speculative leg discards cached authority,
+                            // then independently attempts the canonical cold path.
+                            *cache = SolutionMemory::new();
+                            compile_with_memory(a, f, &requests, None, None)
+                        })?;
                     cache.insert(f, &requests, &plan)?;
                     Some(plan)
                 })
@@ -961,20 +1068,25 @@ mod cache_abi_tests {
         install();
         preview();
         assert_eq!(wf_atlas_get(10), 0);
-        let before = FLIGHT.with(|f| f.borrow().as_ref().unwrap().pose().unwrap());
         assert_eq!(wf_atlas_commit(initial, end), 1);
         assert_eq!(wf_atlas_step(), 1);
         wf_atlas_cancel();
-        let after = FLIGHT.with(|f| f.borrow().as_ref().unwrap().pose().unwrap());
+        let current = FLIGHT.with(|f| f.borrow().as_ref().unwrap().clone());
+        let cold = ATLAS.with(|a| {
+            compile(
+                a.borrow().as_ref().unwrap(),
+                &current,
+                &[(0, 3), (1, 3), (2, 3)],
+                None,
+            )
+            .unwrap()
+        });
         preview();
-        assert_eq!(
-            wf_atlas_get(10),
-            if same_physical_pose(before, after) {
-                work
-            } else {
-                0
-            }
-        );
+        // A changed initial pose may still reconverge at later legs.
+        assert_eq!(wf_atlas_get(2) as u64, cold.end);
+        assert_eq!(wf_atlas_get(4) as usize, cold.candidate_ticks);
+        assert!(wf_atlas_get(10) > 0);
+        assert!(wf_atlas_get(10) < wf_atlas_get(4));
         assert_ne!(crate::wf_get(10), initial);
         assert_eq!(crate::wf_init(), 1);
         install();
@@ -1125,5 +1237,75 @@ mod dwell_manifold_tests {
                 assert_eq!(root.digest(), warm.start);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod reconvergence_tests {
+    use super::*;
+    fn world() -> Atlas {
+        Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap()
+    }
+    fn equal(cold: &Pending, warm: &Pending) {
+        assert_eq!(cold.commands, warm.commands);
+        assert_eq!(cold.trace, warm.trace);
+        assert_eq!(cold.visits, warm.visits);
+        assert_eq!(cold.end, warm.end);
+        assert_eq!(cold.candidate_ticks, warm.candidate_ticks);
+    }
+    #[test]
+    fn executed_prefix_rejoins_exact_suffix_at_new_tick() {
+        let a = world();
+        let f = Flight::new().unwrap();
+        let request = [(0, 3), (1, 3), (2, 3)];
+        let seed = compile(&a, &f, &request, None).unwrap();
+        let mut memory = SolutionMemory::new();
+        memory.insert(&f, &request, &seed).unwrap();
+        for cut in 1..request.len() {
+            let mut root = f.clone();
+            for &c in &seed.commands[..seed.visits[cut - 1].complete_at] {
+                root.apply(c).unwrap();
+            }
+            for delay in [0, 1, 17, 200] {
+                let mut later = root.clone();
+                for _ in 0..delay {
+                    let p = later.pose().unwrap();
+                    later.apply(input_command(p, 0, 0, 0, false)).unwrap();
+                }
+                for dwell in [1, 17, 480] {
+                    let rest = request[cut..]
+                        .iter()
+                        .map(|r| (r.0, dwell))
+                        .collect::<Vec<_>>();
+                    assert!(memory.prefix(&later, &rest).is_none());
+                    let cold = compile(&a, &later, &rest, None).unwrap();
+                    let warm = compile_with_memory(&a, &later, &rest, None, Some(&memory)).unwrap();
+                    equal(&cold, &warm);
+                    assert_eq!(warm.reused_visits, rest.len());
+                    assert_eq!(warm.reused_candidate_ticks, cold.candidate_ticks);
+                    assert_eq!(later.digest(), warm.start);
+                }
+            }
+        }
+        // Different attitude alone cannot identify the same leg.
+        let mut root = f.clone();
+        for &c in &seed.commands[..seed.visits[0].complete_at] {
+            root.apply(c).unwrap();
+        }
+        let p = root.pose().unwrap();
+        assert!(memory.leg(p, 1, 3).is_some());
+        let mut changed = p;
+        changed.heading = (changed.heading + 1) % warp_core::ANGLE_UNITS_PER_TURN;
+        assert!(memory.leg(changed, 1, 3).is_none());
+        let mut changed = p;
+        changed.velocity[0] += 1;
+        assert!(memory.leg(changed, 1, 3).is_none());
+        // A cached trace discrepancy fails before a plan is returned, and does
+        // not touch the live root. A cold fallback remains exactly canonical.
+        memory.roots[0].edges[1].trace[0][0] += 1;
+        let before = root.snapshot();
+        assert!(compile_with_memory(&a, &root, &request[1..], None, Some(&memory)).is_none());
+        assert_eq!(root.snapshot(), before);
+        assert!(compile(&a, &root, &request[1..], None).is_some());
     }
 }

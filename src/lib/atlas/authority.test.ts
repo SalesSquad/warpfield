@@ -117,6 +117,14 @@ test("replay-compatible WASM upgrade preserves append-only legacy receipts", asy
   const old = JSON.parse(f.serialize());
   old.flightSha256 = legacy;
   old.receipts[0].flightSha256 = legacy;
+  // The actual V3 binary pin remains accepted after the V4 upgrade.
+  const v3 = structuredClone(old);
+  v3.flightSha256 = "1247e0b06c5a75fb0c8f257b1ab8acc5e5ae5f952c47be2c732ca8a7ea48aebb";
+  v3.receipts[0].flightSha256 = v3.flightSha256;
+  const v3Restored = await create();
+  v3Restored.restore(JSON.stringify(v3));
+  assert.deepEqual(v3Restored.history(), v3.receipts);
+  assert.deepEqual(v3Restored.pose(), f.pose());
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
@@ -223,4 +231,37 @@ test("prewarm is bounded and cannot replace pending approval or running flight",
   f.approve(p.id);
   assert.equal(f.warmHints(routes), 0);
   assert.equal(complete(f).actualEnd, p.end);
+});
+
+test("executed prefix permits exact reuse from the new physical root", async () => {
+  const warm = await create(),
+    cold = await create();
+  const seed = warm.preview(visits);
+  const initial = warm.pose();
+  warm.approve(seed.id);
+  let remaining = seed.arrivals[0];
+  while (remaining > 0) {
+    const n = Math.min(120, remaining);
+    warm.advance(n);
+    remaining -= n;
+  }
+  warm.cancel();
+  const first = cold.preview(visits.slice(0, 1));
+  cold.approve(first.id);
+  complete(cold);
+  assert.deepEqual(warm.pose(), cold.pose());
+  assert.notDeepEqual(warm.pose(), initial);
+  const rest = visits.slice(1).map((v, i) => ({ ...v, dwell: 17 + i }));
+  const expected = cold.preview(rest),
+    actual = warm.preview(rest);
+  assert.equal(actual.reusedVisits, 2);
+  assert.equal(actual.reusedWork, expected.work);
+  assert.equal(actual.start, expected.start);
+  assert.equal(actual.end, expected.end);
+  assert.deepEqual(actual.points, expected.points);
+  assert.deepEqual(actual.arrivals, expected.arrivals);
+  assert.throws(() => warm.approve(seed.id), /Stale approval/);
+  warm.approve(actual.id);
+  cold.approve(expected.id);
+  assert.equal(complete(warm).actualEnd, complete(cold).actualEnd);
 });

@@ -46,7 +46,7 @@ try {
   const adapted = await preview();
   assert.match(adapted, /472 ticks/);
   assert.match(adapted, /0 newly simulated candidate steps/);
-  assert.match(adapted, /3 verified prefix stops/);
+  assert.match(adapted, /3 verified reused stops/);
   const saved = await page.evaluate(readAtlasCheckpoint);
   assert.equal(saved?.receipts.length ?? 0, 0);
   assert.deepEqual(errors, []);
