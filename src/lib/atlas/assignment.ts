@@ -20,32 +20,51 @@ export function assignGroundChecks(actors: Person[], sites: Site[]): Assignment[
     throw Error("Invalid bounded assignment");
   const people = [...actors].sort((a, b) => a.id - b.id);
   const n = sites.length,
-    full = (1 << n) - 1;
-  type State = { cost: number; choices: Assignment[] };
-  let dp: Array<State | undefined> = new Array(full + 1);
-  dp[0] = { cost: 0, choices: [] };
-  for (const a of people) {
-    const next = dp.slice();
-    const cost = sites.map((s) =>
-      Math.round(Math.hypot(s.pos[0] - a.pos[0], s.pos[2] - a.pos[2]) * 1000),
-    );
+    full = (1 << n) - 1,
+    width = full + 1;
+  // Keep the original iteration order and strict improvement rule: equal-cost
+  // candidates retain the previously selected plan, including skipped actors.
+  let dp = new Float64Array(width).fill(Infinity);
+  let next = new Float64Array(width);
+  const choices = new Uint8Array(people.length * width);
+  const costs = people.map((a) =>
+    sites.map((s) => Math.round(Math.hypot(s.pos[0] - a.pos[0], s.pos[2] - a.pos[2]) * 1000)),
+  );
+  dp[0] = 0;
+  for (let i = 0; i < people.length; i++) {
+    next.set(dp);
+    const cost = costs[i],
+      row = i * width;
     for (let mask = 0; mask <= full; mask++) {
       const state = dp[mask];
-      if (!state) continue;
-      for (let j = 0; j < n; j++)
-        if (!(mask & (1 << j))) {
-          const to = mask | (1 << j),
-            sum = state.cost + cost[j];
-          if (!next[to] || sum < next[to]!.cost)
-            next[to] = {
-              cost: sum,
-              choices: [...state.choices, { agent: a.id, poiId: sites[j].id, estimateMm: cost[j] }],
-            };
+      if (state === Infinity) continue;
+      // Visit unset bits in ascending site order, as in the original loop.
+      let available = full ^ mask;
+      while (available) {
+        const bit = available & -available;
+        const j = 31 - Math.clz32(bit);
+        const to = mask | bit,
+          sum = state + cost[j];
+        if (sum < next[to]) {
+          next[to] = sum;
+          choices[row + to] = j + 1;
         }
+        available ^= bit;
+      }
     }
+    const previous = dp;
     dp = next;
+    next = previous;
   }
-  const answer = dp[full];
-  if (!answer) throw Error("No complete assignment");
-  return answer.choices;
+  if (!Number.isFinite(dp[full])) throw Error("No complete assignment");
+  const answer: Assignment[] = [];
+  let mask = full;
+  for (let i = people.length - 1; i >= 0 && mask; i--) {
+    const j = choices[i * width + mask] - 1;
+    if (j < 0) continue;
+    answer.push({ agent: people[i].id, poiId: sites[j].id, estimateMm: costs[i][j] });
+    mask ^= 1 << j;
+  }
+  if (mask) throw Error("Incomplete assignment reconstruction");
+  return answer.reverse();
 }
