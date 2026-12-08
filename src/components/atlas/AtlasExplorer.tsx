@@ -10,6 +10,7 @@ import {
 import { loadAtlasAssets, type AtlasAssets, toMeters } from "@/lib/atlas/assets";
 import { atlasPin } from "@/lib/atlas/pin";
 import type { AtlasView, ResidentSnapshot } from "@/lib/atlas/view";
+import type { ResidentForecast } from "@/lib/atlas/resident-futures";
 import { remainingVisits, type GroundTask } from "@/lib/atlas/timeline";
 import { AtlasCheckpoint } from "@/lib/atlas/checkpoint";
 import "./atlas.css";
@@ -60,6 +61,9 @@ export function AtlasExplorer() {
   const [reload, setReload] = useState(0),
     [resident, setResident] = useState<number | null>(null),
     [groundTasks, setGroundTasks] = useState<GroundTask[]>([]);
+  const [forecast, setForecast] = useState<ResidentForecast | null>(null);
+  const [forecastBusy, setForecastBusy] = useState(false);
+  const [forecastError, setForecastError] = useState("");
   const skipSave = useRef(false);
   const checkpointStore = useRef<AtlasCheckpoint | null>(null);
   const writer = useRef(false);
@@ -301,6 +305,9 @@ export function AtlasExplorer() {
   function reopen(discard: boolean) {
     skipSave.current = true;
     setGroundTasks([]);
+    setForecast(null);
+    setForecastBusy(false);
+    setForecastError("");
     if (discard)
       try {
         if (!writer.current || !checkpointStore.current)
@@ -320,6 +327,21 @@ export function AtlasExplorer() {
     setProgress(0);
     setVisited(0);
     setReload((n) => n + 1);
+  }
+  async function compareResidentFutures() {
+    const s = session.current;
+    if (!s || resident === null || forecastBusy || !editable) return;
+    setForecast(null);
+    setForecastError("");
+    setForecastBusy(true);
+    try {
+      const result = await s.view.previewResident(resident, selected);
+      if (session.current === s) setForecast(result);
+    } catch (e) {
+      if (session.current === s) setForecastError(msg(e));
+    } finally {
+      if (session.current === s) setForecastBusy(false);
+    }
   }
   function call() {
     if (!resident) return;
@@ -655,6 +677,28 @@ export function AtlasExplorer() {
                     >
                       Call to {label(selected)}
                     </button>
+                    <button
+                      data-testid="atlas-resident-forecast"
+                      onClick={() => void compareResidentFutures()}
+                      disabled={forecastBusy || !editable ||
+                        !assets?.destinations.some((d) => d.id === selected) ||
+                        groundTasks.some((t) => t.agent === resident && t.status === "traveling")}
+                    >
+                      {forecastBusy ? "Comparing futures…" : "Compare possible futures"}
+                    </button>
+                  </div>
+                ) : null}
+                {forecastError ? <p role="alert">{forecastError}</p> : null}
+                {forecast ? (
+                  <div className="atlas-proof" data-testid="atlas-forecast-result" role="status">
+                    <strong>Isolated forecast · 16 seconds</strong>
+                    <span>Resident {forecast.agent} · {label(forecast.destination)} · captured tick {forecast.rootTick}</span>
+                    <span>Historical snapshot only; no live commands or approval.</span>
+                    {forecast.alternatives.map((a) => (
+                      <span key={a.label}>{a.label}: {a.distance.toFixed(2)} m from target
+                        {a.arrivedEvent ? " · call arrival event observed" : ""}</span>
+                    ))}
+                    <small>Exact uncached replay matched · {forecast.reusedTicks} shared ticks reused</small>
                   </div>
                 ) : null}
                 {last && last.completedVisits.length > 0 && editable ? (
