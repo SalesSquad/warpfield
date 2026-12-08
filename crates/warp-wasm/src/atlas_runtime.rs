@@ -362,21 +362,8 @@ pub extern "C" fn wf_atlas_destination(i: i32, f: i32) -> i64 {
     })
 }
 fn near(p: Pose, target: [i64; 3]) -> bool {
-    let sq: i128 = p
-        .position
-        .iter()
-        .zip(target)
-        .map(|(x, y)| {
-            let d = i128::from(*x) - i128::from(y);
-            d * d
-        })
-        .sum();
-    let speed: i128 = p
-        .velocity
-        .iter()
-        .map(|x| i128::from(*x) * i128::from(*x))
-        .sum();
-    sq <= 2500i128 * 2500 && speed <= 300i128 * 300
+    crate::atlas_binding::within_radius(p.position, target, 2500)
+        && crate::atlas_binding::within_radius(p.velocity, [0; 3], 300)
 }
 fn compile(
     a: &Atlas,
