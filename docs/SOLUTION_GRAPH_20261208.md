@@ -19,3 +19,6 @@ Reproduce: extract prior binary with git show 83019a397b649c53da5fd04164a122c4d2
 
 ## Browser acceptance
 Final production bundle at fec0827947d840dd61ab7944a6380047c17603ec passed the joint Chrome E2E on reported native Apple M5 Pro Metal (ANGLE), with zero new candidate ticks on repeated preview, unchanged flight digest 36f3596972efa2d6, 207 resident flight ticks, three linked ground calls, arrival and reload verified, duplicate dispatch disabled, competing writer rejected and zero page/console errors. Existing isolated future comparison E2E also passed, with zero live commands and continued rendering. Loopback preview stopped. No GPU frame-time benchmark.
+
+## Concurrent integration with PR #23
+The independently merged resident causal-reality implementation was incorporated without conflicts at combined source c65af6074355e33b419482e53d4715fb723cd9bd. Combined npm 207/207 scripts + 112/112 TypeScript = 319/319, typecheck and production bundle build passed. Combined real browser two successive resident future comparisons passed, no live commands, unchanged flight digest, continued rendering and zero page errors. Combined npm log SHA256 a6b7cfb279503664b20697a6e227321aa3b2af83e41d53ffeed580fa38968a23, build log 197414fcacd0ad799d6ed2c2c78dc79769fa6d12d8481d5315811dfaa63db121.
