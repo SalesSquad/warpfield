@@ -11,6 +11,7 @@ import { loadAtlasAssets, type AtlasAssets, toMeters } from "@/lib/atlas/assets"
 import { atlasPin } from "@/lib/atlas/pin";
 import type { AtlasView, ResidentSnapshot } from "@/lib/atlas/view";
 import { remainingVisits, type GroundTask } from "@/lib/atlas/timeline";
+import { AtlasCheckpoint } from "@/lib/atlas/checkpoint";
 import "./atlas.css";
 type Session = { assets: AtlasAssets; flight: AtlasFlight; view: AtlasView };
 type Mode = "loading" | "ready" | "flying" | "verified" | "interrupted" | "fault";
@@ -60,12 +61,37 @@ export function AtlasExplorer() {
     [resident, setResident] = useState<number | null>(null),
     [groundTasks, setGroundTasks] = useState<GroundTask[]>([]);
   const skipSave = useRef(false);
+  const checkpointStore = useRef<AtlasCheckpoint | null>(null);
+  const writer = useRef(false);
+  function writeCheckpoint(raw: string) {
+    if (!writer.current || !checkpointStore.current) throw Error("Checkpoint writer unavailable");
+    checkpointStore.current.save(raw);
+  }
   useEffect(() => {
     let disposed = false;
     let local: Session | null = null;
     let lastSave = 0;
     skipSave.current = false;
     const abort = new AbortController();
+    let releaseWriter = () => {};
+    const acquireWriter = async () => {
+      // A single origin-wide writer prevents two tabs publishing competing manifests.
+      if (!navigator.locks) return false;
+      return new Promise<boolean>((resolve) => {
+        void navigator.locks
+          .request(STORE_KEY, { ifAvailable: true }, async (lock) => {
+            if (!lock || disposed) {
+              resolve(false);
+              return;
+            }
+            await new Promise<void>((release) => {
+              releaseWriter = release;
+              resolve(true);
+            });
+          })
+          .catch(() => resolve(false));
+      });
+    };
     const update = () => {
       if (disposed || !local) return;
       const p = local.flight.pose(),
@@ -87,7 +113,7 @@ export function AtlasExplorer() {
     const save = () => {
       if (!local || skipSave.current) return;
       try {
-        localStorage.setItem(STORE_KEY, local.view.serialize());
+        writeCheckpoint(local.view.serialize());
         if (!disposed) setPersistent(true);
       } catch {
         if (!disposed) setPersistent(false);
@@ -116,12 +142,20 @@ export function AtlasExplorer() {
         });
         if (disposed) return;
         const flight = await AtlasFlight.create(a);
+        const ownsWriter = await acquireWriter();
+        if (disposed) {
+          releaseWriter();
+          return;
+        }
+        writer.current = ownsWriter;
         let saved: string | null = null;
         try {
-          saved = localStorage.getItem(STORE_KEY);
+          checkpointStore.current = new AtlasCheckpoint(localStorage, STORE_KEY);
         } catch {
-          if (!disposed) setPersistent(false);
+          checkpointStore.current = null;
         }
+        if (checkpointStore.current) saved = checkpointStore.current.load();
+        if (!ownsWriter || !checkpointStore.current) setPersistent(false);
         if (saved) {
           setStatus("Replaying saved mission receipts");
           flight.restore(saved);
@@ -188,6 +222,9 @@ export function AtlasExplorer() {
         local.view.dispose();
       }
       if (session.current === local) session.current = null;
+      writer.current = false;
+      checkpointStore.current = null;
+      releaseWriter();
     };
   }, [reload]);
   const editable = mode === "ready" || mode === "verified" || mode === "interrupted";
@@ -244,7 +281,7 @@ export function AtlasExplorer() {
       const r = s.view.cancelFlight();
       if (!r) return;
       try {
-        localStorage.setItem(STORE_KEY, s.view.serialize());
+        writeCheckpoint(s.view.serialize());
         setPersistent(true);
       } catch {
         setPersistent(false);
@@ -266,7 +303,9 @@ export function AtlasExplorer() {
     setGroundTasks([]);
     if (discard)
       try {
-        localStorage.removeItem(STORE_KEY);
+        if (!writer.current || !checkpointStore.current)
+          throw Error("Checkpoint writer unavailable");
+        checkpointStore.current.discard();
       } catch {
         setPersistent(false);
       }
@@ -290,7 +329,7 @@ export function AtlasExplorer() {
       s.view.callResident(resident, selected);
       setGroundTasks(s.view.timeline?.history() ?? []);
       try {
-        localStorage.setItem(STORE_KEY, s.view.serialize());
+        writeCheckpoint(s.view.serialize());
         setPersistent(true);
       } catch {
         setPersistent(false);
@@ -308,7 +347,7 @@ export function AtlasExplorer() {
       s.view.dispatchSurvey(r.id);
       setGroundTasks(s.view.timeline?.history() ?? []);
       try {
-        localStorage.setItem(STORE_KEY, s.view.serialize());
+        writeCheckpoint(s.view.serialize());
         setPersistent(true);
       } catch {
         setPersistent(false);
