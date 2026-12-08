@@ -46,12 +46,25 @@ impl Compiler {
         if text.chars().count()>240||text.contains(['\n','\r',';']){return None}
         let (prefix,body)=text.split_once(':')?;
         if !matches!(normalize(prefix).as_str(),"nav"|"navigation request"|"lentopyyntö"){return None}
+        if !body.chars().all(|c|c.is_alphabetic()||c==' '||c==','||c=='-'){return None}
         let clauses:Vec<_>=body.split(',').map(normalize).collect();
         if clauses.len()!=4||clauses.iter().any(|x|x.is_empty()||x.chars().count()>80){return None}
         // No composition of unverified negation, correction, time or condition.
         for c in &clauses{
             let tokens=c.split_whitespace().collect::<Vec<_>>();
-            if tokens.iter().any(|w|matches!(*w,"not"|"never"|"avoid"|"if"|"unless"|"then"|"instead"|"actually"|"no"|"ei"|"älä"|"jos"|"paitsi"|"sitten"|"vaan")) && !self.atoms.iter().any(|a|a.phrase==*c){return None}
+            if tokens.iter().any(|w|matches!(*w,"not"|"never"|"avoid"|"if"|"unless"|"then"|"instead"|"actually"|"no"|"ei"|"älä"|"jos"|"paitsi"|"sitten"|"vaan"|"or"|"and"|"versus"|"but"|"except"|"without"|"before"|"after"|"until"|"maybe"|"perhaps"|"some"|"point"|"later"|"otherwise"|"followed"|"into"|"tai"|"vai"|"ja"|"mutta"|"ilman"|"ennen"|"jälkeen"|"ehkä"|"myöhemmin"|"kun"|"mikäli")) && !self.atoms.iter().any(|a|a.phrase==*c){return None}
+            // Exact token anchors on an axis may not disagree, even if a
+            // high-similarity longer clause would otherwise hide the conflict.
+            if !self.atoms.iter().any(|a|a.phrase==*c){
+                for axis in 0..4{
+                    let mut values=BTreeSet::new();
+                    for token in &tokens{
+                        let meanings:BTreeSet<_>=self.atoms.iter().filter(|a|a.phrase==*token).map(|a|(a.axis,a.value)).collect();
+                        if meanings.len()==1{let (k,v)=*meanings.first().unwrap();if k==axis{values.insert(v);}}
+                    }
+                    if values.len()>1{return None}
+                }
+            }
         }
         Some(clauses)
     }

@@ -1,0 +1,102 @@
+{
+  "rows": 24,
+  "accepted": 18,
+  "results": [
+    {
+      "text": "NAV: left or right, descend, amber, calm",
+      "output": "2000\t3638\t3545"
+    },
+    {
+      "text": "NAV: turn left and turn right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: left versus right, descend, amber, calm",
+      "output": "2000\t3508\t0"
+    },
+    {
+      "text": "NAV: turn left but turn right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left except when necessary, descend, amber, calm",
+      "output": "0000\t3470\t0"
+    },
+    {
+      "text": "NAV: turn left?, descend, amber, calm",
+      "output": "0000\t4000\t0"
+    },
+    {
+      "text": "NAV: \"turn left\", descend, amber, calm",
+      "output": "0000\t4000\t0"
+    },
+    {
+      "text": "NAV: turn left without turning left, descend, amber, calm",
+      "output": "0000\t3600\t0"
+    },
+    {
+      "text": "NAV: oikealle tai vasemmalle, descend, amber, calm",
+      "output": "0000\t3714\t3615"
+    },
+    {
+      "text": "NAV: turn left at some point, descend, amber, calm",
+      "output": "0000\t3607\t0"
+    },
+    {
+      "text": "NAV: turn left / right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: left + right, descend, amber, calm",
+      "output": "2000\t3731\t3631"
+    },
+    {
+      "text": "NAV: left right, descend, amber, calm",
+      "output": "2000\t3731\t3631"
+    },
+    {
+      "text": "NAV: turn left after sunset, descend, amber, calm",
+      "output": "0000\t3607\t0"
+    },
+    {
+      "text": "NAV: maybe turn right, descend, amber, calm",
+      "output": "2000\t3782\t0"
+    },
+    {
+      "text": "NAV: vasemmalle mutta oikealle, descend, amber, calm",
+      "output": "0000\t3666\t3571"
+    },
+    {
+      "text": "NAV: climb descend, turn left, amber, calm",
+      "output": "0000\t3736\t3588"
+    },
+    {
+      "text": "NAV: amber violet, turn left, descend, calm",
+      "output": "0020\t3705\t3625"
+    },
+    {
+      "text": "NAV: calm mysterious, turn left, descend, amber",
+      "output": "0002\t3833\t0"
+    },
+    {
+      "text": "NAV: turn left if clear, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left until signal, descend, amber, calm",
+      "output": "0000\t3600\t0"
+    },
+    {
+      "text": "NAV: turn left otherwise right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left followed by right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left 90, descend, amber, calm",
+      "output": "0000\t3888\t3500"
+    }
+  ]
+}
