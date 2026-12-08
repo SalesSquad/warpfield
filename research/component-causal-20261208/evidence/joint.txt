@@ -1,0 +1,24 @@
+WEBGL_BACKEND {"vendor":"Google Inc. (Apple)","renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)"}
+{
+  "schema": "warpfield.atlas.joint-browser/v1",
+  "verified": true,
+  "flightDigest": "36f3596972efa2d6",
+  "residentFlightTicks": 207,
+  "linkedGroundCalls": 3,
+  "verifiedArrivalAfterReload": true,
+  "duplicateDispatchDisabled": true,
+  "errors": [],
+  "consoleErrors": [],
+  "gpu": {
+    "vendor": "Google Inc. (Apple)",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)"
+  },
+  "nativeGpuRequested": true,
+  "browserSandboxRequested": true,
+  "qualitySwitchAndResize": true,
+  "checkpointSchema": "warpfield.atlas.checkpoint/v2",
+  "reusedFlightAndBoundaryParts": 3,
+  "newGroundParts": 3,
+  "competingWriterRejected": true,
+  "qualification": "Actual sandbox-requested desktop Chromium with reported scene WebGL backend; local journal replay, not joint continuous collision or GPU frame-time qualification."
+}
