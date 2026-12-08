@@ -2,7 +2,7 @@ import { ResidentDag, type ResidentEvent, type ResidentRoot } from "./resident-d
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
-import type { AtlasAssets } from "./assets.ts";
+import type { AtlasAssets, AtlasWorld } from "./assets.ts";
 
 export type FutureSource = Pick<AtlasAssets, "world" | "worldText" | "gridBytes" | "residentBytes">;
 export type ResidentForecast = {
@@ -36,10 +36,22 @@ export async function forecastResident(
     expected: { wasm: residentPin.sha256, grid: atlasPin.gridSha256, world: atlasPin.worldManifestSha256 },
   };
   const rootCopy = { ...root, bytes: root.bytes.slice() };
+  const target = { id: destination.id, pos: [...destination.pos] };
+  const world = JSON.parse(source.worldText) as AtlasWorld;
+  const poi = world.pois.find((p) => p.id.toLowerCase().replaceAll("_", "-") === target.id);
+  if (!poi || !poi.pos.every((v, i) => v === target.pos[i])) throw Error("Forecast destination binding");
   const dag = await ResidentDag.create(source);
   const reference = await ResidentDag.create(source, 0);
+  const reader = await createWasmSim(
+    { world, worldText: source.worldText, gridBytes: source.grid.slice().buffer },
+    { verifiedBytes: source.wasm.slice().buffer, seed: source.seed },
+  );
+  if (!reader.restore(rootCopy.bytes.slice()) || reader.hash() !== rootCopy.hash ||
+      reader.tickCount() !== rootCopy.tick ||
+      !reader.snapshot().agents.some((v: { id: number; kind: string }) => v.id === agent && v.kind === "villager"))
+    throw Error("Forecast root or resident refused");
   const tick: ResidentEvent = { kind: "ticks", count: 120 };
-  const call: ResidentEvent = { kind: "call", agent, x: destination.pos[0], z: destination.pos[2] };
+  const call: ResidentEvent = { kind: "call", agent, x: target.pos[0], z: target.pos[2] };
   const branches: ResidentEvent[][] = [
     [tick, tick, tick, tick],
     [call, tick, tick, tick, tick],
@@ -50,10 +62,6 @@ export async function forecastResident(
   const optimized = dag.evaluate(rootCopy, branches);
   const baseline = reference.evaluate(rootCopy, branches);
   // All event boundaries, including full checkpoint bytes, must agree.
-  const reader = await createWasmSim(
-    { world: assets.world, worldText: source.worldText, gridBytes: source.grid.slice().buffer },
-    { verifiedBytes: source.wasm.slice().buffer, seed: source.seed },
-  );
   const alternatives = optimized.results.map((r, i) => {
     const b = baseline.results[i];
     if (!r.completed || !b.completed || r.trace.length !== b.trace.length)
@@ -71,10 +79,10 @@ export async function forecastResident(
     if (!a || a.kind !== "villager" || !a.pos.every(Number.isFinite))
       throw Error("Forecast resident unavailable");
     return { label: labels[i], tick: last.receipt.tick, hash: last.receipt.hash,
-      distance: Math.hypot(a.pos[0] - destination.pos[0], a.pos[2] - destination.pos[2]),
+      distance: Math.hypot(a.pos[0] - target.pos[0], a.pos[2] - target.pos[2]),
       arrivedEvent: i !== 0 && Boolean(a.log?.some(([t, kind, detail]: [number, string, string]) =>
         t >= rootCopy.tick + (i - 1) * 120 && kind === "arrived" && detail === "call")) };
   });
-  return { rootTick: rootCopy.tick, rootHash: rootCopy.hash, agent, destination: destination.id,
+  return { rootTick: rootCopy.tick, rootHash: rootCopy.hash, agent, destination: target.id,
     alternatives, freshTicks: optimized.work.ticks, reusedTicks: optimized.work.reusedTicks };
 }
