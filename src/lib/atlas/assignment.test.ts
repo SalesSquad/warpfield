@@ -125,3 +125,36 @@ test("all equal costs retain legacy actor and site priority", () => {
     sites.map((s, i) => ({ agent: i + 1, poiId: s.id, estimateMm: 0 })),
   );
 });
+
+test("malformed identities and sparse coordinates fail before matching, then valid retry succeeds", () => {
+  const valid = { id: 1, pos: [0, 0, 0] };
+  const site = { id: "barn", pos: [1, 0, 0] };
+  const invalid = [NaN, Infinity, -1, 0, 1.5, 1_000_001, Number.MAX_SAFE_INTEGER];
+  for (const id of invalid)
+    assert.throws(
+      () => assignGroundChecks([valid, { id, pos: [0, 0, 0] }], [site]),
+      /Invalid bounded assignment/,
+    );
+  for (const id of ["", " ", undefined as unknown as string])
+    assert.throws(
+      () => assignGroundChecks([valid], [{ ...site, id }]),
+      /Invalid bounded assignment/,
+    );
+  const missingY = [0, 0, 0];
+  delete missingY[1];
+  assert.throws(
+    () => assignGroundChecks([{ ...valid, pos: missingY }], [site]),
+    /Invalid bounded assignment/,
+  );
+  assert.throws(
+    () => assignGroundChecks([valid], [{ ...site, pos: missingY }]),
+    /Invalid bounded assignment/,
+  );
+  const plan = assignGroundChecks(
+    [{ id: 1_000_000, pos: [-1e6, 0, 0] }],
+    [{ id: "edge", pos: [1e6, 0, 0] }],
+  );
+  assert.deepEqual(plan, [
+    { agent: 1_000_000, poiId: "edge", estimateMm: Number(2_000_000n * 1000n) },
+  ]);
+});

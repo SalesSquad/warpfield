@@ -5,17 +5,31 @@
 export type Assignment = { agent: number; poiId: string; estimateMm: number };
 type Site = { id: string; pos: readonly number[] };
 type Person = { id: number; pos: readonly number[] };
+// Keep identity preflight consistent with ResidentTimeline.call. A malformed
+// later resident must not allow an earlier matching call to take effect.
+const validPosition = (pos: unknown): pos is readonly number[] =>
+  Array.isArray(pos) &&
+  pos.length === 3 &&
+  [0, 1, 2].every(
+    (i) => typeof pos[i] === "number" && Number.isFinite(pos[i]) && Math.abs(pos[i]) <= 1e6,
+  );
 export function assignGroundChecks(actors: Person[], sites: Site[]): Assignment[] {
   if (
+    !Array.isArray(actors) ||
+    !Array.isArray(sites) ||
     !sites.length ||
     sites.length > 12 ||
     actors.length < sites.length ||
     actors.length > 64 ||
+    [...actors].some(
+      (a) =>
+        !a || !Number.isSafeInteger(a.id) || a.id < 1 || a.id > 1_000_000 || !validPosition(a.pos),
+    ) ||
+    [...sites].some(
+      (s) => !s || typeof s.id !== "string" || !s.id.trim() || !validPosition(s.pos),
+    ) ||
     new Set(sites.map((s) => s.id)).size !== sites.length ||
-    new Set(actors.map((a) => a.id)).size !== actors.length ||
-    [...actors, ...sites].some(
-      (a) => a.pos.length !== 3 || !a.pos.every((v) => Number.isFinite(v) && Math.abs(v) <= 1e6),
-    )
+    new Set(actors.map((a) => a.id)).size !== actors.length
   )
     throw Error("Invalid bounded assignment");
   const people = [...actors].sort((a, b) => a.id - b.id);

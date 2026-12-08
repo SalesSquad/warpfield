@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AtlasFlight } from "./authority.ts";
-import { ResidentTimeline, remainingVisits } from "./timeline.ts";
+import { ResidentTimeline, remainingVisits, type Sim } from "./timeline.ts";
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
@@ -176,4 +176,68 @@ test("joint expedition dispatches real ground checks and independently restores 
       tick: a.timeline.tick,
     }),
   );
+});
+
+test("corrupt resident identity rejects the whole virtual survey before commands; clean retry uses actual WASM", async () => {
+  const a = await setup();
+  let corrupt = false,
+    commands = 0;
+  const target = a.destinations.find((d) => d.id === "berries-2")!;
+  const shim: Sim = {
+    tick: (n) => a.sim.tick(n),
+    tickCount: () => a.sim.tickCount(),
+    hash: () => a.sim.hash(),
+    snapshot: () => {
+      const s = a.sim.snapshot();
+      return corrupt
+        ? {
+            ...s,
+            agents: [
+              ...s.agents,
+              {
+                id: 1_000_001,
+                kind: "villager",
+                name: "invalid fixture",
+                pos: [...target.poi.pos],
+              },
+            ],
+          }
+        : s;
+    },
+    command: (obj) => {
+      commands++;
+      return a.sim.command(obj);
+    },
+  };
+  const timeline = new ResidentTimeline(shim, a.destinations);
+  timeline.idle(15);
+  const plan = a.flight.preview(visits);
+  timeline.startFlight(plan);
+  a.flight.approve(plan.id);
+  let receipt = null;
+  while (a.flight.running) {
+    const before = a.flight.pose().tick;
+    receipt = a.flight.advance(120);
+    timeline.flightTicks(a.flight.pose().tick - before);
+  }
+  assert.ok(receipt);
+  timeline.endFlight(receipt);
+  a.flight.annotateResident(receipt, timeline.tick, timeline.hash);
+  const before = timeline.serialize();
+  corrupt = true;
+  let error: unknown;
+  try {
+    timeline.dispatchSurvey(receipt);
+  } catch (e) {
+    error = e;
+  }
+  assert.equal(commands, 0, "invalid candidate must be rejected before any resident command");
+  assert.match(String(error), /Invalid bounded assignment/);
+  assert.deepEqual(timeline.serialize(), before);
+  assert.deepEqual(timeline.history(), []);
+  corrupt = false;
+  const accepted = timeline.dispatchSurvey(receipt);
+  assert.equal(accepted.length, 3);
+  assert.equal(commands, 3);
+  assert.equal(new Set(accepted.map((v) => v.task.agent)).size, 3);
 });
