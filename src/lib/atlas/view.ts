@@ -10,6 +10,7 @@ import { type AtlasAssets, type Vec3, toMeters } from "./assets";
 import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authority";
 import { ResidentTimeline } from "./timeline";
 import { ResidentProjection } from "./projection";
+import type { ResidentForecast } from "./resident-futures";
 export type { ResidentSnapshot };
 const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
 function disposeStage(stage: Stage) {
@@ -208,6 +209,18 @@ export class AtlasView {
     const frame = this.projection.read();
     this.snapshotValue = frame.snapshot;
     this.sceneDirty ||= frame.changed;
+  }
+  async previewResident(agent: number, poiId: string): Promise<ResidentForecast> {
+    if (!this.sim || !this.timeline || this.flight.running || this.disposed)
+      throw Error("Resident forecast unavailable");
+    const destination = this.assets.destinations.find((d) => d.id === poiId);
+    if (!destination || !this.sim.snapshot().agents.some((a) => a.id === agent && a.kind === "villager"))
+      throw Error("Choose a resident and destination");
+    if (this.timeline.history().some((t) => t.agent === agent && t.status === "traveling"))
+      throw Error("Resident already has an active assignment");
+    const root = { bytes: this.sim.save().slice(), tick: this.sim.tickCount(), hash: this.sim.hash() };
+    const { forecastResident } = await import("./resident-futures");
+    return forecastResident(this.assets, root, agent, { id: poiId, pos: destination.poi.pos });
   }
   callResident(agent: number, poiId: string) {
     if (!this.timeline || !this.sim || this.flight.running)
