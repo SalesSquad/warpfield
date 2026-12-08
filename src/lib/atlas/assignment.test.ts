@@ -66,3 +66,43 @@ test("bounded assignment matches independent exhaustive permutations on 512 case
     }),
   );
 });
+
+// Independent copy of the pre-optimization recurrence, including tie order.
+test("compact matching retains exact original plans at ties and full capacity", () => {
+  type Person = { id: number; pos: number[] };
+  type Site = { id: string; pos: number[] };
+  type Assignment = ReturnType<typeof assignGroundChecks>[number];
+  function reference(actors: Person[], sites: Site[]): Assignment[] {
+    const n = sites.length, full = (1 << n) - 1;
+    type State = { cost: number; choices: Assignment[] };
+    let dp: Array<State | undefined> = new Array(full + 1);
+    dp[0] = { cost: 0, choices: [] };
+    for (const a of [...actors].sort((a, b) => a.id - b.id)) {
+      const next = dp.slice();
+      const costs = sites.map((s) => Math.round(Math.hypot(s.pos[0] - a.pos[0], s.pos[2] - a.pos[2]) * 1000));
+      for (let mask = 0; mask <= full; mask++) {
+        const state = dp[mask];
+        if (!state) continue;
+        for (let j = 0; j < n; j++) {
+          if (mask & (1 << j)) continue;
+          const to = mask | (1 << j), sum = state.cost + costs[j];
+          if (!next[to] || sum < next[to]!.cost) {
+            next[to] = { cost: sum, choices: [...state.choices, { agent: a.id, poiId: sites[j].id, estimateMm: costs[j] }] };
+          }
+        }
+      }
+      dp = next;
+    }
+    return dp[full]!.choices;
+  }
+  const r = rng(20261208);
+  for (let i = 0; i < 2112; i++) {
+    const n = i < 2048 ? 1 + (i % 8) : 12;
+    const m = i < 2048 ? n + (i % 5) : 64;
+    const range = i % 2 === 0 ? 3 : 10000;
+    const pos = () => [Math.floor(r() * range), 0, Math.floor(r() * range)];
+    const actors = Array.from({ length: m }, (_, j) => ({ id: m - j, pos: pos() }));
+    const sites = Array.from({ length: n }, (_, j) => ({ id: `s${j}`, pos: pos() }));
+    assert.deepEqual(assignGroundChecks(actors, sites), reference(actors, sites));
+  }
+});
