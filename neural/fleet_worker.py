@@ -26,13 +26,13 @@ def load(path):
 def data(total,seed,split="train"):
  d=corpus(total,seed,split)
  return d,sha(b"".join(str(x.shape).encode()+x.dtype.str.encode()+x.tobytes(order="C") for x in d))
-def forward(p,x,prev):
- h1=np.maximum(x@p["e1.weight"].T+p["e1.bias"],0)
- h=np.maximum(h1@p["e2.weight"].T+p["e2.bias"],0)
- action=h@p["action.weight"].T+p["action.bias"]
+def forward(p,x,prev,matmul=np.matmul):
+ h1=np.maximum(matmul(x,p["e1.weight"].T)+p["e1.bias"],0)
+ h=np.maximum(matmul(h1,p["e2.weight"].T)+p["e2.bias"],0)
+ action=matmul(h,p["action.weight"].T)+p["action.bias"]
  z=np.concatenate((np.broadcast_to(h[:,None,:],(len(x),L,96)),np.eye(N,dtype=np.float32)[prev],np.broadcast_to(np.eye(L,dtype=np.float32),(len(x),L,L))),axis=-1)
- dh=np.maximum(z@p["d1.weight"].T+p["d1.bias"],0)
- tok=dh@p["d2.weight"].T+p["d2.bias"]
+ dh=np.maximum(matmul(z,p["d1.weight"].T)+p["d1.bias"],0)
+ tok=matmul(dh,p["d2.weight"].T)+p["d2.bias"]
  return h1,h,action,z,dh,tok
 def ce(logits,labels,w):
  z=logits-logits.max(axis=-1,keepdims=True)
@@ -41,15 +41,15 @@ def ce(logits,labels,w):
  loss=(np.log(e.sum(axis=-1))-target)*w
  grad=(prob-np.eye(logits.shape[-1],dtype=np.float32)[labels])*w[...,None]
  return float(loss.sum(dtype=np.float64)),grad
-def numpy_grad(p,b):
- x,y,prev,target,mask=b;h1,h,a,z,dh,tok=forward(p,x,prev)
+def numpy_grad(p,b,matmul=np.matmul):
+ x,y,prev,target,mask=b;h1,h,a,z,dh,tok=forward(p,x,prev,matmul)
  al,da=ce(a.reshape(-1,4,3),y,np.broadcast_to(mask[:,None]/4,(len(x),4)));da=da.reshape(-1,12)
  valid=target>=0; dl,dt=ce(tok,np.maximum(target,0),valid.astype(np.float32)/valid.sum(axis=1,keepdims=True).astype(np.float32))
  g={}
  def layer(n,inp,dy):
   m=inp.reshape(-1,inp.shape[-1]);d=dy.reshape(-1,dy.shape[-1])
-  g[n+".weight"]=d.T@m;g[n+".bias"]=d.sum(axis=0)
-  return dy@p[n+".weight"]
+  g[n+".weight"]=matmul(d.T,m);g[n+".bias"]=d.sum(axis=0)
+  return matmul(dy,p[n+".weight"])
  d=layer("d2",dh,dt)*(dh>0);dh_from_decoder=layer("d1",z,d)[:,:,:96].sum(axis=1)
  d=(layer("action",h,da)+dh_from_decoder)*(h>0)
  d=layer("e2",h1,d)*(h1>0);layer("e1",x,d)
@@ -71,14 +71,35 @@ def mlx_grad(p,b,device):
  loss,g=mx.value_and_grad(objective)(params)
  mx.eval(loss,g)
  return float(loss.item()),np.concatenate([np.array(g[n+"."+k]).ravel() for n,k in ORDER]).astype("<f4")
+def compensated_mlx_grad(p,b):
+ import mlx.core as mx
+ if not mx.metal.is_available(): raise RuntimeError("Metal unavailable")
+ mx.set_default_device(mx.gpu)
+ def matmul(a,b):
+  if not np.isfinite(a).all() or not np.isfinite(b).all() or np.max(np.abs(a))>65504 or np.max(np.abs(b))>65504:
+   raise ValueError("compensated GPU input outside finite FP16 range")
+  a,b=mx.array(a),mx.array(b)
+  ah=a.astype(mx.float16).astype(mx.float32);al=a-ah
+  bh=b.astype(mx.float16).astype(mx.float32);bl=b-bh
+  c=(ah@bh)+(ah@bl)+(al@bh)+(al@bl)
+  mx.eval(c);out=np.array(c)
+  if not np.isfinite(out).all():raise ValueError("nonfinite GPU product")
+  return out
+ # Same host-side activations, loss and gradient accumulation as the oracle.
+ # All matrix products execute on Metal; explicit readbacks, not a resident graph.
+ return numpy_grad(p,b,matmul)
 def grad(p,b,backend):
- return numpy_grad(p,b) if backend=="numpy" else mlx_grad(p,b,backend)
-def profile(p,b,allow_gpu):
+ if backend=="numpy":return numpy_grad(p,b)
+ if backend=="mlx-gpu-compensated":return compensated_mlx_grad(p,b)
+ return mlx_grad(p,b,backend)
+def profile(p,b,allow_gpu,include_compensated=False):
  reference=numpy_grad(p,b); choices=["numpy"]
  try:
   import mlx.core
   choices+=["mlx-cpu"]
-  if allow_gpu: choices+=["mlx-gpu"]
+  if allow_gpu:
+   choices+=["mlx-gpu"]
+   if include_compensated:choices+=["mlx-gpu-compensated"]
  except ImportError: pass
  results=[]
  for backend in choices:
@@ -99,7 +120,7 @@ def run():
  ap.add_argument("--weights",required=True);ap.add_argument("--source-sha",required=True);ap.add_argument("--worker",required=True)
  ap.add_argument("--total",type=int,default=768);ap.add_argument("--seed",type=int,default=20261203);ap.add_argument("--start",type=int,default=0);ap.add_argument("--count",type=int,default=32)
  ap.add_argument("--work",default="warpfield-full-model-fleet");ap.add_argument("--step",type=int,default=0);ap.add_argument("--id",default="profile")
- ap.add_argument("--backend",choices=["auto","numpy","mlx-cpu","mlx-gpu"],default="auto");ap.add_argument("--no-gpu",action="store_true");ap.add_argument("--out",required=True)
+ ap.add_argument("--backend",choices=["auto","numpy","mlx-cpu","mlx-gpu","mlx-gpu-compensated"],default="auto");ap.add_argument("--no-gpu",action="store_true");ap.add_argument("--include-compensated",action="store_true");ap.add_argument("--out",required=True)
  a=ap.parse_args();artifact,p,weights_sha=load(a.weights)
  assert 0<a.total<=4096 and 0<a.count and 0<=a.start<a.total and a.start+a.count<=a.total
  d,dataset_sha=data(a.total,a.seed,"test" if a.mode=="evaluate" else "train")
@@ -112,7 +133,7 @@ def run():
   r={**common,"schema":"warpfield.fleet.evaluation.v1","navigation":n,"joint":joint/n,"tokens":tokens,"tokenAccuracy":correct/tokens,"meanLoss":loss/a.total}
  else:
   q=tuple(v[:min(32,a.total)] for v in d)
-  best,profiles=profile(p,q,not a.no_gpu)
+  best,profiles=profile(p,q,not a.no_gpu,a.include_compensated or a.backend=="mlx-gpu-compensated")
   if a.mode=="profile":r={**common,"schema":"warpfield.fleet.profile.v1","chosen":best,"profiles":profiles,"quantum":len(q[0]),"dimension":sum(v.size for v in p.values())}
   else:
    backend=best if a.backend=="auto" else a.backend
