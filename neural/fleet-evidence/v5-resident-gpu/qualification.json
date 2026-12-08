@@ -1,0 +1,131 @@
+{
+  "schema": "warpfield.resident-gpu-fleet/v1",
+  "sourceSha": "b3726e378162dd3261808b863f9c5a775cb3959b",
+  "workers": 2,
+  "rows": 768,
+  "parameters": 170928,
+  "relativeL2": 1.4981467623535174e-06,
+  "relativeLoss": 1.4292785153288887e-07,
+  "reducerBlocks": 21,
+  "missingShardRejected": true,
+  "incumbentSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "candidateSha256": "8db2c79616493b310973aca3e8d859cd82149ece04d60c9cb04050c8ce3b20f1",
+  "heldout": [
+    {
+      "seed": 20261203,
+      "datasetSha256": "9764ed0e3de99b7f12167b7d572671539060dd51ff86b4943f480bc11b91f321",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9440692290309013
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9443709807187554
+      },
+      "passed": false
+    },
+    {
+      "seed": 20261283,
+      "datasetSha256": "3c57a2a6676327764558d9f5ba977bdcdd2a7f9340fb1e71bbf6fc05ac34bdc4",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9602698002756864
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9605242231006899
+      },
+      "passed": false
+    }
+  ],
+  "eligibleForProductReview": false,
+  "promoted": false,
+  "timedCalls": 288,
+  "measurements": [
+    {
+      "worker": "pro",
+      "batch": 32,
+      "medianSpeedup": 0.6522852917393263,
+      "p95Speedup": 0.1306607562553786,
+      "eligibleForLatencyReview": false,
+      "relativeL2": 1.0918534867114237e-05
+    },
+    {
+      "worker": "pro",
+      "batch": 64,
+      "medianSpeedup": 0.9443818476460286,
+      "p95Speedup": 0.2974934109735683,
+      "eligibleForLatencyReview": false,
+      "relativeL2": 4.051098691346344e-06
+    },
+    {
+      "worker": "pro",
+      "batch": 128,
+      "medianSpeedup": 1.0833739648973353,
+      "p95Speedup": 0.455979404477817,
+      "eligibleForLatencyReview": false,
+      "relativeL2": 2.40585673482209e-06
+    },
+    {
+      "worker": "pro",
+      "batch": 256,
+      "medianSpeedup": 1.5688085623884827,
+      "p95Speedup": 0.7179073892889404,
+      "eligibleForLatencyReview": false,
+      "relativeL2": 2.1306320959737326e-06
+    },
+    {
+      "worker": "mini",
+      "batch": 32,
+      "medianSpeedup": 1.3162863490556804,
+      "p95Speedup": 1.266039320335562,
+      "eligibleForLatencyReview": true,
+      "relativeL2": 1.0918534867114237e-05
+    },
+    {
+      "worker": "mini",
+      "batch": 64,
+      "medianSpeedup": 1.9018952106984168,
+      "p95Speedup": 1.7389288888257128,
+      "eligibleForLatencyReview": true,
+      "relativeL2": 4.051098691346344e-06
+    },
+    {
+      "worker": "mini",
+      "batch": 128,
+      "medianSpeedup": 2.6245087393774535,
+      "p95Speedup": 2.301130050391678,
+      "eligibleForLatencyReview": true,
+      "relativeL2": 2.40585673482209e-06
+    },
+    {
+      "worker": "mini",
+      "batch": 256,
+      "medianSpeedup": 3.065609831815611,
+      "p95Speedup": 3.009912046248981,
+      "eligibleForLatencyReview": true,
+      "relativeL2": 2.1306320959737326e-06
+    }
+  ],
+  "scope": "GPU resident forward/backward graph, host FP64 shard sum, explicit opt-in; manual RDC admission; original Nexus reducer; synthetic lexical data. CPU shard references from V4 use 64 rows per batch, resident 128, same input coverage."
+}
