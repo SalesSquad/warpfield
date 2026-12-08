@@ -1,0 +1,26 @@
+# Adaptive Learning Compiler V1 — 2026-12-08
+
+## Executed source and boundary
+Final tested source 431c6c7d0c7fdb164f4e3711378f2096c6ec3fa3. Original incumbent SHA256 106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1. Source-owned synthetic corpus, no real flight trace or simulator-derived counterfactual truth; paired examples have exactly one intent changed under the same generated state. Two manually admitted Macs, Python 3.13, NumPy 2.5.5, MLX 0.32.4 for prior GPU regression tests. No new paid compute or live Conductor dispatch. Existing model, inference guard and browser untouched. No direct GENOME/MicroFusion/SAMPO library integration or portfolio-wide compiler release. Python follows the existing neural training adapter; generic compiler/runtime extraction to Rust remains future work.
+
+## Exact dependency reuse
+BoundFeatures makes immutable bytes with checked shape/digest and finite values. ActivationCache keys source revision, caller scope, complete encoder array fingerprint and immutable input digest. Exact same input and encoder may reuse activations even when action weights change. Encoder or input mutation gives a different key. Cached activations backed by immutable bytes; capacity 16 MiB default bounds activation payload, not feature handles or total process RSS. In-process cache only, not a multi-tenant boundary, distributed cache, persistent gradient store, or incremental weight-update proof. The first experiment reuses 41,712 rows across six candidate-arm lookups, 12,963 computed rows, 4,977,792 cache bytes. Only 1,164 of 170,928 model parameters train. All other parameter arrays are exactly retained and 3,203,072 decoder output values match bitwise in 2,048 validation rows.
+
+Matched 4,096-row encoder benchmark (12 paired repeated exact-input trials on M5 Pro, 4,718,592 checked values) median dense 9.868666 ms vs cache lookup 0.713334 ms = 13.83x warmed lookup speedup. One-time immutable binding 39.113 ms, initial computation and cache population extra. Initial binding amortizes over repeated queries, not a claim of full training speedup or arbitrary changed-input reuse. Raw samples in cache-benchmark.json.
+
+## Learning experiments — both rejected
+1. Freeze encoder and decoder; train original action head with 6,952 rows including 4,096 paired command rows. Six uniform/hard-mining rate arms, each 12,288 optimizer rows (hard mining additionally scores candidates). Selected hard/0.03 using development metrics only. New V1 final lexical set 3,072 rows: joint navigation 16.4714% -> 16.5039%; counterfactual axis pair success 22.9167% unchanged. Historical regression set 1 joint 70.1389% -> 70.0000%, loss worsens; set 2 joint unchanged, loss worsens. Strict gate rejects. Serialized candidate SHA256 026e09c3842d8d7cdf6c5e221d91798498163967771086c8f72f2d37fe936b67.
+2. Separate 1025x12 learned lexical correction trained directly on original text features, no flight-state shortcut, confidence fallback to incumbent. 13,865 training rows (V1 development phrases explicitly moved to training), four optimizer arms and four confidence thresholds, same optimizer rows per arm but hard mining has extra scoring. Selected hard/0.03/0.75. Development joint 25.1953% -> 28.6621%. New V2 sealed synthetic set 3,072 rows joint 26.2370% unchanged, loss worsened. Historical navigation sets show small gains (70.1389% -> 70.5556%, 70.8275% -> 71.2482%) but both losses worsen. Strict acceptance rejects; not integrated into browser or product guard. Correction artifact SHA256 47d716b860ec7da92a9456d592ecabba4dcf711d1bcaf851c5672f94bafd508f. The new synthetic lexical sets were not used for selection of their corresponding experiments; shared stems and authored templates are not independent human-data validation. Preserve both negative findings.
+Final cache implementation re-ran both experiments and produced byte-identical candidate digests relative to original experiment revisions. No model promotion.
+
+## Verification and reproduction
+5 new learning tests cover exact activation parity, mutation/invalidation, immutable results and source features, bounded cache, malformed features, single changed intent, deterministic head training, decoder parity and correction abstention. Existing 7 Python tests retained. Actual 12/12 on M5 Pro and 12/12 on M6, no skips. Final exact code and raw receipts retained. M6 ran tests only, not the two learning campaigns or cache timings. Full browser regression, independent Linux, real simulator counterfactuals, persistent training service and production activation not exercised.
+
+From exact tested source checkout on a qualified host:
+```sh
+uv run --no-project --python 3.13 --with numpy==2.5.5 --with mlx==0.32.4 python -m unittest discover -s neural -p 'test_*.py' -v
+uv run --no-project --python 3.13 --with numpy==2.5.5 python neural/learning_compiler.py --out /tmp/learning-v1-new
+uv run --no-project --python 3.13 --with numpy==2.5.5 python neural/lexical_correction.py --out /tmp/lexical-v1-new
+uv run --no-project --python 3.13 --with numpy==2.5.5 python neural/benchmark_learning_cache.py --out /tmp/cache-v1-new.json
+```
+Set OPENBLAS_NUM_THREADS=2 and VECLIB_MAXIMUM_THREADS=2 for the recorded setup. Output directories must be new and outside checkout. Preserve original weights; candidate artifacts remain research-only.
