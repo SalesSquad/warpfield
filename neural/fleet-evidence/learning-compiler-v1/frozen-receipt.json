@@ -1,0 +1,401 @@
+{
+  "schema": "warpfield.learning-compiler/v1",
+  "sourceSha": "431c6c7d0c7fdb164f4e3711378f2096c6ec3fa3",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "candidateSha256": "026e09c3842d8d7cdf6c5e221d91798498163967771086c8f72f2d37fe936b67",
+  "training": {
+    "rows": 6952,
+    "pairedRows": 4096,
+    "datasetSha256": "4a9b69ceabbbbb8aea60e13a1f14e0cd7c97e9c9ccdb75c887a161c0bc9f59d1",
+    "originalCorpusSha256": "484dcca4de8eecc2e4d8fd0c92bd9f615d3a8e373399c529f9ce249b45a72c7f"
+  },
+  "validation": {
+    "datasetSha256": "7aa1f30d2cc57b72ac4087cad7bf7d2e3f6d11fe9fc0f0d16360c566e808dda1",
+    "baseline": {
+      "rows": 1403,
+      "joint": 1.0,
+      "allIntents": 1.0,
+      "axes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "loss": 0.0001245399034814909
+    },
+    "baselinePairs": {
+      "rows": 1536,
+      "joint": 0.20768229166666666,
+      "allIntents": 0.07747395833333333,
+      "axes": [
+        0.7317708333333334,
+        0.3444010416666667,
+        0.7786458333333334,
+        0.375
+      ],
+      "loss": 3.277402877807617,
+      "counterfactualAccuracy": 0.28125,
+      "pairExact": 0.024739583333333332
+    }
+  },
+  "arms": [
+    {
+      "mode": "uniform",
+      "rate": 0.003,
+      "validation": {
+        "rows": 1403,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "axes": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": 0.00012450384383555502
+      },
+      "pairs": {
+        "rows": 1536,
+        "joint": 0.20768229166666666,
+        "allIntents": 0.07747395833333333,
+        "axes": [
+          0.7317708333333334,
+          0.3444010416666667,
+          0.7786458333333334,
+          0.375
+        ],
+        "loss": 3.277570962905884,
+        "counterfactualAccuracy": 0.28125,
+        "pairExact": 0.024739583333333332
+      },
+      "score": [
+        0.0,
+        1.0774739583333333,
+        -3.2776954667497193
+      ],
+      "computeMs": 17.990666907280684,
+      "trainingRows": 12288,
+      "hardRows": 0
+    },
+    {
+      "mode": "uniform",
+      "rate": 0.01,
+      "validation": {
+        "rows": 1403,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "axes": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": 0.00012442306615412235
+      },
+      "pairs": {
+        "rows": 1536,
+        "joint": 0.20768229166666666,
+        "allIntents": 0.07747395833333333,
+        "axes": [
+          0.7317708333333334,
+          0.3444010416666667,
+          0.7786458333333334,
+          0.375
+        ],
+        "loss": 3.2779548168182373,
+        "counterfactualAccuracy": 0.28125,
+        "pairExact": 0.024739583333333332
+      },
+      "score": [
+        0.0,
+        1.0774739583333333,
+        -3.2780792398843914
+      ],
+      "computeMs": 5.311832996085286,
+      "trainingRows": 12288,
+      "hardRows": 0
+    },
+    {
+      "mode": "uniform",
+      "rate": 0.03,
+      "validation": {
+        "rows": 1403,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "axes": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": 0.00012420442362781614
+      },
+      "pairs": {
+        "rows": 1536,
+        "joint": 0.20768229166666666,
+        "allIntents": 0.07747395833333333,
+        "axes": [
+          0.7317708333333334,
+          0.3444010416666667,
+          0.7786458333333334,
+          0.375
+        ],
+        "loss": 3.278989791870117,
+        "counterfactualAccuracy": 0.28125,
+        "pairExact": 0.024739583333333332
+      },
+      "score": [
+        0.0,
+        1.0774739583333333,
+        -3.279113996293745
+      ],
+      "computeMs": 5.029708030633628,
+      "trainingRows": 12288,
+      "hardRows": 0
+    },
+    {
+      "mode": "hard",
+      "rate": 0.003,
+      "validation": {
+        "rows": 1403,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "axes": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": 0.0001244737213710323
+      },
+      "pairs": {
+        "rows": 1536,
+        "joint": 0.20768229166666666,
+        "allIntents": 0.07747395833333333,
+        "axes": [
+          0.7317708333333334,
+          0.3444010416666667,
+          0.7786458333333334,
+          0.375
+        ],
+        "loss": 3.277707815170288,
+        "counterfactualAccuracy": 0.28125,
+        "pairExact": 0.024739583333333332
+      },
+      "score": [
+        0.0,
+        1.0774739583333333,
+        -3.277832288891659
+      ],
+      "computeMs": 11.277165962383151,
+      "trainingRows": 12288,
+      "hardRows": 6144
+    },
+    {
+      "mode": "hard",
+      "rate": 0.01,
+      "validation": {
+        "rows": 1403,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "axes": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": 0.00012432887160684913
+      },
+      "pairs": {
+        "rows": 1536,
+        "joint": 0.20768229166666666,
+        "allIntents": 0.07747395833333333,
+        "axes": [
+          0.7317708333333334,
+          0.3444010416666667,
+          0.7786458333333334,
+          0.375
+        ],
+        "loss": 3.2783830165863037,
+        "counterfactualAccuracy": 0.28125,
+        "pairExact": 0.024739583333333332
+      },
+      "score": [
+        0.0,
+        1.0774739583333333,
+        -3.2785073454579106
+      ],
+      "computeMs": 10.550917009823024,
+      "trainingRows": 12288,
+      "hardRows": 6144
+    },
+    {
+      "mode": "hard",
+      "rate": 0.03,
+      "validation": {
+        "rows": 1403,
+        "joint": 1.0,
+        "allIntents": 1.0,
+        "axes": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "loss": 0.00012403524306137115
+      },
+      "pairs": {
+        "rows": 1536,
+        "joint": 0.20768229166666666,
+        "allIntents": 0.078125,
+        "axes": [
+          0.7317708333333334,
+          0.3444010416666667,
+          0.7786458333333334,
+          0.3756510416666667
+        ],
+        "loss": 3.2807493209838867,
+        "counterfactualAccuracy": 0.28125,
+        "pairExact": 0.024739583333333332
+      },
+      "score": [
+        0.0,
+        1.078125,
+        -3.280873356226948
+      ],
+      "computeMs": 10.407833964563906,
+      "trainingRows": 12288,
+      "hardRows": 6144
+    }
+  ],
+  "chosen": {
+    "mode": "hard",
+    "rate": 0.03,
+    "validation": {
+      "rows": 1403,
+      "joint": 1.0,
+      "allIntents": 1.0,
+      "axes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "loss": 0.00012403524306137115
+    },
+    "pairs": {
+      "rows": 1536,
+      "joint": 0.20768229166666666,
+      "allIntents": 0.078125,
+      "axes": [
+        0.7317708333333334,
+        0.3444010416666667,
+        0.7786458333333334,
+        0.3756510416666667
+      ],
+      "loss": 3.2807493209838867,
+      "counterfactualAccuracy": 0.28125,
+      "pairExact": 0.024739583333333332
+    },
+    "score": [
+      0.0,
+      1.078125,
+      -3.280873356226948
+    ],
+    "computeMs": 10.407833964563906,
+    "trainingRows": 12288,
+    "hardRows": 6144
+  },
+  "finalPairs": {
+    "datasetSha256": "b1a00a0e5c639f63560a917882c76419c1f00964d67b4b2d789677390d73cf22",
+    "baseline": {
+      "rows": 3072,
+      "joint": 0.16471354166666666,
+      "allIntents": 0.054036458333333336,
+      "axes": [
+        0.7721354166666666,
+        0.3776041666666667,
+        0.5260416666666666,
+        0.3362630208333333
+      ],
+      "loss": 3.507291793823242,
+      "counterfactualAccuracy": 0.22916666666666666,
+      "pairExact": 0.013020833333333334
+    },
+    "candidate": {
+      "rows": 3072,
+      "joint": 0.1650390625,
+      "allIntents": 0.0546875,
+      "axes": [
+        0.7721354166666666,
+        0.3785807291666667,
+        0.5260416666666666,
+        0.3356119791666667
+      ],
+      "loss": 3.505305051803589,
+      "counterfactualAccuracy": 0.22916666666666666,
+      "pairExact": 0.013671875
+    }
+  },
+  "legacy": [
+    {
+      "seed": 20261203,
+      "datasetSha256": "9764ed0e3de99b7f12167b7d572671539060dd51ff86b4943f480bc11b91f321",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9440692290309013
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7,
+        "allIntents": 0.6430555555555556,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9444975796843154
+      },
+      "passed": false
+    },
+    {
+      "seed": 20261283,
+      "datasetSha256": "3c57a2a6676327764558d9f5ba977bdcdd2a7f9340fb1e71bbf6fc05ac34bdc4",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9602698002756864
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9606321564066816
+      },
+      "passed": false
+    }
+  ],
+  "decoderExactValues": 3203072,
+  "cache": {
+    "hits": 6,
+    "misses": 4,
+    "rows_computed": 12963,
+    "rows_reused": 41712,
+    "bytes": 4977792
+  },
+  "trainableParameters": 1164,
+  "allParameters": 170928,
+  "eligibleForProductReview": false,
+  "promoted": false,
+  "scope": "Synthetic authored lexical data and historical regression sets; frozen encoder/action head candidate, no simulator or live policy change. Equal optimizer rows, hard arm incurs extra scoring. Final not used for selection."
+}
