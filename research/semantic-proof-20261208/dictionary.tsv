@@ -1,0 +1,273 @@
+3	2	a curious passage
+3	1	a daring ride
+2	1	a frosty sky tint
+2	0	a golden sky tint
+3	2	a mysterious route
+3	0	a restful voyage
+3	0	a serene passage
+3	1	a spirited passage
+3	0	a tranquil ride
+3	1	adventure
+3	1	adventurous
+0	1	ahead
+1	0	alas
+1	0	alaspäin
+1	0	alenna lentokorkeutta
+2	0	amber
+2	0	amber hue
+2	0	amber radiance
+2	2	amethyst
+2	2	amethyst light
+2	2	amethyst-colored horizon
+2	2	ametistin sävy
+2	2	ametistinen taivas
+2	2	an amethyst sky tint
+3	1	an energetic voyage
+3	2	an enigmatic voyage
+3	2	an uncanny ride
+0	0	arc leftward
+0	2	arc rightward
+3	2	arvoituksellinen matka
+3	2	arvoituksellinen taival
+1	2	ascending
+0	0	bank to the left
+0	2	bank to the right
+0	0	bend the route left
+0	2	bend the route right
+2	1	blue
+3	1	bold
+3	1	boldly
+3	1	brisk cruising
+3	0	calm
+3	0	calmer
+1	2	climb
+2	1	cold
+2	1	cold blue
+2	0	copper
+2	0	copper glow
+3	2	curiosity
+3	2	curious
+3	2	curious flight
+0	0	curve left
+0	2	curve right
+1	0	descend
+1	0	descending
+1	0	dip lower
+0	1	do not turn
+1	0	down
+1	0	downward
+3	1	dramatic
+0	2	eastward
+0	1	ei sivukäännöstä
+3	1	energetic flight
+3	1	energinen lento
+3	2	enigmatic cruising
+1	0	etelään
+3	1	fast
+3	1	faster
+1	1	flat trajectory
+1	2	fly at increased altitude
+1	0	fly at reduced altitude
+2	1	frost
+2	1	frost hue
+2	1	frost-colored sky
+2	1	frosted
+2	1	frosty-blue horizon
+2	1	frozen blue light
+2	1	frozen cyan
+1	2	gain some height
+3	0	gentle
+3	0	gentle cruising
+2	1	glacial
+2	0	gold
+2	0	gold-tinted light
+2	0	golden
+2	0	golden-colored horizon
+0	2	head east
+0	0	head west
+1	2	higher
+3	0	hiljainen
+3	0	hiljaisesti
+1	1	hold altitude steady
+0	1	hold heading
+2	0	honey-colored sky
+2	0	hunajainen sävy
+2	1	huurteinen sinerrys
+2	1	huurteinen sävy
+2	1	ice
+2	1	icy
+1	2	increase our elevation
+2	2	indigo
+0	2	itäsuuntaan
+0	2	itään
+0	1	jatka eteenpäin
+2	1	jäinen
+2	1	jäinen taivas
+2	1	jäähän
+2	1	jään sävy
+0	2	kaartakaa oikealle
+0	0	kaartakaa vasemmalle
+0	2	kaartos oikealle
+0	0	kaartos vasemmalle
+0	1	keep course
+1	1	keep level
+1	1	keep the altitude unchanged
+0	1	keep the bearing unchanged
+0	1	keep the course steady
+0	1	keep the present direction
+1	2	kohota lentoa
+1	1	korkeus muuttumatta
+1	2	korkeutta enemmän
+1	0	korkeutta vähemmän
+1	2	korota lentokorkeutta
+2	0	kullan sävy
+2	0	kullanhohtoinen taivas
+2	0	kullanvärinen
+2	0	kultainen
+2	0	kultainen hohde
+2	0	kultainen taivas
+2	1	kylmä
+2	1	kylmä turkoosi
+2	1	kylmään
+0	2	käänny oikeaan
+0	0	käänny vasempaan
+1	0	laske alemmas
+1	0	laskeudu
+2	2	lavender
+2	2	lavender light
+2	2	lavender-colored sky
+2	2	laventelinen sävy
+0	0	left
+0	0	leftward
+3	0	lempeä matka
+1	1	lentokorkeus ennallaan
+1	2	lentäkää korkeammalla
+1	0	lentäkää matalammalla
+1	1	level
+1	1	level flight
+3	0	levollinen lento
+3	0	levollinen matka
+3	0	levollinen taival
+1	2	lift higher
+2	2	liila
+1	2	lisää korkeutta
+1	0	lose some height
+1	0	lower
+1	0	lower the nose
+2	0	lämmin
+2	0	lämpimään
+0	0	länsisuuntaan
+0	0	länteen
+1	0	madalla lentoa
+0	1	maintain course
+1	1	maintain level altitude
+2	0	meripihka
+1	2	move to a higher altitude
+1	0	move to a lower altitude
+3	2	mysterious
+3	2	mystery
+1	1	no ascent
+1	1	no climb
+0	1	no turn
+1	2	nouse
+1	2	nouse korkeammalle
+0	1	nykyinen suunta
+0	2	oikea kaarros
+0	2	oikea kaartuminen
+0	2	oikeaan
+0	2	oikealle
+0	2	oikean kautta
+3	2	outo retki
+3	0	peace
+3	0	peaceful
+1	1	pidä korkeus
+1	1	pidä lentokorkeus
+0	1	pidä suunta
+1	0	pitch down
+1	2	pitch up
+1	2	pohjoiseen
+0	0	port side
+0	1	preserve our bearing
+1	1	preserve our elevation
+1	0	pudota korkeutta
+2	2	purple
+2	2	purple haze
+2	2	purppura
+2	2	purppuraan
+2	2	purppurainen hohde
+3	0	quiet
+3	0	quietly
+1	2	raise the nose
+3	0	rauhallinen
+1	0	reduce our elevation
+3	1	reipas matka
+3	1	reipas retki
+3	0	relaxed flight
+0	1	retain the bearing
+1	1	retain the height
+0	2	right
+0	2	rightward
+1	2	rise higher
+3	1	rohkea
+3	1	rohkea retki
+3	2	salaperäinen
+3	2	salaperäinen retki
+3	2	salaperäisesti
+1	1	samalla korkeudella
+1	1	same elevation
+3	1	seikkailu
+2	1	sininen
+1	0	sink lower
+3	0	slow and peaceful
+0	2	starboard
+1	1	stay flat
+0	1	straight
+0	1	straight ahead
+3	2	strange
+3	2	stranger
+2	0	sun-warmed
+2	0	sunlit
+0	1	suoraan
+0	1	suoraan eteen
+0	1	suunta muuttumatta
+0	1	suuntakulma ennallaan
+3	1	swift and daring
+0	0	swing left
+0	2	swing right
+1	1	säilyttäkää korkeus
+0	1	säilyttäkää suunta
+1	1	säilytä korkeus
+0	1	säilytä suunta
+0	0	take the left-hand route
+0	2	take the right-hand route
+3	1	tarmokas taival
+1	1	tasainen lento
+0	0	to port
+0	2	to starboard
+3	2	tuntematon
+0	0	turn left
+0	2	turn right
+3	0	tyyni taival
+3	2	unknown
+1	2	up
+1	2	upward
+3	2	utelias lento
+1	1	vaakasuoraan
+0	0	vasemmalle
+0	0	vasemman kautta
+0	0	vasempaan
+0	0	vasen kaarros
+0	0	vasen kaartuminen
+3	1	vauhdikas
+2	2	violet
+2	2	violet glow
+2	2	violet hue
+2	2	violet radiance
+2	2	violetti
+2	2	violetti taivas
+2	2	violettiin
+2	0	warm
+0	0	westward
+1	2	ylös
+1	2	ylöspäin
+1	1	älä muuta korkeutta
