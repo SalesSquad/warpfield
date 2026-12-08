@@ -13,6 +13,7 @@ import type { AtlasView, ResidentSnapshot } from "@/lib/atlas/view";
 import type { ResidentForecast } from "@/lib/atlas/resident-futures";
 import { remainingVisits, type GroundTask } from "@/lib/atlas/timeline";
 import { AtlasCheckpoint } from "@/lib/atlas/checkpoint";
+import { PlanLibrary } from "@/lib/atlas/plan-library";
 import "./atlas.css";
 type Session = { assets: AtlasAssets; flight: AtlasFlight; view: AtlasView };
 type Mode = "loading" | "ready" | "flying" | "verified" | "interrupted" | "fault";
@@ -64,6 +65,9 @@ export function AtlasExplorer() {
   const [forecast, setForecast] = useState<ResidentForecast | null>(null);
   const [forecastBusy, setForecastBusy] = useState(false);
   const [forecastError, setForecastError] = useState("");
+  const [savedPlans, setSavedPlans] = useState<Visit[][]>([]);
+  const [planNotice, setPlanNotice] = useState("");
+  const [ownsPlanWriter, setOwnsPlanWriter] = useState(false);
   const skipSave = useRef(false);
   const checkpointStore = useRef<AtlasCheckpoint | null>(null);
   const writer = useRef(false);
@@ -152,6 +156,14 @@ export function AtlasExplorer() {
           return;
         }
         writer.current = ownsWriter;
+        setOwnsPlanWriter(ownsWriter);
+        try {
+          setSavedPlans(new PlanLibrary(localStorage).list());
+          setPlanNotice("");
+        } catch {
+          setSavedPlans([]);
+          setPlanNotice("Saved itinerary library unavailable; clear it to start again.");
+        }
         let saved: string | null = null;
         try {
           checkpointStore.current = new AtlasCheckpoint(localStorage, STORE_KEY);
@@ -227,6 +239,7 @@ export function AtlasExplorer() {
       }
       if (session.current === local) session.current = null;
       writer.current = false;
+      setOwnsPlanWriter(false);
       checkpointStore.current = null;
       releaseWriter();
     };
@@ -246,6 +259,26 @@ export function AtlasExplorer() {
       setStatus("Choose an expedition");
     } catch (e) {
       setError(msg(e));
+    }
+  }
+  function changeSavedPlans(action: "save" | "forget" | "clear", visits?: Visit[]) {
+    if (!editable || !writer.current) return;
+    try {
+      const library = new PlanLibrary(localStorage);
+      const next =
+        action === "clear"
+          ? library.clear()
+          : action === "save"
+            ? library.remember(visits!)
+            : library.forget(visits!);
+      setSavedPlans(next);
+      setPlanNotice(
+        action === "save"
+          ? "Itinerary saved. Reopen to compile again at the current flight state."
+          : "Saved itinerary library updated.",
+      );
+    } catch (e) {
+      setPlanNotice(msg(e));
     }
   }
   function preview() {
@@ -536,6 +569,45 @@ export function AtlasExplorer() {
                   </button>
                 </div>
               ))}
+            </div>
+            <div className="atlas-proof" data-testid="atlas-plan-library">
+              <strong>Saved itineraries · {savedPlans.length}/16</strong>
+              <small>
+                Requests only. Each reopened itinerary needs a new exact preview and approval.
+              </small>
+              <div className="atlas-actions">
+                <button
+                  disabled={!editable || !ownsPlanWriter || !pending}
+                  onClick={() => pending && changeSavedPlans("save", pending.visits)}
+                >
+                  Save preview itinerary
+                </button>
+                <button
+                  disabled={!editable || !ownsPlanWriter}
+                  onClick={() => changeSavedPlans("clear")}
+                >
+                  Clear saved itineraries
+                </button>
+              </div>
+              {savedPlans.map((plan, i) => (
+                <div key={JSON.stringify(plan)} className="atlas-actions">
+                  <button
+                    disabled={!editable}
+                    onClick={() => edit(plan)}
+                    aria-label={"Reopen saved itinerary " + (i + 1)}
+                  >
+                    {plan.map((v) => label(v.id)).join(" · ")}
+                  </button>
+                  <button
+                    disabled={!editable || !ownsPlanWriter}
+                    onClick={() => changeSavedPlans("forget", plan)}
+                    aria-label={"Forget saved itinerary " + (i + 1)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              {planNotice ? <small role="status">{planNotice}</small> : null}
             </div>
             <label className="atlas-label">
               Find a destination
