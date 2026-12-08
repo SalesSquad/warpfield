@@ -390,3 +390,60 @@ test("failed single-command rollback faults resident authority before any retry"
   assert.throws(() => timeline.serialize(), /authority faulted/);
   assert.equal(commands, 1);
 });
+
+test("product resident forecast uses the actual isolated world and preserves the live root", async () => {
+  const { forecastResident } = await import("./resident-futures.ts");
+  const a = await setup();
+  a.timeline.idle(15);
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+  };
+  const root = { bytes: a.sim.save().slice(), tick: a.sim.tickCount(), hash: a.sim.hash() };
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  const dest = a.destinations.find((d) => d.id === "barn")!;
+  const result = await forecastResident(source, root, actor.id, { id: dest.id, pos: dest.poi.pos });
+  assert.equal(result.alternatives.length, 4);
+  assert.equal(result.rootHash, root.hash);
+  assert.equal(result.freshTicks + result.reusedTicks, 1920);
+  assert.ok(result.reusedTicks > 0);
+  assert.deepEqual(a.sim.save(), root.bytes);
+  assert.equal(a.sim.hash(), root.hash);
+  assert.deepEqual(a.timeline.history(), []);
+  for (let i = 0; i < 4; i++) {
+    const direct = await setup();
+    assert.ok(direct.sim.restore(root.bytes));
+    for (let t = 0; t < 480; t += 120) {
+      if (i > 0 && t === (i - 1) * 120)
+        assert.ok(
+          direct.sim.command({
+            cmd: "call",
+            agent: actor.id,
+            x: dest.poi.pos[0],
+            z: dest.poi.pos[2],
+          }).ok,
+        );
+      direct.sim.tick(120);
+    }
+    assert.equal(result.alternatives[i].hash, direct.sim.hash());
+    const p = direct.sim.snapshot().agents.find((v) => v.id === actor.id)!.pos;
+    assert.equal(
+      result.alternatives[i].distance,
+      Math.hypot(p[0] - dest.poi.pos[0], p[2] - dest.poi.pos[2]),
+    );
+  }
+  await assert.rejects(
+    forecastResident(source, root, 999999, { id: dest.id, pos: dest.poi.pos }),
+    /refused/,
+  );
+  const corrupt = { ...source, gridBytes: source.gridBytes.slice(0) };
+  new Uint8Array(corrupt.gridBytes)[0] ^= 1;
+  await assert.rejects(
+    forecastResident(corrupt, root, actor.id, { id: dest.id, pos: dest.poi.pos }),
+    /source binding/,
+  );
+  console.log("PRODUCT_FUTURES", JSON.stringify(result));
+});
