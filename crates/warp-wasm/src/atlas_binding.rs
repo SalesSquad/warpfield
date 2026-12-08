@@ -60,17 +60,23 @@ pub struct CompiledAtlasMission {
     pub candidate_ticks: usize,
     pub query_work: QueryStats,
 }
-fn sq_distance(a: [i64; 3], b: [i64; 3]) -> u128 {
-    (0..3)
-        .map(|i| {
-            let v = i128::from(a[i]) - i128::from(b[i]);
-            (v * v) as u128
-        })
-        .sum()
+/// Exact threshold predicate. Axis rejection is a necessary condition, not
+/// an approximation. Once all differences fit the radius, the upstream SAMPO
+/// checked integer dot product proves the squared norm without overflow.
+pub(crate) fn within_radius(a: [i64; 3], b: [i64; 3], radius: i64) -> bool {
+    if !(0..=i64::from(i32::MAX)).contains(&radius) { return false; }
+    let mut delta = [0i32; 3];
+    for axis in 0..3 {
+        let d = i128::from(a[axis]) - i128::from(b[axis]);
+        if d.abs() > i128::from(radius) { return false; }
+        delta[axis] = d as i32;
+    }
+    sampo_math::integer::dot_i32(&delta, &delta)
+        .is_ok_and(|sq| sq <= i128::from(radius) * i128::from(radius))
 }
 fn arrived(p: Pose, target: [i64; 3], c: &MissionContract) -> bool {
-    sq_distance(p.position, target) <= (c.waypoint_tolerance as u128).pow(2)
-        && sq_distance(p.velocity, [0; 3]) <= (c.max_arrival_speed as u128).pow(2)
+    within_radius(p.position, target, c.waypoint_tolerance)
+        && within_radius(p.velocity, [0; 3], c.max_arrival_speed)
 }
 fn validate(atlas: &Atlas, c: &MissionContract) -> Result<(), BindingError> {
     if atlas.identity() != c.atlas
@@ -248,4 +254,41 @@ pub fn verify_atlas_mission(
         return Err(BindingError::Diverged);
     }
     Ok(checked)
+}
+
+#[cfg(test)]
+mod sampo_bridge_tests {
+    use super::*;
+    fn reference(a:[i64;3],b:[i64;3],r:i64)->bool {
+        let sq=(0..3).fold(0u128,|sum,i| {
+            let d=u128::from(a[i].abs_diff(b[i]));
+            sum.saturating_add(d.saturating_mul(d))
+        });
+        sq<=u128::from(r as u64).pow(2)
+    }
+    #[test]
+    fn exact_threshold_parity_on_one_million_cases(){
+        let mut state=0x9e3779b97f4a7c15u64;
+        let mut next=|| {state^=state<<13;state^=state>>7;state^=state<<17;state};
+        let mut inside=0;
+        for i in 0..1_000_000 {
+            let r=[0,1,300,2500,i64::from(i32::MAX)][i%5];
+            let b=std::array::from_fn(|_| (next()%2_000_000_000_000) as i64-1_000_000_000_000);
+            let a=match i%4 {
+                0=>std::array::from_fn(|j|b[j]+(next()%(2*r as u64+1)) as i64-r),
+                1=>std::array::from_fn(|_|next() as i64),
+                2=>[b[0]+r,b[1],b[2]],
+                _=>[b[0]-r-1,b[1],b[2]],
+            };
+            let expected=reference(a,b,r);
+            inside+=usize::from(expected);
+            assert_eq!(within_radius(a,b,r),expected);
+        }
+        assert!(inside>100_000 && inside<900_000);
+        assert!(within_radius([i64::MAX;3],[i64::MAX;3],0));
+        assert!(!within_radius([i64::MIN;3],[i64::MAX;3],i64::from(i32::MAX)));
+        assert!(!within_radius([0;3],[0;3],-1));
+        assert!(!within_radius([0;3],[0;3],i64::MAX));
+        println!("SAMPO_THRESHOLD cases=1000000 inside={inside} exact=1000000");
+    }
 }
