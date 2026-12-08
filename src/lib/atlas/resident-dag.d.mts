@@ -1,3 +1,4 @@
+export function equalStateBytes(a: Uint8Array, b: Uint8Array): boolean;
 export type ResidentRoot = { bytes: Uint8Array; tick: number; hash: string };
 export type ResidentEvent =
   | { kind: "ticks"; count: number }

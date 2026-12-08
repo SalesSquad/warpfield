@@ -154,3 +154,54 @@ test("independent exact-edge verifier caches only source-confirmed transitions a
   assert.ok(bounded.size.records <= 1);
   assert.ok(bounded.verify(root, branches, result).freshTicks > 0);
 });
+
+test("exact word comparison preserves arbitrary offsets, tails and every changed byte", async () => {
+  const { equalStateBytes } = await import("../src/lib/atlas/resident-dag.mjs");
+  for (let n = 0; n < 100; n++) {
+    const a = Uint8Array.from({ length: n + 7 }, (_, i) => (i * 31 + n) % 256).subarray(1, n + 1);
+    const b = new Uint8Array(n + 9).subarray(3, n + 3);
+    b.set(a);
+    assert.ok(equalStateBytes(a, b));
+    for (let i = 0; i < n; i++) {
+      b[i] ^= 1;
+      assert.equal(equalStateBytes(a, b), false);
+      b[i] ^= 1;
+    }
+    assert.equal(equalStateBytes(a, new Uint8Array(n + 1)), false);
+  }
+});
+test("warm exact forecast and verification do not restore an already loaded root", async () => {
+  const graph = await factory(),
+    verifier = await ResidentDag.createVerifier(source),
+    root = graph.genesis();
+  const branches = [
+    [t(120), t(120)],
+    [t(120), w("rain"), t(120)],
+  ];
+  const first = graph.evaluate(root, branches);
+  verifier.verify(root, branches, first.results);
+  const next = graph.evaluate(root, branches);
+  assert.deepEqual(next.results, first.results);
+  assert.equal(next.work.ticks, 0);
+  assert.equal(next.work.restores, 0);
+  const proof = verifier.verify(root, branches, next.results);
+  assert.equal(proof.freshTicks, 0);
+  assert.equal(proof.restores, 0);
+});
+test("saturated stores reclaim capacity and serve a later working set", async () => {
+  const graph = await factory(3),
+    verifier = await ResidentDag.createVerifier(source, 2),
+    root = graph.genesis();
+  const branches = [[t(120), t(120), t(120), t(120)]];
+  const full = graph.evaluate(root, branches);
+  verifier.verify(root, branches, full.results);
+  const next = rootOf(full.results[0].trace.at(-1)),
+    tail = [[t(30)]];
+  const first = graph.evaluate(next, tail);
+  assert.equal(first.work.reset, true);
+  const checked = verifier.verify(next, tail, first.results);
+  assert.equal(checked.freshTicks, 30);
+  const warm = graph.evaluate(next, tail);
+  assert.equal(warm.work.ticks, 0);
+  assert.equal(verifier.verify(next, tail, warm.results).freshTicks, 0);
+});

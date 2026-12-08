@@ -1,0 +1,47 @@
+{
+  "base": "da4faa85510aebb7c35dd890b202c06a72ad3a8d",
+  "requests": 36,
+  "branches": 144,
+  "exactEdges": 684,
+  "before": {
+    "ticks": 10560,
+    "verifiedTicks": 10560,
+    "restores": 78,
+    "verifiedRestores": 112,
+    "edges": 684
+  },
+  "after": {
+    "ticks": 10560,
+    "verifiedTicks": 10560,
+    "restores": 55,
+    "verifiedRestores": 57,
+    "edges": 684
+  },
+  "samples": {
+    "before": [
+      302.573083,
+      330.90920900000015,
+      411.1647079999998,
+      337.8524589999997,
+      322.16616699999986,
+      455.25566699999945,
+      571.7744999999995,
+      601.8288330000005
+    ],
+    "after": [
+      224.944166,
+      251.7589579999999,
+      211.15337499999987,
+      277.86424999999963,
+      205.0512090000002,
+      272.0349170000004,
+      347.8382080000001,
+      363.1687089999996
+    ]
+  },
+  "medianMs": {
+    "before": 374.50858349999976,
+    "after": 261.89693750000015
+  },
+  "scope": "actual pinned candidate and original verifier; mixed changed and repeated root requests, graph+verification, excludes initialization, rendering, network and assertions"
+}
