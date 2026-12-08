@@ -12,11 +12,16 @@ thread_local! {
  static BYTES:RefCell<Vec<u8>>=const{RefCell::new(Vec::new())};
  static PENDING:RefCell<Option<Pending>>=const{RefCell::new(None)};
  static REQUEST:RefCell<Vec<(usize,u32)>>=const{RefCell::new(Vec::new())};
+ static CACHE:RefCell<Option<Cache>>=const{RefCell::new(None)};
 }
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct Visit {
     index: usize,
     complete_at: usize,
+    candidate_ticks: usize,
+    digest: u64,
 }
+#[derive(Clone)]
 struct Pending {
     commands: Vec<FlightCommand>,
     trace: Vec<[i64; 3]>,
@@ -24,13 +29,22 @@ struct Pending {
     start: u64,
     end: u64,
     candidate_ticks: usize,
+    reused_candidate_ticks: usize,
+    reused_visits: usize,
     cursor: usize,
     expected: u64,
     active: bool,
     done: bool,
     cancelled: bool,
 }
+// One prior accepted preview only; scoped to the installed pack and exact root.
+struct Cache {
+    root: Vec<u8>,
+    requests: Vec<(usize,u32)>,
+    plan: Pending,
+}
 pub(crate) fn reset() {
+    CACHE.with(|c| *c.borrow_mut() = None);
     ATLAS.with(|s| *s.borrow_mut() = None);
     BYTES.with(|s| s.borrow_mut().clear());
     PENDING.with(|s| *s.borrow_mut() = None);
@@ -87,6 +101,7 @@ pub extern "C" fn wf_atlas_install() -> i32 {
         return 0;
     }
     ATLAS.with(|x| *x.borrow_mut() = Some(a));
+    CACHE.with(|c| *c.borrow_mut() = None);
     PENDING.with(|p| *p.borrow_mut() = None);
     REQUEST.with(|r| r.borrow_mut().clear());
     BYTES.with(|b| b.borrow_mut().clear());
@@ -128,7 +143,7 @@ fn near(p: Pose, target: [i64; 3]) -> bool {
         .sum();
     sq <= 2500i128 * 2500 && speed <= 300i128 * 300
 }
-fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)]) -> Option<Pending> {
+fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)], cache: Option<&Cache>) -> Option<Pending> {
     if requests.is_empty() || requests.len() > MAX_VISITS {
         return None;
     }
@@ -138,7 +153,33 @@ fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)]) -> Option<Pen
     let mut trace = vec![flight.pose().ok()?.position];
     let mut visits = vec![];
     let mut candidate_ticks = 0usize;
-    for &(i, dwell) in requests {
+    let mut reused_visits = 0;
+    let mut reused_candidate_ticks = 0;
+    if let Some(cached) = cache.filter(|c| c.root == initial.snapshot() && c.plan.start == start) {
+        let n = cached.requests.iter().zip(requests).take_while(|(a,b)| a==b).count();
+        if n > 0 {
+            let last = cached.plan.visits.get(n-1)?;
+            let end = last.complete_at;
+            // Do not trust a cached end state: replay the exact accepted prefix
+            // against the current authoritative root and installed geometry.
+            for (j, &command) in cached.plan.commands.get(..end)?.iter().enumerate() {
+                let before = flight.pose().ok()?;
+                let predicted = warp_core::predict_pose(before, command).ok()?;
+                if !clear(a, before, predicted) || cached.plan.trace.get(j+1) != Some(&predicted.position)
+                    || flight.apply(command).ok()?.after != predicted {return None;}
+                if let Some(v)=cached.plan.visits[..n].iter().find(|v|v.complete_at==j+1) {
+                    if flight.digest()!=v.digest {return None;}
+                }
+            }
+            commands.extend_from_slice(&cached.plan.commands[..end]);
+            trace=cached.plan.trace.get(..=end)?.to_vec();
+            visits.extend_from_slice(&cached.plan.visits[..n]);
+            candidate_ticks=last.candidate_ticks;
+            reused_candidate_ticks=candidate_ticks;
+            reused_visits=n;
+        }
+    }
+    for &(i, dwell) in &requests[reused_visits..] {
         let goal = a.destinations().get(i)?;
         if !near(flight.pose().ok()?, goal.position) {
             let contract = MissionContract {
@@ -198,6 +239,8 @@ fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)]) -> Option<Pen
         visits.push(Visit {
             index: i,
             complete_at: commands.len(),
+            candidate_ticks,
+            digest: flight.digest(),
         });
     }
     Some(Pending {
@@ -207,6 +250,8 @@ fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)]) -> Option<Pen
         start,
         end: flight.digest(),
         candidate_ticks,
+        reused_candidate_ticks,
+        reused_visits,
         cursor: 0,
         expected: start,
         active: false,
@@ -250,7 +295,15 @@ pub extern "C" fn wf_atlas_program_finalize() -> i32 {
         FLIGHT.with(|f| {
             let f = f.borrow();
             let f = f.as_ref()?;
-            REQUEST.with(|r| compile(a, f, &r.borrow()))
+            REQUEST.with(|r| {
+                let requests=r.borrow();
+                CACHE.with(|cache| {
+                    let mut cache=cache.borrow_mut();
+                    let plan=compile(a,f,&requests,cache.as_ref())?;
+                    *cache=Some(Cache{root:f.snapshot(),requests:requests.clone(),plan:plan.clone()});
+                    Some(plan)
+                })
+            })
         })
     });
     PENDING.with(|p| {
@@ -278,6 +331,8 @@ pub extern "C" fn wf_atlas_get(f: i32) -> i64 {
             6 => i64::from(p.active),
             7 => i64::from(p.done),
             8 => p.visits.len() as i64,
+            10 => p.reused_candidate_ticks as i64,
+            11 => p.reused_visits as i64,
             9 => p
                 .visits
                 .iter()
@@ -437,5 +492,65 @@ mod tests {
         assert_eq!(wf_atlas_load_begin(10), 1);
         assert_eq!(wf_atlas_install(), 0);
         assert_eq!(crate::wf_get(10), before);
+    }
+}
+
+#[cfg(test)]
+mod incremental_tests {
+    use super::*;
+    use std::time::Instant;
+    fn equal(a:&Pending,b:&Pending) {
+        assert_eq!(a.commands,b.commands);
+        assert_eq!(a.trace,b.trace);
+        assert_eq!(a.visits,b.visits);
+        assert_eq!(a.start,b.start);
+        assert_eq!(a.end,b.end);
+        assert_eq!(a.candidate_ticks,b.candidate_ticks);
+    }
+    #[test]
+    fn exact_prefix_reuse_on_actual_atlas() {
+        let a=Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
+        let f=Flight::new().unwrap();
+        let request=vec![(0,3),(1,3),(2,3)];
+        let old=compile(&a,&f,&request,None).unwrap();
+        let cache=Cache{root:f.snapshot(),requests:request.clone(),plan:old.clone()};
+        let mut cases=Vec::new();
+        for dest in 0..a.destinations().len() {
+            cases.push(vec![(0,3),(1,3),(dest,3)]);
+        }
+        cases.push(vec![(0,3)]);
+        cases.push(vec![(0,3),(1,3),(2,4)]);
+        cases.push(vec![(0,4),(1,3),(2,3)]);
+        let mut logical=0;
+        let mut avoided=0;
+        for r in &cases {
+            let fresh=compile(&a,&f,r,None).unwrap();
+            let reused=compile(&a,&f,r,Some(&cache)).unwrap();
+            equal(&fresh,&reused);
+            logical+=fresh.candidate_ticks;
+            avoided+=reused.reused_candidate_ticks;
+        }
+        let mut bad=Cache{root:cache.root.clone(),requests:request.clone(),plan:old.clone()};
+        bad.plan.trace[1][0]+=1;
+        assert!(compile(&a,&f,&request,Some(&bad)).is_none());
+        let mut changed=f.clone();
+        let pose=changed.pose().unwrap();
+        changed.apply(input_command(pose,0,0,0,false)).unwrap();
+        let fresh=compile(&a,&changed,&request,None).unwrap();
+        let reused=compile(&a,&changed,&request,Some(&cache)).unwrap();
+        equal(&fresh,&reused);
+        assert_eq!(reused.reused_visits,0);
+        let mut times=[Vec::new(),Vec::new()];
+        for trial in 0..12 {
+            for mode in [trial%2,1-trial%2] {
+                let t=Instant::now();
+                for r in &cases {
+                    let _=std::hint::black_box(compile(&a,&f,r,if mode==0{None}else{Some(&cache)}).unwrap());
+                }
+                times[mode].push(t.elapsed().as_secs_f64()*1000.);
+            }
+        }
+        println!("INCREMENTAL_ATLAS cases={} logical={logical} avoided={avoided} timings_ms={times:?}",cases.len());
+        assert!(avoided>0);
     }
 }
