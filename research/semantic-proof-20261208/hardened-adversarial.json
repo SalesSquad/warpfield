@@ -1,0 +1,102 @@
+{
+  "rows": 24,
+  "accepted": 0,
+  "results": [
+    {
+      "text": "NAV: left or right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left and turn right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: left versus right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left but turn right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left except when necessary, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left?, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: \"turn left\", descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left without turning left, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: oikealle tai vasemmalle, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left at some point, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left / right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: left + right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: left right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left after sunset, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: maybe turn right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: vasemmalle mutta oikealle, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: climb descend, turn left, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: amber violet, turn left, descend, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: calm mysterious, turn left, descend, amber",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left if clear, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left until signal, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left otherwise right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left followed by right, descend, amber, calm",
+      "output": "-"
+    },
+    {
+      "text": "NAV: turn left 90, descend, amber, calm",
+      "output": "-"
+    }
+  ]
+}
