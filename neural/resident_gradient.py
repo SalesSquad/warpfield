@@ -1,4 +1,5 @@
 """Opt-in resident Metal graph; the existing NumPy objective is the oracle."""
+from collections import deque
 import numpy as np
 from corpus import L, N, F
 from fleet_worker import ORDER
@@ -66,7 +67,7 @@ class ResidentGradient:
         d=layer("e2",h1,d)*(h1>0);layer("e1",x,d)
         return al+dl,mx.concatenate([g[n+"."+k].reshape(-1) for n,k in ORDER])
 
-    def __call__(self,batch):
+    def _submit(self,batch,asynchronous=False):
         mx=self.mx
         x,y,prev,target,mask=batch
         n=len(x)
@@ -78,8 +79,48 @@ class ResidentGradient:
             raise ValueError("invalid batch labels")
         mx.set_default_device(mx.gpu)
         loss,g=self.graph(mx.array(x,dtype=mx.float32),mx.array(y),mx.array(prev),mx.array(target),mx.array(mask,dtype=mx.float32))
-        mx.eval(loss,g)
+        if asynchronous:mx.async_eval(loss,g)
+        else:mx.eval(loss,g)
+        return loss,g
+
+    def _read(self,result):
+        loss,g=result
+        self.mx.eval(loss,g)
         value=float(loss.item()); grad=np.array(g)
         if not np.isfinite(value) or not np.isfinite(grad).all() or value<0:
             raise ValueError("nonfinite or negative resident result")
         return value,grad.astype("<f4",copy=False)
+
+    def __call__(self,batch):
+        return self._read(self._submit(batch))
+
+    def accumulate(self,batches,depth=1):
+        """One bounded, ordered shard; no partial result on failure.
+
+        MLX async_eval is experimental. It queues actual GPU work, not a
+        guarantee that device kernels overlap. No cross-thread use.
+        """
+        if depth not in (1,2,4,8):raise ValueError("invalid pipeline depth")
+        if getattr(self,"_active",False):raise RuntimeError("resident session busy")
+        self._active=True
+        pending=deque();g=np.zeros(sum(int(v.size) for v in self.params.values()),np.float64)
+        loss=0.;count=0
+        def harvest():
+            nonlocal loss,count
+            l,v=self._read(pending.popleft())
+            g[:]+=v;loss+=l;count+=1
+        try:
+            for batch in batches:
+                pending.append(self._submit(batch,asynchronous=depth>1))
+                if len(pending)>=depth:harvest()
+            while pending:harvest()
+            if not count or not np.isfinite(g).all() or not np.isfinite(loss):
+                raise ValueError("empty or invalid shard")
+            return loss,g
+        except BaseException:
+            # Drain submitted work before permitting another use. No partial
+            # optimizer update or result survives this function.
+            self.mx.synchronize(self.mx.gpu)
+            raise
+        finally:
+            self._active=False
