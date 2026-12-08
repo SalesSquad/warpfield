@@ -680,9 +680,12 @@ export function AtlasExplorer() {
                     <button
                       data-testid="atlas-resident-forecast"
                       onClick={() => void compareResidentFutures()}
-                      disabled={forecastBusy || !editable ||
+                      disabled={
+                        forecastBusy ||
+                        !editable ||
                         !assets?.destinations.some((d) => d.id === selected) ||
-                        groundTasks.some((t) => t.agent === resident && t.status === "traveling")}
+                        groundTasks.some((t) => t.agent === resident && t.status === "traveling")
+                      }
                     >
                       {forecastBusy ? "Comparing futures…" : "Compare possible futures"}
                     </button>
@@ -692,13 +695,20 @@ export function AtlasExplorer() {
                 {forecast ? (
                   <div className="atlas-proof" data-testid="atlas-forecast-result" role="status">
                     <strong>Isolated forecast · 16 seconds</strong>
-                    <span>Resident {forecast.agent} · {label(forecast.destination)} · captured tick {forecast.rootTick}</span>
+                    <span>
+                      Resident {forecast.agent} · {label(forecast.destination)} · captured tick{" "}
+                      {forecast.rootTick}
+                    </span>
                     <span>Historical snapshot only; no live commands or approval.</span>
                     {forecast.alternatives.map((a) => (
-                      <span key={a.label}>{a.label}: {a.distance.toFixed(2)} m from target
-                        {a.arrivedEvent ? " · call arrival event observed" : ""}</span>
+                      <span key={a.label}>
+                        {a.label}: {a.distance.toFixed(2)} m from target
+                        {a.arrivedEvent ? " · call arrival event observed" : ""}
+                      </span>
                     ))}
-                    <small>Exact uncached replay matched · {forecast.reusedTicks} shared ticks reused</small>
+                    <small>
+                      Exact uncached replay matched · {forecast.reusedTicks} shared ticks reused
+                    </small>
                   </div>
                 ) : null}
                 {last && last.completedVisits.length > 0 && editable ? (

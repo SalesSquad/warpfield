@@ -216,17 +216,32 @@ export class AtlasView {
     if (!this.sim || !this.timeline || this.flight.running || this.disposed)
       throw Error("Resident forecast unavailable");
     const destination = this.assets.destinations.find((d) => d.id === poiId);
-    if (!destination || !this.sim.snapshot().agents.some((a) => a.id === agent && a.kind === "villager"))
+    if (
+      !destination ||
+      !this.sim.snapshot().agents.some((a) => a.id === agent && a.kind === "villager")
+    )
       throw Error("Choose a resident and destination");
     if (this.timeline.history().some((t) => t.agent === agent && t.status === "traveling"))
       throw Error("Resident already has an active assignment");
-    const root = { bytes: this.sim.save().slice(), tick: this.sim.tickCount(), hash: this.sim.hash() };
+    const root = {
+      bytes: this.sim.save().slice(),
+      tick: this.sim.tickCount(),
+      hash: this.sim.hash(),
+    };
     if (this.stopForecast) throw Error("Forecast already running");
-    const worker = new Worker(new URL("./resident-futures.worker.ts", import.meta.url), { type: "module" });
+    const worker = new Worker(new URL("./resident-futures.worker.ts", import.meta.url), {
+      type: "module",
+    });
     const request: ForecastRequest = {
-      assets: { world: this.assets.world, worldText: this.assets.worldText,
-        gridBytes: this.assets.gridBytes, residentBytes: this.assets.residentBytes },
-      root, agent, destination: { id: poiId, pos: destination.poi.pos },
+      assets: {
+        world: this.assets.world,
+        worldText: this.assets.worldText,
+        gridBytes: this.assets.gridBytes,
+        residentBytes: this.assets.residentBytes,
+      },
+      root,
+      agent,
+      destination: { id: poiId, pos: destination.poi.pos },
     };
     return new Promise<ResidentForecast>((resolve, reject) => {
       const finish = () => {
@@ -234,7 +249,10 @@ export class AtlasView {
         worker.terminate();
         this.stopForecast = null;
       };
-      const cancel = (reason: string) => { finish(); reject(Error(reason)); };
+      const cancel = (reason: string) => {
+        finish();
+        reject(Error(reason));
+      };
       const timer = setTimeout(() => cancel("Forecast deadline exceeded"), 15000);
       this.stopForecast = () => cancel("Forecast cancelled");
       worker.onmessage = ({ data }: MessageEvent<ForecastResponse>) => {
@@ -244,7 +262,11 @@ export class AtlasView {
       };
       worker.onerror = () => cancel("Forecast worker unavailable");
       worker.onmessageerror = () => cancel("Forecast response invalid");
-      try { worker.postMessage(request); } catch { cancel("Forecast input unavailable"); }
+      try {
+        worker.postMessage(request);
+      } catch {
+        cancel("Forecast input unavailable");
+      }
     });
   }
   callResident(agent: number, poiId: string) {
