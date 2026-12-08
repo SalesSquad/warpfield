@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AtlasFlight } from "./authority.ts";
 import { ResidentTimeline, remainingVisits, type Sim } from "./timeline.ts";
+import { ResidentProjection } from "./projection.ts";
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
@@ -295,4 +296,34 @@ test("resident flight tick budget rejects overrun before any authority mutation"
   assert.throws(() => a.timeline.flightTicks(1), /invalid accepted tick count/);
   assert.equal(a.timeline.tick, tick);
   assert.equal(a.timeline.hash, hash);
+});
+
+test("real resident presentation skips unchanged snapshots without changing the world", async () => {
+  const a = await setup(), b = await setup();
+  let snapshots = 0, changed = 0;
+  const projection = new ResidentProjection({
+    tickCount: () => a.sim.tickCount(),
+    snapshot: () => { snapshots++; return a.sim.snapshot(); },
+  });
+  assert.equal(projection.read().changed, true);
+  for (let frame = 1; frame <= 480; frame++) {
+    if (frame % 4 === 0) { a.sim.tick(1); b.sim.tick(1); }
+    const p = projection.read();
+    changed += Number(p.changed);
+    assert.deepEqual(p.snapshot, b.sim.snapshot());
+  }
+  assert.equal(snapshots, 121);
+  assert.equal(changed, 120);
+  assert.equal(a.sim.hash(), b.sim.hash());
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  const dest = a.destinations[0];
+  const cmd = { cmd: "call", agent: actor.id, x: dest.poi.pos[0], z: dest.poi.pos[2] };
+  projection.invalidate();
+  assert.ok(a.sim.command(cmd).ok);
+  assert.ok(b.sim.command(cmd).ok);
+  const updated = projection.read();
+  assert.equal(updated.changed, true);
+  assert.deepEqual(updated.snapshot, b.sim.snapshot());
+  assert.equal(projection.read().changed, false);
+  assert.equal(a.sim.hash(), b.sim.hash());
 });
