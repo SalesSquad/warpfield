@@ -22,3 +22,5 @@ Final production bundle at fec0827947d840dd61ab7944a6380047c17603ec passed the j
 
 ## Concurrent integration with PR #23
 The independently merged resident causal-reality implementation was incorporated without conflicts at combined source c65af6074355e33b419482e53d4715fb723cd9bd. Combined npm 207/207 scripts + 112/112 TypeScript = 319/319, typecheck and production bundle build passed. Combined real browser two successive resident future comparisons passed, no live commands, unchanged flight digest, continued rendering and zero page errors. Combined npm log SHA256 a6b7cfb279503664b20697a6e227321aa3b2af83e41d53ffeed580fa38968a23, build log 197414fcacd0ad799d6ed2c2c78dc79769fa6d12d8481d5315811dfaa63db121.
+
+Combined joint Chrome E2E also passed at c65af6074355e33b419482e53d4715fb723cd9bd: native Apple M5 Pro Metal, exact flight digest 36f3596972efa2d6, three linked ground calls, arrival and reload verified, competing writer and duplicate dispatch rejected, no page or console errors.
