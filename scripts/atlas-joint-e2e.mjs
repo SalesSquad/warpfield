@@ -61,7 +61,10 @@ try {
   const reuse = page.getByTestId("atlas-reused-work");
   await reuse.waitFor();
   assert.match(await reuse.innerText(), /3 verified prefix stops/);
-  assert.match(await page.getByTestId("atlas-preview").innerText(), /0 newly simulated candidate steps/);
+  assert.match(
+    await page.getByTestId("atlas-preview").innerText(),
+    /0 newly simulated candidate steps/,
+  );
   await page.getByLabel("Flight playback", { exact: true }).selectOption("4");
   await page.getByRole("button", { name: "Confirm flight", exact: true }).click();
   await page.getByTestId("atlas-last-receipt").waitFor({ timeout: 120000 });
