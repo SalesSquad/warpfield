@@ -73,21 +73,31 @@ test("compact matching retains exact original plans at ties and full capacity", 
   type Site = { id: string; pos: number[] };
   type Assignment = ReturnType<typeof assignGroundChecks>[number];
   function reference(actors: Person[], sites: Site[]): Assignment[] {
-    const n = sites.length, full = (1 << n) - 1;
+    const n = sites.length,
+      full = (1 << n) - 1;
     type State = { cost: number; choices: Assignment[] };
     let dp: Array<State | undefined> = new Array(full + 1);
     dp[0] = { cost: 0, choices: [] };
     for (const a of [...actors].sort((a, b) => a.id - b.id)) {
       const next = dp.slice();
-      const costs = sites.map((s) => Math.round(Math.hypot(s.pos[0] - a.pos[0], s.pos[2] - a.pos[2]) * 1000));
+      const costs = sites.map((s) =>
+        Math.round(Math.hypot(s.pos[0] - a.pos[0], s.pos[2] - a.pos[2]) * 1000),
+      );
       for (let mask = 0; mask <= full; mask++) {
         const state = dp[mask];
         if (!state) continue;
         for (let j = 0; j < n; j++) {
           if (mask & (1 << j)) continue;
-          const to = mask | (1 << j), sum = state.cost + costs[j];
+          const to = mask | (1 << j),
+            sum = state.cost + costs[j];
           if (!next[to] || sum < next[to]!.cost) {
-            next[to] = { cost: sum, choices: [...state.choices, { agent: a.id, poiId: sites[j].id, estimateMm: costs[j] }] };
+            next[to] = {
+              cost: sum,
+              choices: [
+                ...state.choices,
+                { agent: a.id, poiId: sites[j].id, estimateMm: costs[j] },
+              ],
+            };
           }
         }
       }
@@ -110,5 +120,8 @@ test("compact matching retains exact original plans at ties and full capacity", 
 test("all equal costs retain legacy actor and site priority", () => {
   const actors = Array.from({ length: 64 }, (_, i) => ({ id: 64 - i, pos: [0, 0, 0] }));
   const sites = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, pos: [0, 0, 0] }));
-  assert.deepEqual(assignGroundChecks(actors, sites), sites.map((s, i) => ({ agent: i + 1, poiId: s.id, estimateMm: 0 })));
+  assert.deepEqual(
+    assignGroundChecks(actors, sites),
+    sites.map((s, i) => ({ agent: i + 1, poiId: s.id, estimateMm: 0 })),
+  );
 });
