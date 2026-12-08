@@ -294,7 +294,7 @@ mod pruning_tests {
     use std::time::Instant;
     #[test]
     fn actual_atlas_exact_controller_parity_and_work() {
-        let a=Atlas::from_bytes(include_bytes!("../../warp-atlas/tests/fixtures/world.wfa")).unwrap();
+        let a=Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
         let f=Flight::new().unwrap();
         let c=MissionContract{atlas:a.identity(),start_digest:f.digest(),clearance:1024,waypoint_tolerance:2500,max_arrival_speed:300};
         let snapshot=f.snapshot();
@@ -328,7 +328,7 @@ mod pruning_tests {
                 let t=Instant::now();
                 for d in a.destinations() {
                     let result=compile_mode(&a,&snapshot,&d.id,c,mode==1);
-                    std::hint::black_box(result);
+                    let _ = std::hint::black_box(result);
                 }
                 timings[mode].push(t.elapsed().as_secs_f64()*1000.);
             }
