@@ -43,3 +43,5 @@ ATLAS_BROWSER_CHANNEL=chrome node scripts/atlas-futures-e2e.mjs http://127.0.0.1
 ```
 
 This is an actual browser-path integration, not yet deployed. Full field-level causal graph, GPU acceleration, direct GENOME/MicroFusion/SAMPO/World Engine upstream integration, persistent distributed verification, million-case independent corpus, Linux/UpCloud and phone tests remain open. No frontier-parity assertion. Next: source-owned dependency metadata for resident actor/global systems with exact full-state differential fallback; benchmark against this complete-state equivalence implementation and measure memory and real user workloads.
+
+Final combined joint browser acceptance also passed on actual M5 Pro ANGLE Metal WebGL: flight digest 36f3596972efa2d6, 207 resident flight ticks, three linked ground calls, verified arrival after reload, duplicate dispatch disabled, no page/console errors, quality switch/resize and competing writer rejection. Raw combined-joint.txt.
