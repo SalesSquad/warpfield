@@ -1,0 +1,77 @@
+{
+  "base_head": "13d93962bc528644a29735e3ddf880b827b13e45",
+  "base_tree": "65d18e8fb855e19bb7eadef9cc0881d7aec9a575",
+  "environment": "Linux x86_64, Rust 1.100.1, Node 22.16.0",
+  "source_blobs_verified": 561,
+  "rust_tests": {
+    "passed": 60,
+    "failed": 0,
+    "profile": "release; lto=false, codegen-units=8"
+  },
+  "wasm_build": {
+    "passed": true,
+    "command": "sh scripts/build-warp-wasm.sh"
+  },
+  "actual_wasm_comparison": {
+    "cases": 80,
+    "logical": 435995,
+    "avoided": 412529,
+    "baselineAvoided": 273140,
+    "medianMs": [
+      197.86932450000006,
+      92.96306300000015
+    ],
+    "timings": [
+      [
+        276.770172,
+        198.436105,
+        194.7038849999999,
+        184.98593699999992,
+        181.85517000000004,
+        197.30254400000013,
+        217.9872250000003,
+        189.0271990000001,
+        193.244146,
+        201.68383900000026,
+        222.31625200000008,
+        208.00972100000035
+      ],
+      [
+        120.6851509999999,
+        111.27794199999994,
+        82.532825,
+        95.2481130000001,
+        87.03530300000011,
+        86.50979499999994,
+        127.3952119999999,
+        85.15851900000007,
+        90.60195899999962,
+        90.67801300000019,
+        105.58668300000045,
+        98.96898199999941
+      ]
+    ],
+    "legacyFlightEnd": "36f3596972efa2d6",
+    "oldSha": "02f4f0a12e0a187860d0bb78c51902a8822f2946831c576d0f50580ec8312f6e",
+    "newSha": "c6fa4c9a06ebba2b47eb40a7eacc5d86668bb1d4ce8130fd60c183349177cf58"
+  },
+  "script_tests": {
+    "passed": 205,
+    "failed_to_load": 2,
+    "missing": [
+      "three"
+    ]
+  },
+  "typescript_runtime_tests": {
+    "passed": 64,
+    "failed_to_load": 2,
+    "missing": [
+      "@tanstack/react-start",
+      "jose"
+    ]
+  },
+  "workspace_fmt": "blocked by existing unrelated formatting drift",
+  "strict_clippy": "blocked by existing unrelated diagnostics in counterfactual.rs, world_program.rs and intelligence research",
+  "production_build_browser_deployment": "not qualified",
+  "scope": "bounded same-physical-pose time translation only; no persisted cache or SAMPO/GENOME integration"
+}
