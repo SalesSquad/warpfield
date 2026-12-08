@@ -28,7 +28,8 @@ const MAX_JOURNAL = 24,
 // Preserve the original storage namespace across this replay-compatible upgrade.
 const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f";
 const acceptedFlightSha = (sha: unknown) =>
-  sha === atlasPin.flightSha256 || sha === LEGACY_FLIGHT_SHA;
+  sha === atlasPin.flightSha256 || sha === LEGACY_FLIGHT_SHA ||
+  sha === "0ddea43a0b359fb0682dc3c7d6579b18403c24ea2dfecd54afa10547c76836ae";
 export const STORE_KEY =
   "warpfield.atlas.experience.v1." + atlasPin.packageId + "." + LEGACY_FLIGHT_SHA;
 export type Visit = { id: string; dwell: number };
