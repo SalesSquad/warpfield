@@ -35,10 +35,34 @@ function layer(name: keyof typeof weights.layers): Prepared {
 function dense(name: keyof typeof weights.layers, x: Float32Array, relu = false): Float32Array {
   const p = layer(name);
   if (x.length !== p.input) throw new Error("Model input mismatch");
+  // Only dispatch sparse input layers when every operand is finite. Preserve
+  // the original left-to-right accumulation order and dense fallback.
+  let active: Uint32Array | undefined;
+  let count = 0;
+  if (name === "e1" || name === "d1") {
+    const indices = new Uint32Array(x.length);
+    let finite = true;
+    for (let i = 0; i < x.length; i++) {
+      if (!Number.isFinite(x[i])) { finite = false; break; }
+      if (x[i] !== 0) indices[count++] = i;
+    }
+    if (finite && count * 2 < x.length) active = indices;
+  }
   const y = new Float32Array(p.output);
   for (let j = 0; j < p.output; j++) {
+    const offset = j * p.input;
     let v = p.bias[j];
-    for (let i = 0; i < p.input; i++) v += p.weight[j * p.input + i] * x[i];
+    if (active) {
+      for (let k = 0; k < count; k++) {
+        const i = active[k];
+        v += p.weight[offset + i] * x[i];
+      }
+    }
+    // A dense replay for zero preserves even signed-zero behavior.
+    if (!active || v === 0) {
+      v = p.bias[j];
+      for (let i = 0; i < p.input; i++) v += p.weight[offset + i] * x[i];
+    }
     y[j] = relu ? Math.max(0, v) : v;
     if (!Number.isFinite(y[j])) throw new Error("Nonfinite prediction");
   }
