@@ -35,6 +35,12 @@ try {
   assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
   assert.equal(await page.getByTestId("resident-command").count(), 0);
   assert.ok(await button.isEnabled());
+  await button.click();
+  await result.waitFor({ timeout: 20000 });
+  const second = await result.innerText();
+  assert.ok(second.includes("Exact uncached replay matched"));
+  assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
+  assert.equal(await page.getByTestId("resident-command").count(), 0);
   const before = Number(await page.getByTestId("atlas-metrics").getAttribute("data-frames"));
   await page.waitForFunction(
     (n) =>
@@ -50,6 +56,7 @@ try {
   console.log(
     JSON.stringify({
       result: text,
+      secondResult: second,
       flightDigest: digest,
       liveCommands: 0,
       pageErrors: errors,

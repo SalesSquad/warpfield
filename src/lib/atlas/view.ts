@@ -51,6 +51,7 @@ export class AtlasView {
   private readonly projection: ResidentProjection<ResidentSnapshot> | null;
   private sceneDirty = false;
   private stopForecast: (() => void) | null = null;
+  private forecastWorker: Worker | null = null;
   private fixedResident = 0;
   private fixedFlight = 0;
   private last = 0;
@@ -229,34 +230,44 @@ export class AtlasView {
       hash: this.sim.hash(),
     };
     if (this.stopForecast) throw Error("Forecast already running");
-    const worker = new Worker(new URL("./resident-futures.worker.ts", import.meta.url), {
-      type: "module",
-    });
+    const existing = this.forecastWorker;
+    const worker =
+      existing ??
+      new Worker(new URL("./resident-futures.worker.ts", import.meta.url), { type: "module" });
+    this.forecastWorker = worker;
     const request: ForecastRequest = {
-      assets: {
-        world: this.assets.world,
-        worldText: this.assets.worldText,
-        gridBytes: this.assets.gridBytes,
-        residentBytes: this.assets.residentBytes,
-      },
+      assets: existing
+        ? undefined
+        : {
+            world: this.assets.world,
+            worldText: this.assets.worldText,
+            gridBytes: this.assets.gridBytes,
+            residentBytes: this.assets.residentBytes,
+          },
       root,
       agent,
       destination: { id: poiId, pos: destination.poi.pos },
     };
     return new Promise<ResidentForecast>((resolve, reject) => {
-      const finish = () => {
+      const finish = (keep: boolean) => {
         clearTimeout(timer);
-        worker.terminate();
+        worker.onmessage = null;
+        worker.onerror = null;
+        worker.onmessageerror = null;
+        if (!keep) {
+          worker.terminate();
+          this.forecastWorker = null;
+        }
         this.stopForecast = null;
       };
       const cancel = (reason: string) => {
-        finish();
+        finish(false);
         reject(Error(reason));
       };
       const timer = setTimeout(() => cancel("Forecast deadline exceeded"), 15000);
       this.stopForecast = () => cancel("Forecast cancelled");
       worker.onmessage = ({ data }: MessageEvent<ForecastResponse>) => {
-        finish();
+        finish(data.ok);
         if (data.ok) resolve(data.forecast);
         else reject(Error(data.error));
       };
@@ -382,6 +393,8 @@ export class AtlasView {
   dispose() {
     this.disposed = true;
     this.stopForecast?.();
+    this.forecastWorker?.terminate();
+    this.forecastWorker = null;
     cancelAnimationFrame(this.frame);
     this.onResize.disconnect();
     this.stage.renderer.domElement.removeEventListener("webglcontextlost", this.lostHandler);

@@ -708,6 +708,7 @@ export function AtlasExplorer() {
                     ))}
                     <small>
                       Exact uncached replay matched · {forecast.reusedTicks} shared ticks reused
+                      {forecast.rootReused ? " · exact prior state reused" : ""}
                     </small>
                   </div>
                 ) : null}

@@ -22,6 +22,8 @@ export type ResidentWork = {
   reusedTicks: number;
   reusedCommands: number;
   reset: boolean;
+  stateJoins: number;
+  rootReused: boolean;
 };
 export class ResidentDag {
   static create(
@@ -34,6 +36,7 @@ export class ResidentDag {
     },
     limit?: number,
     byteLimit?: number,
+    mode?: "prefix" | "state",
   ): Promise<ResidentDag>;
   evaluate(
     root: ResidentRoot,

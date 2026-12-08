@@ -160,6 +160,8 @@ const counts = () => ({
   reusedTicks: 0,
   reusedCommands: 0,
   reset: false,
+  stateJoins: 0,
+  rootReused: false,
 });
 export class ResidentDag {
   #sim;
@@ -170,12 +172,16 @@ export class ResidentDag {
   #faulted = false;
   #limit;
   #byteLimit;
-  constructor(token, sim, limit, byteLimit) {
+  #mode;
+  #states = new Map();
+  #edges = 0;
+  constructor(token, sim, limit, byteLimit, mode) {
     assert(token === OWNER, "exclusive runtime required");
     this.#sim = sim;
     this.#genesis = checkpoint(sim);
     this.#limit = limit;
     this.#byteLimit = byteLimit;
+    this.#mode = mode;
   }
   // Source bytes are copied into an exclusively owned runtime. The caller
   // must supply expected hashes from trusted pinned metadata, not arbitrary
@@ -184,7 +190,9 @@ export class ResidentDag {
     { wasm, worldText, grid, seed, expected },
     limit = MAX_NODES,
     byteLimit = MAX_BYTES,
+    mode = "prefix",
   ) {
+    assert(mode === "prefix" || mode === "state", "cache mode");
     assert(bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES), "cache budget");
     assert(
       wasm instanceof Uint8Array &&
@@ -209,7 +217,7 @@ export class ResidentDag {
       { world, worldText, gridBytes: grid.slice().buffer },
       { verifiedBytes: wasm.slice().buffer, seed },
     );
-    return new ResidentDag(OWNER, sim, limit, byteLimit);
+    return new ResidentDag(OWNER, sim, limit, byteLimit, mode);
   }
   get size() {
     return { nodes: this.#nodes, bytes: this.#bytes, faulted: this.#faulted };
@@ -222,6 +230,84 @@ export class ResidentDag {
     this.#root = null;
     this.#nodes = 0;
     this.#bytes = 0;
+    this.#states.clear();
+    this.#edges = 0;
+  }
+  // The source hash is only a bucket index, never an equality proof.
+  #lookup(state) {
+    const key = state.tick + ":" + state.hash + ":" + state.bytes.length;
+    return this.#states.get(key)?.find((n) => eq(n.state.bytes, state.bytes));
+  }
+  #intern(state) {
+    const existing = this.#lookup(state);
+    if (existing) return { node: existing, joined: true };
+    const node = { state, children: new Map(), retained: false };
+    if (this.#nodes < this.#limit && this.#bytes + state.bytes.length <= this.#byteLimit) {
+      const key = state.tick + ":" + state.hash + ":" + state.bytes.length;
+      const bucket = this.#states.get(key) ?? [];
+      bucket.push(node);
+      this.#states.set(key, bucket);
+      node.retained = true;
+      this.#nodes++;
+      this.#bytes += state.bytes.length;
+    }
+    return { node, joined: false };
+  }
+  #evaluateState(root, branches, work) {
+    let outputBytes = 0;
+    const results = [];
+    let start = this.#lookup(root);
+    work.rootReused = Boolean(start);
+    if (!start) {
+      restore(this.#sim, root);
+      work.restores++;
+      start = this.#intern(root).node;
+    }
+    // A changed root does not invalidate unrelated, exact states. Edges
+    // are scoped to this exclusively owned, source-bound simulator.
+    work.reset = false;
+    for (const branch of branches) {
+      let node = start,
+        loaded = false;
+      const trace = [];
+      for (const event of branch) {
+        const key = JSON.stringify(event);
+        let edge = node.children.get(key);
+        if (edge) {
+          work.cacheHits++;
+          if (event.kind === "ticks") work.reusedTicks += event.count;
+          else if (edge.receipt.code !== null) work.reusedCommands++;
+          loaded = false;
+        } else {
+          if (!loaded) {
+            restore(this.#sim, node.state);
+            work.restores++;
+          }
+          const result = apply(this.#sim, event, node.state, work);
+          const target = this.#intern(result.state);
+          if (target.joined) work.stateJoins++;
+          edge = { node: target.node, receipt: result.receipt };
+          loaded = true;
+          // Separate edge budget: many histories can converge on one state.
+          if (node.retained && target.node.retained && this.#edges < this.#limit) {
+            node.children.set(key, edge);
+            this.#edges++;
+          }
+        }
+        node = edge.node;
+        outputBytes += node.state.bytes.length;
+        assert(outputBytes <= MAX_BYTES, "output state budget");
+        trace.push(copyStep({ state: node.state, receipt: edge.receipt }));
+        if (edge.receipt.refused) break;
+      }
+      results.push({
+        trace,
+        completed: trace.length === branch.length && !trace.at(-1).receipt.refused,
+      });
+    }
+    restore(this.#sim, root);
+    work.restores++;
+    return { results, work };
   }
   evaluate(rootInput, input) {
     assert(!this.#faulted, "predictor faulted");
@@ -231,6 +317,8 @@ export class ResidentDag {
       results = [];
     let outputBytes = 0;
     try {
+      if (this.#mode === "state" && this.#limit > 0)
+        return this.#evaluateState(root, branches, work);
       if (
         !this.#root ||
         this.#root.state.tick !== root.tick ||

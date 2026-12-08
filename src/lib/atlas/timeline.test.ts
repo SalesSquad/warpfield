@@ -447,3 +447,41 @@ test("product resident forecast uses the actual isolated world and preserves the
   );
   console.log("PRODUCT_FUTURES", JSON.stringify(result));
 });
+
+test("resident forecast session reuses exact roots and does not mutate live timeline", async () => {
+  const { createResidentForecastSession } = await import("./resident-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+  };
+  const forecast = await createResidentForecastSession(source);
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  const dest = a.destinations.find((d) => d.id === "barn")!;
+  const target = { id: dest.id, pos: dest.poi.pos };
+  const capture = () => ({
+    bytes: a.sim.save().slice(),
+    tick: a.sim.tickCount(),
+    hash: a.sim.hash(),
+  });
+  const root = capture();
+  const first = forecast(root, actor.id, target),
+    second = forecast(root, actor.id, target);
+  assert.deepEqual(first.alternatives, second.alternatives);
+  assert.equal(second.rootReused, true);
+  assert.equal(second.freshTicks, 0);
+  assert.equal(second.reusedTicks, 1920);
+  a.timeline.idle(120);
+  const advanced = capture();
+  const next = forecast(advanced, actor.id, target);
+  assert.equal(next.rootReused, true);
+  assert.ok(next.freshTicks < first.freshTicks);
+  assert.deepEqual(a.sim.save(), advanced.bytes);
+  assert.deepEqual(a.timeline.history(), []);
+  const returned = forecast(root, actor.id, target);
+  assert.equal(returned.freshTicks, 0);
+  assert.deepEqual(returned.alternatives, first.alternatives);
+});
