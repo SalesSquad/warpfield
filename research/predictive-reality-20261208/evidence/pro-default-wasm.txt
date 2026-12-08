@@ -1,0 +1,6 @@
+   Compiling engine-sim v0.1.0 (/private/tmp/warpfield-closure.JhKmh2/vendor/game-engine/crates/sim)
+   Compiling warp-atlas v0.1.0 (/private/tmp/warpfield-closure.JhKmh2/crates/warp-atlas)
+   Compiling engine-world-core v0.1.0 (/private/tmp/warpfield-closure.JhKmh2/vendor/game-engine/crates/world-core)
+   Compiling warp-core v0.2.0 (/private/tmp/warpfield-closure.JhKmh2/crates/warp-core)
+   Compiling warp-wasm v0.1.0 (/private/tmp/warpfield-closure.JhKmh2/crates/warp-wasm)
+    Finished `release` profile [optimized] target(s) in 1.71s
