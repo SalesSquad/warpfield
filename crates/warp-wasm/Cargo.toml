@@ -6,6 +6,7 @@ rust-version.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 [dependencies]
+sampo-math = { path = "../../vendor/sampo/crates/sampo-math" }
 warp-core = { path = "../warp-core" }
 warp-atlas = { path = "../warp-atlas" }
 

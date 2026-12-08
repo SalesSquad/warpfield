@@ -1,0 +1,7 @@
+[package]
+name = "sampo-math"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+description = "Portable validated SAMPO mathematical kernels"

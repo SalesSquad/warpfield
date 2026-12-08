@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AtlasFlight, STORE_KEY } from "./authority.ts";
+import { PlanLibrary } from "./plan-library.ts";
 import { AtlasCheckpoint } from "./checkpoint.ts";
 import { atlasPin } from "./pin.ts";
 import type { Destination, Vec3 } from "./assets.ts";
@@ -175,4 +176,51 @@ test("real WASM solution graph reopens older branches and isolates authority roo
   f.approve(again.id);
   assert.equal(complete(f).actualEnd, first.end);
   assert.equal(f.preview(routes[0]).reusedVisits, 0);
+});
+
+test("saved plan library requalifies on a fresh instance without transferring authority", async () => {
+  const original = await create();
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      data.set(k, v);
+    },
+  };
+  const library = new PlanLibrary(storage);
+  const first = original.preview(visits);
+  library.remember(first.visits);
+  const changed = visits.map((v, i) => ({ ...v, dwell: 15 + i }));
+  const warm = original.preview(changed);
+  const cold = (await create()).preview(changed);
+  assert.equal(warm.reusedVisits, 3);
+  assert.equal(warm.reusedWork, cold.work);
+  assert.deepEqual(warm.points, cold.points);
+  assert.deepEqual(warm.arrivals, cold.arrivals);
+  assert.equal(warm.end, cold.end);
+  const fresh = await create();
+  const root = fresh.pose();
+  assert.equal(fresh.warmHints(new PlanLibrary(storage).list()), 1);
+  assert.deepEqual(fresh.pose(), root);
+  assert.deepEqual(fresh.history(), []);
+  assert.throws(() => fresh.approve(first.id), /Stale approval/);
+  const p = fresh.preview(changed);
+  assert.equal(p.id, "mission-1");
+  assert.equal(p.reusedWork, cold.work);
+  assert.equal(p.end, cold.end);
+  fresh.approve(p.id);
+  assert.equal(complete(fresh).actualEnd, cold.end);
+});
+
+test("prewarm is bounded and cannot replace pending approval or running flight", async () => {
+  const f = await create();
+  const root = f.pose();
+  const routes = Array.from({ length: 6 }, (_, i) => visits.map((v) => ({ ...v, dwell: 5 + i })));
+  assert.equal(f.warmHints(routes), 4);
+  assert.deepEqual(f.pose(), root);
+  const p = f.preview(visits);
+  assert.equal(f.warmHints(routes), 0);
+  f.approve(p.id);
+  assert.equal(f.warmHints(routes), 0);
+  assert.equal(complete(f).actualEnd, p.end);
 });

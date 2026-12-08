@@ -1,0 +1,93 @@
+{
+  "schema": "warpfield.parametric-solution-intelligence/v1",
+  "base_commit": "27afbfdb2328c25aadcb2235bba3e3e9e73a45a6",
+  "base_tree": "39968e9d1e564985dabac1561f2d1845be02be13",
+  "environment": "Linux x86_64; Rust 1.100.1; Node 22.16.0; locked offline Node install",
+  "rust_workspace": {
+    "passed": 61,
+    "failed": 0,
+    "profile": "release, LTO disabled for test execution, codegen units 8"
+  },
+  "wasm_build": {
+    "passed": true,
+    "sha256": "1247e0b06c5a75fb0c8f257b1ab8acc5e5ae5f952c47be2c732ca8a7ea48aebb"
+  },
+  "node_install": {
+    "verified_unique_registry_archives": 435,
+    "installed_packages": 438,
+    "archive_sha256": "b70c8bdcb8e46161ba0b0153861da9812c20d949357dd0e5914b6e15ddbbfd46",
+    "lock_sha256": "6b383e5baf9c92c0fe52ee7ba413031de1efb907afeaa38a0e4dc8ebcdb637c8"
+  },
+  "npm_tests": {
+    "scripts_passed": 207,
+    "typescript_passed": 118,
+    "failed": 0
+  },
+  "typecheck": "pass",
+  "changed_files_eslint": "pass",
+  "changed_files_rustfmt_prettier": "pass",
+  "production_build": "pass, local configuration; no external database migration (DATABASE_URL absent)",
+  "benchmark": {
+    "cases": 80,
+    "logical": 416240,
+    "oldReused": 101502,
+    "newReused": 416240,
+    "oldFresh": 314738,
+    "newFresh": 0,
+    "medianMs": [
+      277.5243065000001,
+      70.9086754999999
+    ],
+    "timings": [
+      [
+        304.433492,
+        263.3010650000001,
+        276.1861160000001,
+        294.4306079999999,
+        299.1217959999999,
+        278.8624970000001,
+        285.81778699999995,
+        271.6130069999999,
+        268.88225599999987,
+        272.518779,
+        280.83620900000005,
+        273.26269800000046
+      ],
+      [
+        71.76451700000007,
+        70.91894599999989,
+        68.456324,
+        89.28385700000013,
+        70.89840499999991,
+        94.22190900000032,
+        73.62336800000003,
+        72.83126800000036,
+        66.76556299999993,
+        66.62274000000025,
+        69.21382300000005,
+        66.37547199999972
+      ]
+    ],
+    "oldSha": "c6fa4c9a06ebba2b47eb40a7eacc5d86668bb1d4ce8130fd60c183349177cf58",
+    "newSha": "1247e0b06c5a75fb0c8f257b1ab8acc5e5ae5f952c47be2c732ca8a7ea48aebb"
+  },
+  "benchmark_scope": "80 repeated three-destination visits with altered dwell and idle tick shifts, seed excluded; original and new authoritative results exactly equal; full replay still performed",
+  "browser_e2e": "Initial candidate browser attempt blocked by Chromium ERR_BLOCKED_BY_ADMINISTRATOR; final consolidated browser test authored but not executed. No new physical GPU or interactive-browser claim.",
+  "persistence": "Reuses merged PlanLibrary with explicit authored requests and package pin. Prewarm at most four MRU requests after authoritative replay; no old commands, approvals or claimed work imported; no first-load compute saving. No duplicate storage namespace.",
+  "strict_workspace_clippy": "existing counterfactual and world_program warnings; no changed-source diagnostic",
+  "deployment": "not attempted; no production project verified",
+  "external_sampo_genome": "not integrated",
+  "logs_sha256": {
+    "rust-workspace": "b956e7f0914d4313073718c93f13a04148cdd9154f50ceb9b062ff17d2273fec",
+    "wasm-build": "727bbc560cbd55810b921817d8f69761faae50cc8b313a1899bd96c55ff3ea24",
+    "npm-ci": "130d0cb69f81a83d33e7f2669dd8c8fd63f04d37949812c64a247c3955fb7d6b",
+    "npm-test": "fbc9009e5d242ea02895ebe159d2f89ece9d991c6acb55c390a1b998536d8b3b",
+    "typecheck": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f",
+    "production-build": "7012a075479296807192820a62e2025ac20c968ac82d35813f308de3477f9a82",
+    "eslint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clippy-existing": "a31f58dd0d600cb861c4d7dd62809e3ec66fc64745cae94ba6d0473eaa3d6e3d",
+    "browser-blocked": "d7aaa9c5925792f7c7e0b6b41f973a35c655e3f507c6af72be5628ddccb10f7a",
+    "benchmark": "35d14277bc6bf0b4456d62fa9efe517d8389fa3fda63330b84951b74f4591b71"
+  },
+  "concurrent_integration": "PR26 independently merged while working; adopted main 27afbfdb including durable PlanLibrary, preserving source and tests; no duplicate store."
+}

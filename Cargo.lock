@@ -14,6 +14,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "sampo-math"
+version = "0.1.0"
+
+[[package]]
 name = "warp-atlas"
 version = "0.1.0"
 
@@ -36,6 +40,7 @@ dependencies = [
 name = "warp-wasm"
 version = "0.1.0"
 dependencies = [
+ "sampo-math",
  "warp-atlas",
  "warp-core",
 ]
