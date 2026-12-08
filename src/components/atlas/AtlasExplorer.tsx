@@ -723,7 +723,7 @@ export function AtlasExplorer() {
                 </span>
                 {pending.reusedVisits > 0 ? (
                   <span data-testid="atlas-reused-work">
-                    {pending.reusedVisits} verified prefix stops ·{" "}
+                    {pending.reusedVisits} verified reused stops ·{" "}
                     {pending.reusedWork.toLocaleString("en-US")} candidate steps reused
                   </span>
                 ) : null}

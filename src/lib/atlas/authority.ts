@@ -30,6 +30,8 @@ const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532
 const acceptedFlightSha = (sha: unknown) =>
   sha === atlasPin.flightSha256 ||
   sha === LEGACY_FLIGHT_SHA ||
+  sha === "abce931e9e0f7164470480c95d2ca5d439595b1c08ed98ccb1efc62e2dd4014c" ||
+  sha === "73be408084d0683ba9e70afc268001c5d2bbdd6371f6005eb20591fa3b0c6f04" ||
   sha === "1247e0b06c5a75fb0c8f257b1ab8acc5e5ae5f952c47be2c732ca8a7ea48aebb" ||
   sha === "c6fa4c9a06ebba2b47eb40a7eacc5d86668bb1d4ce8130fd60c183349177cf58" ||
   sha === "02f4f0a12e0a187860d0bb78c51902a8822f2946831c576d0f50580ec8312f6e" ||

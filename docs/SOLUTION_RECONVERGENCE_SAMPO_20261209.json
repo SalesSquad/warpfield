@@ -1,0 +1,96 @@
+{
+  "schema": "warpfield.solution-reconvergence-sampo/v1",
+  "base_commit": "da4faa85510aebb7c35dd890b202c06a72ad3a8d",
+  "base_tree": "f3e5c82ce6823ac8789a2c79bcbe4e787d5f09b3",
+  "earlier_independent_v4_commit": "2e80667f51eaa5f0cd9f3ac5e4a02b6c94f2759b",
+  "sampo_upstream_commit": "1310092ced2ca17ec845d2da5885ff46aefa9f9b",
+  "integration": "Preserve main PR29 vendored source and checked radius predicates byte-for-byte; apply V4 leg reuse. No source-level SAMPO changes. Main is the benchmark comparator.",
+  "environment": "Linux x86_64 Rust 1.100.1, Node 22.16.0, lock-pinned dependencies; Mac native browser consumed Linux prebuilt output without compilation",
+  "rust_tests": 76,
+  "script_tests": 207,
+  "typescript_tests": 119,
+  "failed_tests": 0,
+  "typecheck": "pass",
+  "changed_files_lint": "pass",
+  "production_build": "pass (local config; no production DB migration)",
+  "wasm_sha256": "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb",
+  "benchmark": {
+    "cases": 80,
+    "live": 8,
+    "logical": 192390,
+    "oldReused": 0,
+    "newReused": 192390,
+    "oldFresh": 192390,
+    "newFresh": 0,
+    "medianMs": [
+      201.23387500000445,
+      73.25528099999815
+    ],
+    "timings": [
+      [
+        221.41332199999943,
+        228.3618080000001,
+        234.9248140000018,
+        196.63068999999996,
+        191.0407129999985,
+        200.1708010000075,
+        202.2969490000014,
+        196.70960599999125
+      ],
+      [
+        73.74854500000083,
+        89.92261599999938,
+        70.54266199999711,
+        75.38622399999531,
+        70.9730729999983,
+        75.1156459999911,
+        72.76201699999547,
+        71.84834300000148
+      ]
+    ],
+    "oldSha": "abce931e9e0f7164470480c95d2ca5d439595b1c08ed98ccb1efc62e2dd4014c",
+    "newSha": "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb",
+    "scope": "candidate finalization only; world/seed/initial executed segment excluded; full authority replay included"
+  },
+  "limits": "Only internally admitted legs with identical full physical origin and destination. Commands rebased and all steps checked. Existing graph memory bound 4 roots/128 edges/30000 ticks; no persisted compiled proofs, approximate physical equivalence, GENOME integration or external deployment. Saved requests still compile on reload. Benchmark excludes seed and first executed segment. No GPU kernel speedup claim.",
+  "logs_sha256": {
+    "warp-v4-sampo-rust.log": "9579777a8fd18597a0f3960551a6ca2fe6fd3bfeca130b1977cd9369620fb701",
+    "warp-v4-sampo-npm.log": "1fea42ee165fedcb17d2161ffeb564a1fbf5ee066eeb94053b008219ec2b10c4",
+    "warp-v4-sampo-typecheck.log": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f",
+    "warp-v4-sampo-build.log": "6ee1b1502f7f9ea52f579f7a66b5b053b3a78048a76f06b35339f80c50dd1774",
+    "warp-v4-sampo-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "warp-v4-sampo-wasm.log": "c2525aba724af94abc9d5c8857e382cbba53517f0a1e955ae3b0c58d3653b4c7",
+    "warp-v4-sampo-bench.json": "89e39b7a54f4d34a038fb23fce52e29493ab45a4b83f4c96ed26146314cbd26b"
+  },
+  "prebuilt_browser_archive_sha256": "f41342fd74d83134a859376ff472048f1c70b890e737017667b7f59708468286",
+  "native_browser": {
+    "verified": true,
+    "initial": "c2849eb362970dab",
+    "after": "766ae0bdf8c3156e",
+    "final": "36f3596972efa2d6",
+    "reusedStops": 2,
+    "newCandidateSteps": 0,
+    "receipts": 2,
+    "reloadVerified": true,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+    "errors": [],
+    "consoleErrors": []
+  },
+  "native_dwell_browser": {
+    "verified": true,
+    "initialDigest": "c2849eb362970dab",
+    "retainedAcrossReload": true,
+    "editedDwell": 60,
+    "adaptedTicks": 472,
+    "additionalCandidateSteps": 0,
+    "liveReceipts": 0,
+    "errors": [],
+    "consoleErrors": [],
+    "gpu": {
+      "vendor": "Google Inc. (Apple)",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)"
+    },
+    "nativeGpuRequested": true,
+    "browserSandboxRequested": true
+  }
+}

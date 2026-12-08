@@ -60,7 +60,7 @@ try {
   await page.getByRole("button", { name: "Preview expedition", exact: true }).click();
   const reuse = page.getByTestId("atlas-reused-work");
   await reuse.waitFor();
-  assert.match(await reuse.innerText(), /3 verified prefix stops/);
+  assert.match(await reuse.innerText(), /3 verified reused stops/);
   assert.match(
     await page.getByTestId("atlas-preview").innerText(),
     /0 newly simulated candidate steps/,
