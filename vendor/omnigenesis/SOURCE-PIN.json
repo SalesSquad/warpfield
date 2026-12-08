@@ -43,7 +43,9 @@
     {
       "path": "omnigenesis/runtime/src/sim/wasm.js",
       "blob": "a8904d12c5b7fe232081eb80944617bd0b60c684",
-      "modified": true
+      "modified": true,
+      "adaptedBlob": "dc09455c7fca958db10f0875c55dc7824f8dc589",
+      "adaptation": "Preverified bytes only; reject imports; explicit forecast-only component mode 4 and path counters; default original ABI unchanged."
     }
   ],
   "qualification": "Original renderer/LOD/materials/stub source retained except for a bounded Post target lifecycle fix. Warpfield only invokes grid parsing, not stub sim. Package decoder accepts preverified bytes; WASM adapter accepts preverified bytes and rejects all imports. Runtime changes are confined to the three explicitly adapted files."

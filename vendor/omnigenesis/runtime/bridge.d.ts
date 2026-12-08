@@ -31,6 +31,7 @@ export interface WorldPackage {
   nodes: unknown[];
 }
 export interface ResidentSim {
+  componentStats?(): {pathsFresh:number;pathsReused:number};
   kind: "wasm";
   tick(n: number): void;
   tickCount(): number;

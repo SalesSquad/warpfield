@@ -1,0 +1,1100 @@
+diff --git a/omnigenesis/crates/og-sim/src/component.rs b/omnigenesis/crates/og-sim/src/component.rs
+new file mode 100644
+index 0000000..c83dc60
+--- /dev/null
++++ b/omnigenesis/crates/og-sim/src/component.rs
+@@ -0,0 +1,337 @@
++//! Exact, bounded component replay for a single source-owned simulator.
++//! Only weather and the audited side-effect-free bird subset are memoized.
++//! The caller still executes commands, ecology and all other agents in order.
++use super::*;
++use std::collections::HashMap;
++
++const MAX_BIRDS: usize = 32768;
++const MAX_WEATHER: usize = 8192;
++const MAX_NEIGHBORS: usize = 64;
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum ComponentMode {
++    Broad,
++    Causal,
++    CausalPath,
++    PathOnly,
++}
++#[derive(Clone, Copy, Debug, Default)]
++pub struct ComponentStats {
++    pub weather_fresh: u64,
++    pub weather_reused: u64,
++    pub bird_fresh: u64,
++    pub bird_reused: u64,
++    pub bird_fallback: u64,
++    pub other_fresh: u64,
++    pub evictions: u64,
++}
++impl ComponentStats {
++    pub fn values(self) -> [u64; 7] {
++        [
++            self.weather_fresh,
++            self.weather_reused,
++            self.bird_fresh,
++            self.bird_reused,
++            self.bird_fallback,
++            self.other_fresh,
++            self.evictions,
++        ]
++    }
++}
++#[derive(Clone, PartialEq, Eq)]
++struct WeatherKey {
++    floats: [u32; 16],
++    state: u32,
++    forced: bool,
++    next_change: u64,
++    rng: u64,
++    period: u64,
++}
++impl WeatherKey {
++    fn new(w: &Weather, rng: u64, period: u64, e: &EnvNow, ref_y: f32) -> Self {
++        Self {
++            floats: [
++                w.cloud, w.rain, w.snow, w.fog, w.wind_dir, w.wind_mag, w.gust, w.temp_c,
++                w.wetness, w.phase[0], w.phase[1], w.phase[2], e.tod, e.season, ref_y, DT,
++            ]
++            .map(f32::to_bits),
++            state: w.state as u32,
++            forced: w.forced,
++            next_change: w.next_change,
++            rng,
++            period,
++        }
++    }
++}
++#[derive(Clone, PartialEq, Eq)]
++struct BirdKey {
++    own: [u32; 12],
++    rng: u64,
++    act: u32,
++    goal: u32,
++    flock: [u32; 3],
++    ground: u32,
++    bounds: [u32; 4],
++    startled: bool,
++    neighbors: Vec<[u32; 7]>,
++}
++fn bits(v: V3) -> [u32; 3] {
++    [v.x.to_bits(), v.y.to_bits(), v.z.to_bits()]
++}
++impl BirdKey {
++    fn new(
++        sim: &Sim,
++        a: &Agent,
++        pos: &[(u32, AKind, V3, bool)],
++        vels: &[V3],
++        mode: ComponentMode,
++    ) -> Option<Self> {
++        // Exclude perch arrival/selection, which reads current POIs/plants,
++        // and malformed numeric inputs. These use the unchanged dense body.
++        if !a.pos.finite()
++            || !a.vel.finite()
++            || !a.timer.is_finite()
++            || !a.gait.anim.is_finite()
++            || (a.act == Act::Fly && (a.goal == Goal::Perch || a.timer - DT <= 0.0))
++        {
++            return None;
++        }
++        let mut key = Self {
++            own: [
++                a.pos.x,
++                a.pos.y,
++                a.pos.z,
++                a.vel.x,
++                a.vel.y,
++                a.vel.z,
++                a.yaw,
++                a.speed,
++                a.timer,
++                a.gait.anim,
++                a.target.x,
++                a.target.z,
++            ]
++            .map(f32::to_bits),
++            rng: a.rng,
++            act: a.act as u32,
++            goal: a.goal as u32,
++            flock: [0; 3],
++            ground: 0,
++            bounds: [0; 4],
++            startled: false,
++            neighbors: Vec::new(),
++        };
++        if a.act != Act::Fly {
++            for &(id, k, p, _) in pos {
++                if id == 0 || !(k == AKind::Villager || k == AKind::Fox) {
++                    continue;
++                }
++                let near = (p - a.pos).len_xz() < 2.5 && (p.y - a.pos.y).abs() < 4.0;
++                key.startled |= near;
++                if mode == ComponentMode::Broad {
++                    if key.neighbors.len() == MAX_NEIGHBORS {
++                        return None;
++                    }
++                    let q = bits(p);
++                    key.neighbors.push([id, q[0], q[1], q[2], 0, 0, 0]);
++                }
++            }
++        } else {
++            key.flock = bits(sim.st.flock);
++            key.ground = sim.grid.height_at(a.pos.x, a.pos.z).to_bits();
++            key.bounds = [
++                sim.grid.min_x(),
++                sim.grid.max_x(),
++                sim.grid.min_z(),
++                sim.grid.max_z(),
++            ]
++            .map(f32::to_bits);
++            for (i, &(id, k, p, fly)) in pos.iter().enumerate() {
++                if id == 0 || id == a.id || k != AKind::Bird || !fly {
++                    continue;
++                }
++                // Source separation l<1 is a subset of alignment l<6.
++                // Keep original order and exact f32 predicate (no approximate radius).
++                if mode != ComponentMode::Broad && !((a.pos - p).len() < 6.0) {
++                    continue;
++                }
++                if key.neighbors.len() == MAX_NEIGHBORS {
++                    return None;
++                }
++                let q = bits(p);
++                let v = bits(vels[i]);
++                key.neighbors.push([id, q[0], q[1], q[2], v[0], v[1], v[2]]);
++            }
++        }
++        Some(key)
++    }
++}
++#[derive(Clone, Copy)]
++struct BirdOutput {
++    pos: V3,
++    vel: V3,
++    yaw: f32,
++    speed: f32,
++    act: Act,
++    goal: Goal,
++    timer: f32,
++    rng: u64,
++    anim: f32,
++}
++impl BirdOutput {
++    fn capture(a: &Agent) -> Self {
++        Self {
++            pos: a.pos,
++            vel: a.vel,
++            yaw: a.yaw,
++            speed: a.speed,
++            act: a.act,
++            goal: a.goal,
++            timer: a.timer,
++            rng: a.rng,
++            anim: a.gait.anim,
++        }
++    }
++    fn apply(self, a: &mut Agent) {
++        a.pos = self.pos;
++        a.vel = self.vel;
++        a.yaw = self.yaw;
++        a.speed = self.speed;
++        a.act = self.act;
++        a.goal = self.goal;
++        a.timer = self.timer;
++        a.rng = self.rng;
++        a.gait.anim = self.anim;
++    }
++}
++struct BirdEntry {
++    key: BirdKey,
++    output: BirdOutput,
++    end_height: Option<u32>,
++}
++pub struct ComponentMemo {
++    mode: ComponentMode,
++    birds: HashMap<(u64, u32), BirdEntry>,
++    weather: HashMap<u64, (WeatherKey, Weather, u64)>,
++    stats: ComponentStats,
++}
++impl ComponentMemo {
++    pub fn new(mode: ComponentMode) -> Self {
++        Self {
++            mode,
++            birds: HashMap::new(),
++            weather: HashMap::new(),
++            stats: ComponentStats::default(),
++        }
++    }
++    pub(super) fn path_enabled(&self) -> bool {
++        matches!(
++            self.mode,
++            ComponentMode::CausalPath | ComponentMode::PathOnly
++        )
++    }
++    pub fn stats(&self) -> ComponentStats {
++        self.stats
++    }
++    pub fn reset_stats(&mut self) {
++        self.stats = ComponentStats::default();
++    }
++    pub fn entries(&self) -> (usize, usize) {
++        (self.birds.len(), self.weather.len())
++    }
++    pub(super) fn other(&mut self) {
++        self.stats.other_fresh += 1;
++    }
++    pub(super) fn weather(&mut self, sim: &mut Sim, e: &EnvNow, ref_y: f32, period: u64) {
++        if self.mode == ComponentMode::PathOnly {
++            let mut rng = sim.st.rng;
++            sim.st
++                .weather
++                .step(sim.st.tick, e.tod, e.season, ref_y, DT, period, &mut rng);
++            sim.st.rng = rng;
++            self.stats.weather_fresh += 1;
++            return;
++        }
++        let key = WeatherKey::new(&sim.st.weather, sim.st.rng, period, e, ref_y);
++        let tick = sim.st.tick;
++        if let Some((old, output, rng)) = self.weather.get(&tick) {
++            if *old == key {
++                sim.st.weather = output.clone();
++                sim.st.rng = *rng;
++                self.stats.weather_reused += 1;
++                return;
++            }
++        }
++        let mut rng = sim.st.rng;
++        sim.st
++            .weather
++            .step(tick, e.tod, e.season, ref_y, DT, period, &mut rng);
++        sim.st.rng = rng;
++        self.stats.weather_fresh += 1;
++        if self.weather.len() >= MAX_WEATHER && !self.weather.contains_key(&tick) {
++            self.stats.evictions += self.weather.len() as u64;
++            self.weather.clear();
++        }
++        self.weather
++            .insert(tick, (key, sim.st.weather.clone(), rng));
++    }
++    pub(super) fn bird(
++        &mut self,
++        sim: &mut Sim,
++        a: &mut Agent,
++        pos: &[(u32, AKind, V3, bool)],
++        vels: &[V3],
++    ) {
++        if self.mode == ComponentMode::PathOnly {
++            self.stats.bird_fresh += 1;
++            sim.bird(a, pos, vels);
++            return;
++        }
++        let Some(key) = BirdKey::new(sim, a, pos, vels, self.mode) else {
++            self.stats.bird_fallback += 1;
++            self.stats.bird_fresh += 1;
++            sim.bird(a, pos, vels);
++            return;
++        };
++        let slot = (sim.st.tick, a.id);
++        if let Some(entry) = self.birds.get(&slot) {
++            if entry.key == key
++                && entry.end_height.is_none_or(|h| {
++                    sim.grid
++                        .height_at(entry.output.pos.x, entry.output.pos.z)
++                        .to_bits()
++                        == h
++                })
++            {
++                entry.output.apply(a);
++                self.stats.bird_reused += 1;
++                return;
++            }
++        }
++        let flying = a.act == Act::Fly;
++        sim.bird(a, pos, vels);
++        self.stats.bird_fresh += 1;
++        if !a.pos.finite() || !a.vel.finite() {
++            return;
++        }
++        let output = BirdOutput::capture(a);
++        // Flying non-perch body reads ground at its input and clamped output
++        // x/z. Recheck the second read against current mutable grid on hits.
++        let end_height = if flying {
++            Some(sim.grid.height_at(a.pos.x, a.pos.z).to_bits())
++        } else {
++            None
++        };
++        if self.birds.len() >= MAX_BIRDS && !self.birds.contains_key(&slot) {
++            self.stats.evictions += self.birds.len() as u64;
++            self.birds.clear();
++        }
++        self.birds.insert(
++            slot,
++            BirdEntry {
++                key,
++                output,
++                end_height,
++            },
++        );
++    }
++}
+diff --git a/omnigenesis/crates/og-sim/src/ffi.rs b/omnigenesis/crates/og-sim/src/ffi.rs
+index c7849a0..1f6be59 100644
+--- a/omnigenesis/crates/og-sim/src/ffi.rs
++++ b/omnigenesis/crates/og-sim/src/ffi.rs
+@@ -1,7 +1,7 @@
+ //! C-ABI exports for wasm32 (no wasm-bindgen). One simulation instance per module.
+ //! Also compiled natively (cdylib) so the same entry points can be tested on the host.
+ 
+-use crate::sim::Sim;
++use crate::sim::{ComponentMemo, ComponentMode, Sim};
+ use crate::snapshot::snapshot_json;
+ use crate::world::{synth_world, Grid, WorldMeta};
+ use std::cell::RefCell;
+@@ -9,9 +9,10 @@ use std::cell::RefCell;
+ struct Inst {
+     sim: Option<Sim>,
+     out: Vec<u8>,
++    memo: Option<ComponentMemo>,
+ }
+ thread_local! {
+-    static INST: RefCell<Inst> = const { RefCell::new(Inst { sim: None, out: Vec::new() }) };
++    static INST: RefCell<Inst> = const { RefCell::new(Inst { sim: None, out: Vec::new(),memo:None }) };
+ }
+ 
+ fn pack(v: &[u8]) -> u64 {
+@@ -45,24 +46,44 @@ pub unsafe extern "C" fn og_free(ptr: *mut u8, len: u32) {
+ /// # Safety
+ /// Pointers must be valid for the given lengths.
+ #[no_mangle]
+-pub unsafe extern "C" fn og_create(grid_ptr: *const u8, grid_len: u32, world_ptr: *const u8, world_len: u32, seed: u64) -> i32 {
++pub unsafe extern "C" fn og_create(
++    grid_ptr: *const u8,
++    grid_len: u32,
++    world_ptr: *const u8,
++    world_len: u32,
++    seed: u64,
++) -> i32 {
+     let (g, m) = if grid_len == 0 {
+         synth_world(seed)
+     } else {
+-        let Ok(g) = Grid::parse(slice(grid_ptr, grid_len)) else { return -1 };
+-        let Ok(m) = WorldMeta::parse(slice(world_ptr, world_len)) else { return -2 };
++        let Ok(g) = Grid::parse(slice(grid_ptr, grid_len)) else {
++            return -1;
++        };
++        let Ok(m) = WorldMeta::parse(slice(world_ptr, world_len)) else {
++            return -2;
++        };
+         (g, m)
+     };
+     let sim = Sim::new(g, m, seed);
+-    INST.with(|i| i.borrow_mut().sim = Some(sim));
++    INST.with(|i| {
++        let mut i = i.borrow_mut();
++        i.sim = Some(sim);
++        i.memo = None;
++    });
+     0
+ }
+ #[no_mangle]
+ pub extern "C" fn og_tick(n: u32) {
+     INST.with(|i| {
+-        if let Some(s) = i.borrow_mut().sim.as_mut() {
++        let mut inst = i.borrow_mut();
++        let Inst { sim, memo, .. } = &mut *inst;
++        if let Some(s) = sim.as_mut() {
+             for _ in 0..n {
+-                s.step();
++                if let Some(m) = memo.as_mut() {
++                    s.step_with_components(m)
++                } else {
++                    s.step()
++                }
+             }
+         }
+     })
+@@ -72,7 +93,9 @@ pub extern "C" fn og_tick(n: u32) {
+ #[no_mangle]
+ pub unsafe extern "C" fn og_command(ptr: *const u8, len: u32) -> i32 {
+     let b = slice(ptr, len);
+-    let Ok(s) = std::str::from_utf8(b) else { return -1 };
++    let Ok(s) = std::str::from_utf8(b) else {
++        return -1;
++    };
+     INST.with(|i| match i.borrow_mut().sim.as_mut() {
+         Some(sim) => sim.command(s),
+         None => -9,
+@@ -117,3 +140,55 @@ pub extern "C" fn og_hash() -> u64 {
+ pub extern "C" fn og_tick_count() -> u64 {
+     INST.with(|i| i.borrow().sim.as_ref().map_or(0, |s| s.st.tick))
+ }
++
++// Opt-in research ABI; default mode zero preserves original authority.
++#[no_mangle]
++pub extern "C" fn og_component_mode(mode: u32) -> i32 {
++    INST.with(|i| {
++        let mut i = i.borrow_mut();
++        if i.sim.is_none() {
++            return -9;
++        }
++        if mode > 4 {
++            return -1;
++        }
++        i.sim.as_mut().unwrap().scratch.set_memo(false);
++        i.memo = match mode {
++            0 => None,
++            1 => Some(ComponentMemo::new(ComponentMode::Broad)),
++            2 => Some(ComponentMemo::new(ComponentMode::Causal)),
++            3 => Some(ComponentMemo::new(ComponentMode::CausalPath)),
++            4 => Some(ComponentMemo::new(ComponentMode::PathOnly)),
++            _ => return -1,
++        };
++        0
++    })
++}
++#[no_mangle]
++pub extern "C" fn og_component_stat(index: u32) -> u64 {
++    INST.with(|i| {
++        let i = i.borrow();
++        if index < 7 {
++            return i
++                .memo
++                .as_ref()
++                .and_then(|m| m.stats().values().get(index as usize).copied())
++                .unwrap_or(0);
++        }
++        let p = i
++            .sim
++            .as_ref()
++            .map(|s| s.scratch.memo_stats())
++            .unwrap_or_default();
++        [
++            p.fresh,
++            p.reused,
++            p.cells_checked,
++            p.invalidated,
++            p.evictions,
++        ]
++        .get((index - 7) as usize)
++        .copied()
++        .unwrap_or(0)
++    })
++}
+diff --git a/omnigenesis/crates/og-sim/src/path.rs b/omnigenesis/crates/og-sim/src/path.rs
+index ede97db..250d017 100644
+--- a/omnigenesis/crates/og-sim/src/path.rs
++++ b/omnigenesis/crates/og-sim/src/path.rs
+@@ -5,7 +5,7 @@
+ use crate::math::*;
+ use crate::world::Grid;
+ use std::cmp::Reverse;
+-use std::collections::BinaryHeap;
++use std::collections::{BinaryHeap, HashMap};
+ 
+ #[derive(Default)]
+ pub struct PathScratch {
+@@ -16,8 +16,104 @@ pub struct PathScratch {
+     gen: u32,
+     heap: BinaryHeap<Reverse<(u32, u32)>>,
+     pub expansions: u64,
++    memo: Option<PathMemo>,
+ }
+ 
++const MAX_RECORDS: usize = 256;
++const MAX_CELLS: usize = 32768;
++const MAX_PAYLOAD: usize = 16 * 1024 * 1024;
++#[derive(Clone, Copy, Debug, Default)]
++pub struct PathMemoStats {
++    pub fresh: u64,
++    pub reused: u64,
++    pub cells_checked: u64,
++    pub invalidated: u64,
++    pub evictions: u64,
++}
++#[derive(Clone, Copy, Debug)]
++struct Bounds {
++    min_x: i32,
++    min_z: i32,
++    max_x: i32,
++    max_z: i32,
++}
++impl Bounds {
++    fn new() -> Self {
++        Self {
++            min_x: i32::MAX,
++            min_z: i32::MAX,
++            max_x: i32::MIN,
++            max_z: i32::MIN,
++        }
++    }
++    fn add(&mut self, grid: &Grid, x: i32, z: i32, r: i32) {
++        let max = grid.n as i32 - 1;
++        self.min_x = self.min_x.min(x.saturating_sub(r).clamp(0, max));
++        self.min_z = self.min_z.min(z.saturating_sub(r).clamp(0, max));
++        self.max_x = self.max_x.max(x.saturating_add(r).clamp(0, max));
++        self.max_z = self.max_z.max(z.saturating_add(r).clamp(0, max));
++    }
++    fn cells(self) -> usize {
++        if self.min_x > self.max_x || self.min_z > self.max_z {
++            return 0;
++        }
++        (self.max_x - self.min_x + 1) as usize * (self.max_z - self.min_z + 1) as usize
++    }
++    fn values(self, g: &Grid) -> impl Iterator<Item = u64> + '_ {
++        (self.min_z..=self.max_z).flat_map(move |z| {
++            (self.min_x..=self.max_x).map(move |x| {
++                let i = g.idx(x, z);
++                u64::from(g.height[i].to_bits())
++                    | (u64::from(g.walk[i]) << 32)
++                    | (u64::from(g.water[i]) << 40)
++            })
++        })
++    }
++}
++#[derive(Default)]
++struct PathMemo {
++    entries: HashMap<[u32; 9], PathRecord>,
++    stats: PathMemoStats,
++    payload: usize,
++}
++struct PathRecord {
++    bounds: Bounds,
++    values: Vec<u64>,
++    result: Option<Vec<V3>>,
++    expansions: u64,
++}
++impl PathScratch {
++    pub fn set_memo(&mut self, enabled: bool) {
++        if enabled {
++            if self.memo.is_none() {
++                self.memo = Some(PathMemo::default())
++            }
++        } else {
++            self.memo = None;
++        }
++    }
++    pub fn memo_stats(&self) -> PathMemoStats {
++        self.memo
++            .as_ref()
++            .map_or(PathMemoStats::default(), |m| m.stats)
++    }
++}
++fn record(bounds: &mut Option<Bounds>, grid: &Grid, x: i32, z: i32, r: i32) {
++    if let Some(b) = bounds.as_mut() {
++        b.add(grid, x, z, r);
++    }
++}
++fn record_height(bounds: &mut Option<Bounds>, grid: &Grid, x: f32, z: f32) {
++    if bounds.is_none() {
++        return;
++    }
++    // Use the identical interpolation-cell calculation as Grid::height_at.
++    // The four actual read cells (including clamped boundary cells).
++    let ix = ((x - grid.origin_x) / grid.cell - 0.5).floor() as i32;
++    let iz = ((z - grid.origin_z) / grid.cell - 0.5).floor() as i32;
++    record(bounds, grid, ix, iz, 0);
++    record(bounds, grid, ix.saturating_add(1), iz.saturating_add(1), 0);
++}
+ pub const MAX_EXPANSIONS: u32 = 120_000;
+ /// Largest height difference between neighbouring cells that a walker may step across.
+ pub const MAX_STEP: f32 = 0.45;
+@@ -35,7 +131,90 @@ fn step_cost(grid: &Grid, a: usize, b: usize, diag: bool, wetness: f32) -> u32 {
+ 
+ /// Plans from world (sx,sz) to (gx,gz). Returns smoothed waypoints (excluding the start, including
+ /// the goal) with y on the walk surface, or None if unreachable within the expansion budget.
+-pub fn find_path(grid: &Grid, s: &mut PathScratch, sx: f32, sz: f32, gx: f32, gz: f32, wetness: f32) -> Option<Vec<V3>> {
++pub fn find_path(
++    grid: &Grid,
++    s: &mut PathScratch,
++    sx: f32,
++    sz: f32,
++    gx: f32,
++    gz: f32,
++    wetness: f32,
++) -> Option<Vec<V3>> {
++    // A cached result is valid only when all conservatively recorded cells
++    // are bit-identical. Grid header and query coordinates are exact keys.
++    let values = [
++        sx,
++        sz,
++        gx,
++        gz,
++        wetness,
++        grid.origin_x,
++        grid.origin_z,
++        grid.cell,
++    ];
++    if s.memo.is_none()
++        || !values.iter().all(|v| v.is_finite() && v.abs() <= 1e6)
++        || grid.n < 4
++        || grid.n > 4096
++    {
++        return find_path_inner(grid, s, sx, sz, gx, gz, wetness, &mut None);
++    }
++    let key: [u32; 9] = std::array::from_fn(|i| if i == 8 { grid.n } else { values[i].to_bits() });
++    let mut memo = s.memo.take().unwrap();
++    if let Some(r) = memo.entries.get(&key) {
++        memo.stats.cells_checked += r.values.len() as u64;
++        if r.bounds.values(grid).eq(r.values.iter().copied()) {
++            memo.stats.reused += 1;
++            s.expansions += r.expansions;
++            let out = r.result.clone();
++            s.memo = Some(memo);
++            return out;
++        }
++        memo.stats.invalidated += 1;
++    }
++    let mut bounds = Some(Bounds::new());
++    let before = s.expansions;
++    let out = find_path_inner(grid, s, sx, sz, gx, gz, wetness, &mut bounds);
++    memo.stats.fresh += 1;
++    let b = bounds.unwrap();
++    let path_bytes = out.as_ref().map_or(0, |p| p.len() * 12);
++    if b.cells() > 0 && b.cells() <= MAX_CELLS && path_bytes <= MAX_PAYLOAD {
++        let v: Vec<_> = b.values(grid).collect();
++        let bytes = v.len() * 8 + path_bytes;
++        if let Some(old) = memo.entries.remove(&key) {
++            memo.payload -= old.values.len() * 8 + old.result.as_ref().map_or(0, |p| p.len() * 12);
++        }
++        if memo.entries.len() >= MAX_RECORDS || memo.payload + bytes > MAX_PAYLOAD {
++            memo.stats.evictions += memo.entries.len() as u64;
++            memo.entries.clear();
++            memo.payload = 0;
++        }
++        if bytes <= MAX_PAYLOAD {
++            memo.entries.insert(
++                key,
++                PathRecord {
++                    bounds: b,
++                    values: v,
++                    result: out.clone(),
++                    expansions: s.expansions - before,
++                },
++            );
++            memo.payload += bytes;
++        }
++    }
++    s.memo = Some(memo);
++    out
++}
++fn find_path_inner(
++    grid: &Grid,
++    s: &mut PathScratch,
++    sx: f32,
++    sz: f32,
++    gx: f32,
++    gz: f32,
++    wetness: f32,
++    bounds: &mut Option<Bounds>,
++) -> Option<Vec<V3>> {
+     let nn = (grid.n * grid.n) as usize;
+     if s.g.len() != nn {
+         s.g = vec![0; nn];
+@@ -52,6 +231,9 @@ pub fn find_path(grid: &Grid, s: &mut PathScratch, sx: f32, sz: f32, gx: f32, gz
+     }
+     let gen = s.gen;
+     let (mut sxi, mut szi) = grid.cell_of(sx, sz);
++    let (gx0, gz0) = grid.cell_of(gx, gz);
++    record(bounds, grid, sxi, szi, 4);
++    record(bounds, grid, gx0, gz0, 8);
+     if !grid.walkable_cell(sxi, szi) {
+         let (x, z) = grid.nearest_walkable(sx, sz, 4)?;
+         let c = grid.cell_of(x, z);
+@@ -92,8 +274,18 @@ pub fn find_path(grid: &Grid, s: &mut PathScratch, sx: f32, sz: f32, gx: f32, gz
+             break;
+         }
+         let (cx, cz) = ((cur as i32) % n, (cur as i32) / n);
++        record(bounds, grid, cx, cz, 1);
+         let gc = s.g[cur];
+-        for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)] {
++        for (dx, dz) in [
++            (1, 0),
++            (-1, 0),
++            (0, 1),
++            (0, -1),
++            (1, 1),
++            (-1, 1),
++            (1, -1),
++            (-1, -1),
++        ] {
+             let (nx, nz) = (cx + dx, cz + dz);
+             if !grid.walkable_cell(nx, nz) {
+                 continue;
+@@ -130,7 +322,10 @@ pub fn find_path(grid: &Grid, s: &mut PathScratch, sx: f32, sz: f32, gx: f32, gz
+         c = s.parent[c] as usize;
+     }
+     cells.reverse();
+-    let mut pts: Vec<(f32, f32)> = cells.iter().map(|&i| grid.center((i as i32) % n, (i as i32) / n)).collect();
++    let mut pts: Vec<(f32, f32)> = cells
++        .iter()
++        .map(|&i| grid.center((i as i32) % n, (i as i32) / n))
++        .collect();
+     if let Some(last) = pts.last_mut() {
+         if (gx2 - last.0).abs() < grid.cell && (gz2 - last.1).abs() < grid.cell {
+             *last = (gx2, gz2);
+@@ -145,12 +340,13 @@ pub fn find_path(grid: &Grid, s: &mut PathScratch, sx: f32, sz: f32, gx: f32, gz
+         let lim = (i + 48).min(pts.len());
+         let mut j = i + 1;
+         while j < lim {
+-            if line_clear(grid, anchor.0, anchor.1, pts[j].0, pts[j].1) {
++            if line_clear_inner(grid, anchor.0, anchor.1, pts[j].0, pts[j].1, bounds) {
+                 best = j;
+             }
+             j += 1;
+         }
+         let p = pts[best];
++        record_height(bounds, grid, p.0, p.1);
+         out.push(v3(p.0, grid.height_at(p.0, p.1), p.1));
+         anchor = p;
+         i = best + 1;
+@@ -161,6 +357,20 @@ pub fn find_path(grid: &Grid, s: &mut PathScratch, sx: f32, sz: f32, gx: f32, gz
+ /// True if every sample along the segment (0.5 cell spacing) is walkable and dry
+ /// (wet cells are only allowed if an end point is already wet).
+ pub fn line_clear(grid: &Grid, ax: f32, az: f32, bx: f32, bz: f32) -> bool {
++    line_clear_inner(grid, ax, az, bx, bz, &mut None)
++}
++fn line_clear_inner(
++    grid: &Grid,
++    ax: f32,
++    az: f32,
++    bx: f32,
++    bz: f32,
++    bounds: &mut Option<Bounds>,
++) -> bool {
++    let (ax0, az0) = grid.cell_of(ax, az);
++    let (bx0, bz0) = grid.cell_of(bx, bz);
++    record(bounds, grid, ax0, az0, 0);
++    record(bounds, grid, bx0, bz0, 0);
+     let dx = bx - ax;
+     let dz = bz - az;
+     let len = (dx * dx + dz * dz).sqrt();
+@@ -180,15 +390,30 @@ pub fn line_clear(grid: &Grid, ax: f32, az: f32, bx: f32, bz: f32) -> bool {
+         let (ex, ez) = grid.cell_of(bx, bz);
+         let sx: i32 = if dx > 0.0 { 1 } else { -1 };
+         let sz: i32 = if dz > 0.0 { 1 } else { -1 };
+-        let inv = |d: f32| if d.abs() > 1e-9 { 1.0 / d.abs() } else { f32::MAX };
++        let inv = |d: f32| {
++            if d.abs() > 1e-9 {
++                1.0 / d.abs()
++            } else {
++                f32::MAX
++            }
++        };
+         let cx0 = grid.origin_x + (ix as f32 + if dx > 0.0 { 1.0 } else { 0.0 }) * grid.cell;
+         let cz0 = grid.origin_z + (iz as f32 + if dz > 0.0 { 1.0 } else { 0.0 }) * grid.cell;
+-        let mut tmx = if dx.abs() > 1e-9 { (cx0 - ax).abs() * inv(dx) } else { f32::MAX };
+-        let mut tmz = if dz.abs() > 1e-9 { (cz0 - az).abs() * inv(dz) } else { f32::MAX };
++        let mut tmx = if dx.abs() > 1e-9 {
++            (cx0 - ax).abs() * inv(dx)
++        } else {
++            f32::MAX
++        };
++        let mut tmz = if dz.abs() > 1e-9 {
++            (cz0 - az).abs() * inv(dz)
++        } else {
++            f32::MAX
++        };
+         let tdx = grid.cell * inv(dx);
+         let tdz = grid.cell * inv(dz);
+         let mut guard = 0;
+         loop {
++            record(bounds, grid, ix, iz, 1);
+             if !grid.walkable_cell(ix, iz) {
+                 return false;
+             }
+@@ -217,17 +442,20 @@ pub fn line_clear(grid: &Grid, ax: f32, az: f32, bx: f32, bz: f32) -> bool {
+             }
+         }
+     }
++    record_height(bounds, grid, ax, az);
+     let mut prev_h = grid.height_at(ax, az);
+     for k in 0..=steps {
+         let t = k as f32 / steps as f32;
+         let x = ax + dx * t;
+         let z = az + dz * t;
++        record_height(bounds, grid, x, z);
+         let h = grid.height_at(x, z);
+         if (h - prev_h).abs() > 0.2 {
+             return false;
+         }
+         prev_h = h;
+         let (ix, iz) = grid.cell_of(x, z);
++        record(bounds, grid, ix, iz, 0);
+         if !grid.walkable_cell(ix, iz) {
+             return false;
+         }
+@@ -242,3 +470,63 @@ pub fn line_clear(grid: &Grid, ax: f32, az: f32, bx: f32, bz: f32) -> bool {
+     }
+     true
+ }
++
++#[cfg(test)]
++mod memo_tests {
++    use super::*;
++    fn grid() -> Grid {
++        let n = 64;
++        Grid {
++            n,
++            origin_x: 0.,
++            origin_z: 0.,
++            cell: 1.,
++            height: vec![0.; (n * n) as usize],
++            walk: vec![32; (n * n) as usize],
++            water: vec![0; (n * n) as usize],
++            region: vec![0; (n * n) as usize],
++        }
++    }
++    #[test]
++    fn exact_footprint_invalidation() {
++        let mut g = grid();
++        let mut s = PathScratch::default();
++        s.set_memo(true);
++        let mut dense = PathScratch::default();
++        let query = |g: &Grid, s: &mut PathScratch| find_path(g, s, 5.5, 5.5, 12.5, 5.5, 0.2);
++        let p = query(&g, &mut s);
++        assert_eq!(p, query(&g, &mut dense));
++        assert!(p.is_some());
++        let far = g.idx(63, 63);
++        g.height[far] = 8.;
++        assert_eq!(p, query(&g, &mut s));
++        assert_eq!(s.memo_stats().reused, 1);
++        let near = g.idx(8, 5);
++        g.walk[near] = 0;
++        let changed = query(&g, &mut s);
++        assert_eq!(changed, query(&g, &mut dense));
++        assert_eq!(s.memo_stats().invalidated, 1);
++        g.walk[near] = 32;
++        assert_eq!(query(&g, &mut s), query(&g, &mut dense));
++        assert_eq!(s.memo_stats().invalidated, 2);
++        assert!(s.expansions >= dense.expansions);
++    }
++    #[test]
++    fn negative_search_is_invalidated_by_new_walkable_cells() {
++        let mut g = grid();
++        g.walk.fill(0);
++        let mut s = PathScratch::default();
++        s.set_memo(true);
++        assert!(find_path(&g, &mut s, 5.5, 5.5, 12.5, 5.5, 0.2).is_none());
++        assert!(find_path(&g, &mut s, 5.5, 5.5, 12.5, 5.5, 0.2).is_none());
++        assert_eq!(s.memo_stats().reused, 1);
++        g.walk.fill(32);
++        let a = find_path(&g, &mut s, 5.5, 5.5, 12.5, 5.5, 0.2);
++        assert!(a.is_some());
++        assert_eq!(
++            a,
++            find_path(&g, &mut PathScratch::default(), 5.5, 5.5, 12.5, 5.5, 0.2)
++        );
++        assert_eq!(s.memo_stats().invalidated, 1);
++    }
++}
+diff --git a/omnigenesis/crates/og-sim/src/sim.rs b/omnigenesis/crates/og-sim/src/sim.rs
+index 8edd3a2..fcf6d9e 100644
+--- a/omnigenesis/crates/og-sim/src/sim.rs
++++ b/omnigenesis/crates/og-sim/src/sim.rs
+@@ -7,6 +7,9 @@ use crate::path::{find_path, PathScratch};
+ use crate::puppet::{self, Gait};
+ use crate::world::{Grid, PoiKind, WorldMeta};
+ use serde_json::Value;
++#[path="component.rs"]
++mod component;
++pub use component::{ComponentMemo,ComponentMode,ComponentStats};
+ 
+ pub const DT: f32 = 1.0 / 30.0;
+ /// Default day length: 900 s of sim time (27,000 ticks). Rates that are "per day" (needs, stock
+@@ -739,7 +742,10 @@ impl Sim {
+     }
+ 
+     // ------------------------------------------------------------------ tick
+-    pub fn step(&mut self) {
++    pub fn step(&mut self) {self.step_impl(None)}
++    pub fn step_with_components(&mut self,memo:&mut ComponentMemo){self.step_impl(Some(memo))}
++    fn step_impl(&mut self,mut memo:Option<&mut ComponentMemo>) {
++        self.scratch.set_memo(memo.as_ref().is_some_and(|m|m.path_enabled()));
+         let pend = std::mem::take(&mut self.st.pending);
+         for c in &pend {
+             self.journal.push(JEntry { tick: self.st.tick, cmd: c.clone() });
+@@ -747,10 +753,12 @@ impl Sim {
+         }
+         let e = self.env_now();
+         let ref_y = self.village_y();
+-        let mut r = self.st.rng;
+         let period = (self.st.tcfg.day_ticks / 6).max(1) as u64;
+-        self.st.weather.step(self.st.tick, e.tod, e.season, ref_y, DT, period, &mut r);
+-        self.st.rng = r;
++        if let Some(m)=memo.as_deref_mut(){m.weather(self,&e,ref_y,period);}else{
++            let mut r = self.st.rng;
++            self.st.weather.step(self.st.tick, e.tod, e.season, ref_y, DT, period, &mut r);
++            self.st.rng = r;
++        }
+         if self.st.tick % 30 == 0 {
+             self.ecology(&e);
+         }
+@@ -765,10 +773,11 @@ impl Sim {
+         let vels: Vec<V3> = self.st.agents.iter().map(|a| a.vel).collect();
+         for i in 0..self.st.agents.len() {
+             let mut a = std::mem::take(&mut self.st.agents[i]);
++            if a.kind!=AKind::Bird{if let Some(m)=memo.as_deref_mut(){m.other();}}
+             match a.kind {
+                 AKind::Villager => self.villager(&mut a, i, &e, &positions),
+                 AKind::Fox => self.fox(&mut a, &e, &positions),
+-                AKind::Bird => self.bird(&mut a, &positions, &vels),
++                AKind::Bird => if let Some(m)=memo.as_deref_mut(){m.bird(self,&mut a,&positions,&vels)}else{self.bird(&mut a,&positions,&vels)},
+                 AKind::Bot => self.bot(&mut a, &positions),
+             }
+             if !a.pos.finite() {
+diff --git a/omnigenesis/crates/og-sim/tests/component_replay.rs b/omnigenesis/crates/og-sim/tests/component_replay.rs
+new file mode 100644
+index 0000000..10ea34f
+--- /dev/null
++++ b/omnigenesis/crates/og-sim/tests/component_replay.rs
+@@ -0,0 +1,146 @@
++use og_sim::math::v3;
++use og_sim::sim::{AKind, Act, ComponentMemo, ComponentMode, Goal, Sim};
++use og_sim::world::{synth_world, Grid, WorldMeta};
++fn new(seed: u64) -> Sim {
++    let (g, m) = synth_world(seed);
++    Sim::new(g, m, seed)
++}
++fn actual() -> Option<Sim> {
++    let root = std::env::var("WARP_ATLAS_ASSETS").ok()?;
++    let g = Grid::parse(&std::fs::read(format!("{root}/grid.bin")).unwrap()).unwrap();
++    let m = WorldMeta::parse(&std::fs::read(format!("{root}/world.json")).unwrap()).unwrap();
++    Some(Sim::new(g, m, 20261201))
++}
++fn run(mut a: Sim) {
++    let root = a.save();
++    let mut broad = ComponentMemo::new(ComponentMode::Broad);
++    let mut local = ComponentMemo::new(ComponentMode::Causal);
++    let mut b = Sim::new(a.base.clone(), a.meta.clone(), a.st.seed);
++    let mut c = Sim::new(a.base.clone(), a.meta.clone(), a.st.seed);
++    let mut path = Sim::new(a.base.clone(), a.meta.clone(), a.st.seed);
++    let mut only = Sim::new(a.base.clone(), a.meta.clone(), a.st.seed);
++    let mut pm = ComponentMemo::new(ComponentMode::CausalPath);
++    let mut om = ComponentMemo::new(ComponentMode::PathOnly);
++    let mut total = 0;
++    for branch in 0..8 {
++        for s in [&mut a, &mut b, &mut c, &mut path, &mut only] {
++            assert_eq!(s.restore(&root), 0);
++        }
++        for tick in 0..720 {
++            let cmd = match tick {
++                20 => Some(format!(
++                    r#"{{"cmd":"call","agent":3,"x":{},"z":10}}"#,
++                    branch * 3 - 9
++                )),
++                40 if branch % 3 == 0 => Some(r#"{"cmd":"set_weather","kind":"rain"}"#.into()),
++                90 if branch % 2 == 0 => {
++                    Some(r#"{"cmd":"plant","kind":"pine","x":-8,"z":20}"#.into())
++                }
++                180 if branch % 2 == 1 => {
++                    Some(r#"{"cmd":"spawn","kind":"bird","x":-10,"z":20}"#.into())
++                }
++                260 => Some(r#"{"cmd":"build","kind":"bridge","x":20,"z":0}"#.into()),
++                450 if branch % 2 == 0 => Some(r#"{"cmd":"set_time","tod":0.8}"#.into()),
++                600 => Some(r#"{"cmd":"set_weather","kind":"auto"}"#.into()),
++                _ => None,
++            };
++            if let Some(cmd) = cmd {
++                let rc = a.command(&cmd);
++                assert_eq!(rc, b.command(&cmd));
++                assert_eq!(rc, c.command(&cmd));
++                assert_eq!(rc, path.command(&cmd));
++                assert_eq!(rc, only.command(&cmd));
++            }
++            a.step();
++            b.step_with_components(&mut broad);
++            c.step_with_components(&mut local);
++            assert!(
++                a.save() == b.save(),
++                "broad branch {branch} tick {tick}: {:x} != {:x}",
++                a.hash(),
++                b.hash()
++            );
++            assert!(
++                a.save() == c.save(),
++                "causal branch {branch} tick {tick}: {:x} != {:x}",
++                a.hash(),
++                c.hash()
++            );
++            path.step_with_components(&mut pm);
++            only.step_with_components(&mut om);
++            assert!(a.save() == path.save(), "path branch {branch} tick {tick}");
++            assert!(
++                a.save() == only.save(),
++                "path-only branch {branch} tick {tick}"
++            );
++            total += 4;
++        }
++    }
++    assert!(
++        local.stats().bird_reused > 0
++            && local.stats().weather_reused > 0
++            && local.stats().bird_fallback > 0
++    );
++    assert!(path.scratch.memo_stats().reused > 0 && only.scratch.memo_stats().reused > 0);
++    println!(
++        "PATH_REPLAY path={:?} path_only={:?}",
++        path.scratch.memo_stats(),
++        only.scratch.memo_stats()
++    );
++    println!(
++        "COMPONENT_NATIVE exact={total} broad={:?} causal={:?}",
++        broad.stats(),
++        local.stats()
++    );
++}
++#[test]
++fn synthetic_branch_replay() {
++    run(new(20261201))
++}
++#[test]
++fn actual_atlas_branch_replay() {
++    run(actual().expect("WARP_ATLAS_ASSETS required"))
++}
++#[test]
++fn exact_bird_dependency_changes() {
++    let mut a = new(23);
++    // Isolate a bird at a fixed point. Its input is identical across two roots;
++    // a moved distant villager is irrelevant, but a nearby one changes startle.
++    let i =
++        a.st.agents
++            .iter()
++            .position(|v| v.kind == AKind::Bird)
++            .unwrap();
++    let j =
++        a.st.agents
++            .iter()
++            .position(|v| v.kind == AKind::Villager)
++            .unwrap();
++    a.st.agents[i].act = Act::Idle;
++    a.st.agents[i].goal = Goal::None;
++    a.st.agents[i].timer = 20.0;
++    a.st.agents[i].pos = v3(-40., 8., -40.);
++    for v in
++        a.st.agents
++            .iter_mut()
++            .filter(|v| v.kind == AKind::Villager || v.kind == AKind::Fox)
++    {
++        v.pos = v3(40., 8., 40.);
++    }
++    let root = a.save();
++    let mut b = Sim::new(a.base.clone(), a.meta.clone(), a.st.seed);
++    let mut m = ComponentMemo::new(ComponentMode::Causal);
++    for p in [v3(40., 8., 40.), v3(35., 8., 35.), v3(-40., 8., -40.)] {
++        assert_eq!(a.restore(&root), 0);
++        assert_eq!(b.restore(&root), 0);
++        a.st.agents[j].pos = p;
++        b.st.agents[j].pos = p;
++        a.step();
++        b.step_with_components(&mut m);
++        assert_eq!(a.save(), b.save());
++        if p.x < 0.0 {
++            assert_eq!(b.st.agents[i].act, Act::Fly);
++        }
++    }
++    assert!(m.stats().bird_reused > 0);
++}

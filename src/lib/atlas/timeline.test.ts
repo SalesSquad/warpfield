@@ -487,3 +487,46 @@ test("resident forecast session reuses exact roots and does not mutate live time
   assert.equal(returned.freshTicks, 0);
   assert.deepEqual(returned.alternatives, first.alternatives);
 });
+
+test("component path forecast uses candidate only for prediction and matches original replay", async () => {
+  const { createResidentForecastSession } = await import("./resident-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+  };
+  const candidate = {
+    ...source,
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const old = await createResidentForecastSession(source),
+    fresh = await createResidentForecastSession(candidate);
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  let reused = 0;
+  for (const tick of [0, 7, 113]) {
+    a.timeline.idle(tick);
+    const root = { bytes: a.sim.save().slice(), tick: a.sim.tickCount(), hash: a.sim.hash() };
+    for (const dest of a.destinations.slice(0, 3)) {
+      const target = { id: dest.id, pos: dest.poi.pos },
+        baseline = old(root, actor.id, target),
+        optimized = fresh(root, actor.id, target);
+      assert.deepEqual(optimized.alternatives, baseline.alternatives);
+      assert.equal(optimized.predictionEngine, "component-path");
+      assert.equal(baseline.predictionEngine, "original");
+      reused += optimized.pathsReused;
+      assert.deepEqual(a.sim.save(), root.bytes);
+      assert.deepEqual(a.timeline.history(), []);
+    }
+  }
+  assert.ok(reused > 0);
+  const corrupt = { ...candidate, componentBytes: candidate.componentBytes.slice(0) };
+  new Uint8Array(corrupt.componentBytes)[0] ^= 1;
+  await assert.rejects(createResidentForecastSession(corrupt), /source binding/);
+  console.log(
+    "COMPONENT_PRODUCT",
+    JSON.stringify({ requests: 9, alternatives: 36, reusedPaths: reused }),
+  );
+});

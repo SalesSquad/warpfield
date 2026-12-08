@@ -31,6 +31,7 @@ export type ResidentSource = {
   grid: Uint8Array;
   seed: number;
   expected: { wasm: string; grid: string; world: string };
+  componentMode?: 0 | 4;
 };
 export type ResidentResult = { trace: ResidentStep[]; completed: boolean };
 export type VerificationWork = {
@@ -64,6 +65,7 @@ export class ResidentDag {
       grid: Uint8Array;
       seed: number;
       expected: { wasm: string; grid: string; world: string };
+      componentMode?: 0 | 4;
     },
     limit?: number,
     byteLimit?: number,
@@ -73,6 +75,7 @@ export class ResidentDag {
     root: ResidentRoot,
     branches: ResidentEvent[][],
   ): { results: { trace: ResidentStep[]; completed: boolean }[]; work: ResidentWork };
+  get componentStats(): { pathsFresh: number; pathsReused: number };
   genesis(): ResidentRoot;
   clear(): void;
   get size(): { nodes: number; bytes: number; faulted: boolean };

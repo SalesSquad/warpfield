@@ -1,0 +1,313 @@
+{
+  "schema": "warpfield.component-causal-wasm/v1",
+  "baselineSha256": "75548b81ff79fbefe17a899cb29ea0bb1e6efd6728ae45d8e3c44b4905d2e53e",
+  "candidateSha256": "54d9ba8927a270c343490d713e59466b089b72fbb925a8b4f235e196f4d67d00",
+  "gridSha256": "48d02adfcf364dbf6fb8d1f3cded4370c8b01b01c3752d1871c38e9bb1eec6c8",
+  "worldSha256": "78208d4754582ba4b70ca55a1a81b96757dd9cb65f573033e740eec84ee10e50",
+  "results": [
+    {
+      "name": "mixed",
+      "branches": 8,
+      "ticks": 720,
+      "extra": 0,
+      "exactHashes": 17280,
+      "exactSaves": 600,
+      "exactBytes": 6550857,
+      "work": {
+        "original": {
+          "weatherFresh": 0,
+          "weatherReused": 0,
+          "birdFresh": 0,
+          "birdReused": 0,
+          "birdFallback": 0,
+          "otherFresh": 0,
+          "evictions": 0
+        },
+        "dense": {
+          "weatherFresh": 0,
+          "weatherReused": 0,
+          "birdFresh": 0,
+          "birdReused": 0,
+          "birdFallback": 0,
+          "otherFresh": 0,
+          "evictions": 0
+        },
+        "broad": {
+          "weatherFresh": 5380,
+          "weatherReused": 380,
+          "birdFresh": 25955,
+          "birdReused": 10765,
+          "birdFallback": 6704,
+          "otherFresh": 69120,
+          "evictions": 0
+        },
+        "causal": {
+          "weatherFresh": 5380,
+          "weatherReused": 380,
+          "birdFresh": 12300,
+          "birdReused": 24420,
+          "birdFallback": 6704,
+          "otherFresh": 69120,
+          "evictions": 0
+        }
+      },
+      "timing": {
+        "original": [
+          213.48733399999992,
+          133.76554199999964,
+          137.61366700000008,
+          133.67404100000022,
+          161.2010419999997,
+          211.26350000000002,
+          150.20799999999963,
+          224.75874999999996
+        ],
+        "dense": [
+          210.8222920000003,
+          172.6840000000002,
+          151.9028330000001,
+          135.0640830000002,
+          166.70766700000058,
+          144.10558300000048,
+          194.3694999999998,
+          215.81333300000006
+        ],
+        "broad": [
+          199.2952919999998,
+          168.32841700000017,
+          163.762792,
+          196.9521249999998,
+          171.35908300000028,
+          162.94245799999953,
+          160.68533399999978,
+          239.14241700000002
+        ],
+        "causal": [
+          177.22066700000005,
+          149.9761669999998,
+          144.25575000000026,
+          145.0214579999997,
+          152.8302079999994,
+          184.95962500000041,
+          162.87087499999961,
+          200.77695799999947
+        ]
+      },
+      "medianMs": {
+        "original": 155.70452099999966,
+        "dense": 169.6958335000004,
+        "broad": 169.84375000000023,
+        "causal": 157.8505414999995
+      },
+      "peakWasmMemoryBytes": {
+        "original": 7536640,
+        "dense": 7536640,
+        "broad": 10878976,
+        "causal": 10485760
+      }
+    },
+    {
+      "name": "calls",
+      "branches": 16,
+      "ticks": 480,
+      "extra": 0,
+      "exactHashes": 23040,
+      "exactSaves": 816,
+      "exactBytes": 8563935,
+      "work": {
+        "original": {
+          "weatherFresh": 0,
+          "weatherReused": 0,
+          "birdFresh": 0,
+          "birdReused": 0,
+          "birdFallback": 0,
+          "otherFresh": 0,
+          "evictions": 0
+        },
+        "dense": {
+          "weatherFresh": 0,
+          "weatherReused": 0,
+          "birdFresh": 0,
+          "birdReused": 0,
+          "birdFallback": 0,
+          "otherFresh": 0,
+          "evictions": 0
+        },
+        "broad": {
+          "weatherFresh": 480,
+          "weatherReused": 7200,
+          "birdFresh": 8302,
+          "birdReused": 37778,
+          "birdFallback": 1056,
+          "otherFresh": 92160,
+          "evictions": 0
+        },
+        "causal": {
+          "weatherFresh": 480,
+          "weatherReused": 7200,
+          "birdFresh": 3870,
+          "birdReused": 42210,
+          "birdFallback": 1056,
+          "otherFresh": 92160,
+          "evictions": 0
+        }
+      },
+      "timing": {
+        "original": [
+          177.76479199999994,
+          267.9495000000006,
+          247.06670799999847,
+          228.34354200000053,
+          287.02633400000013,
+          285.62895800000115,
+          297.8897910000014,
+          298.85933300000033
+        ],
+        "dense": [
+          229.13466599999992,
+          273.99233300000014,
+          234.85924999999952,
+          278.29295900000034,
+          311.14170899999954,
+          264.41141700000117,
+          329.393250000001,
+          277.16483399999925
+        ],
+        "broad": [
+          335.64958300000035,
+          308.53000000000065,
+          242.15187499999956,
+          301.85675000000083,
+          315.1449159999993,
+          245.34687499999927,
+          320.8521670000009,
+          320.1383339999993
+        ],
+        "causal": [
+          328.1174580000006,
+          340.2709999999988,
+          293.7425829999993,
+          189.66141699999935,
+          274.1571249999997,
+          348.8090000000011,
+          301.3341249999976,
+          333.94012499999735
+        ]
+      },
+      "medianMs": {
+        "original": 276.7892290000009,
+        "dense": 275.5785834999997,
+        "broad": 311.83745799999997,
+        "causal": 314.7257914999991
+      },
+      "peakWasmMemoryBytes": {
+        "original": 7536640,
+        "dense": 7536640,
+        "broad": 9240576,
+        "causal": 8847360
+      }
+    },
+    {
+      "name": "bird-fleet",
+      "branches": 8,
+      "ticks": 480,
+      "extra": 48,
+      "exactHashes": 11520,
+      "exactSaves": 408,
+      "exactBytes": 13819113,
+      "work": {
+        "original": {
+          "weatherFresh": 0,
+          "weatherReused": 0,
+          "birdFresh": 0,
+          "birdReused": 0,
+          "birdFallback": 0,
+          "otherFresh": 0,
+          "evictions": 0
+        },
+        "dense": {
+          "weatherFresh": 0,
+          "weatherReused": 0,
+          "birdFresh": 0,
+          "birdReused": 0,
+          "birdFallback": 0,
+          "otherFresh": 0,
+          "evictions": 0
+        },
+        "broad": {
+          "weatherFresh": 481,
+          "weatherReused": 3360,
+          "birdFresh": 115620,
+          "birdReused": 91794,
+          "birdFallback": 10208,
+          "otherFresh": 46092,
+          "evictions": 0
+        },
+        "causal": {
+          "weatherFresh": 481,
+          "weatherReused": 3360,
+          "birdFresh": 52593,
+          "birdReused": 154821,
+          "birdFallback": 10208,
+          "otherFresh": 46092,
+          "evictions": 0
+        }
+      },
+      "timing": {
+        "original": [
+          151.40091699999903,
+          165.67641599999843,
+          140.29091700000208,
+          161.03183300000092,
+          156.69487500000105,
+          136.9439999999995,
+          103.76379199999792,
+          125.7646670000031
+        ],
+        "dense": [
+          140.28087499999674,
+          152.7254580000008,
+          179.89287499999773,
+          132.17150000000038,
+          152.83145800000057,
+          143.03395799999998,
+          84.16908400000102,
+          125.31408300000112
+        ],
+        "broad": [
+          382.92429099999936,
+          366.7906249999978,
+          355.86533300000156,
+          390.8297080000011,
+          303.56295800000225,
+          340.9057090000024,
+          343.1154999999999,
+          269.52829199999906
+        ],
+        "causal": [
+          286.91183300000193,
+          279.6800829999993,
+          254.0680829999983,
+          251.8678749999999,
+          204.36937500000204,
+          234.70479200000045,
+          169.52449999999953,
+          193.289041
+        ]
+      },
+      "medianMs": {
+        "original": 145.84591700000055,
+        "dense": 141.65741649999836,
+        "broad": 349.4904165000007,
+        "causal": 243.28633350000018
+      },
+      "peakWasmMemoryBytes": {
+        "original": 7536640,
+        "dense": 7536640,
+        "broad": 47513600,
+        "causal": 20250624
+      }
+    }
+  ],
+  "scope": "Original pinned actual Atlas WASM vs candidate dense, broad dependency and local causal modes. Synthetic branch commands; full hash every tick and exact full save at cadence and endpoints. Timing includes branch restores, command parsing, tick and save; excludes factory/compilation."
+}

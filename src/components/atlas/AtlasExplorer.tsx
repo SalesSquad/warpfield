@@ -717,6 +717,9 @@ export function AtlasExplorer() {
                     ))}
                     <small>
                       Exact replay verified · {forecast.reusedTicks} shared ticks reused
+                      {forecast.predictionEngine === "component-path"
+                        ? ` · ${forecast.pathsReused} path searches reused`
+                        : ""}
                       {forecast.rootReused ? " · exact prior state reused" : ""}
                       {forecast.verificationReusedTicks > 0
                         ? ` · ${forecast.verificationReusedTicks} previously verified ticks`

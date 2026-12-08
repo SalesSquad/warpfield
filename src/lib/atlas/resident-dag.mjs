@@ -187,12 +187,13 @@ export class ResidentDag {
   // must supply expected hashes from trusted pinned metadata, not arbitrary
   // self-reported identities. No cache is shared across factory calls.
   static async create(
-    { wasm, worldText, grid, seed, expected },
+    { wasm, worldText, grid, seed, expected, componentMode = 0 },
     limit = MAX_NODES,
     byteLimit = MAX_BYTES,
     mode = "prefix",
   ) {
     assert(mode === "prefix" || mode === "state", "cache mode");
+    assert(componentMode === 0 || componentMode === 4, "component mode");
     assert(bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES), "cache budget");
     assert(
       wasm instanceof Uint8Array &&
@@ -215,7 +216,7 @@ export class ResidentDag {
     assert(world.seed === seed, "seed binding");
     const sim = await createWasmSim(
       { world, worldText, gridBytes: grid.slice().buffer },
-      { verifiedBytes: wasm.slice().buffer, seed },
+      { verifiedBytes: wasm.slice().buffer, seed, componentMode },
     );
     return new ResidentDag(OWNER, sim, limit, byteLimit, mode);
   }
@@ -224,8 +225,12 @@ export class ResidentDag {
       bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES),
       "verification budget",
     );
+    assert(!source.componentMode, "verifier requires original execution");
     const owned = await ResidentDag.create(source, 0);
     return new ResidentReplayVerifier(OWNER, owned.#sim, limit, byteLimit);
+  }
+  get componentStats() {
+    return this.#sim.componentStats?.() ?? { pathsFresh: 0, pathsReused: 0 };
   }
   get size() {
     return { nodes: this.#nodes, bytes: this.#bytes, faulted: this.#faulted };
