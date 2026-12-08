@@ -1,6 +1,7 @@
 """Source-bound frozen-encoder learning compiler. Research candidates only."""
 import argparse,base64,copy,hashlib,json,math,random,subprocess,time
 from pathlib import Path
+from dataclasses import dataclass
 import numpy as np
 from corpus import AXES,HOLD,STYLES,STYLE_HOLD,features,nav_state,F
 from fleet_worker import load,data,forward
@@ -29,6 +30,24 @@ def fingerprint(arrays):
         a=np.ascontiguousarray(a)
         h.update(str(a.shape).encode()+b"|"+a.dtype.str.encode()+b"|"+a.tobytes())
     return h.hexdigest()
+@dataclass(frozen=True,slots=True)
+class BoundFeatures:
+    """Immutable bytes; hash once, never trust mutable caller arrays."""
+    shape: tuple
+    payload: bytes
+    digest: str
+    @classmethod
+    def from_array(cls,x):
+        if x.ndim!=2 or x.shape[1]!=F or x.dtype!=np.float32 or not np.isfinite(x).all():
+            raise ValueError("invalid input")
+        raw=np.ascontiguousarray(x).tobytes()
+        return cls(x.shape,raw,sha(str(x.shape).encode()+b"|"+raw))
+    def __post_init__(self):
+        if not isinstance(self.payload,bytes) or not isinstance(self.shape,tuple) or len(self.shape)!=2 or self.shape[1]!=F or self.shape[0]<0 or len(self.payload)!=4*self.shape[0]*F or self.digest!=sha(str(self.shape).encode()+b"|"+self.payload):
+            raise ValueError("invalid bound features")
+        if not np.isfinite(self.array()).all():raise ValueError("nonfinite bound features")
+    def array(self):return np.frombuffer(self.payload,dtype=np.float32).reshape(self.shape)
+
 class ActivationCache:
     """Bounded single-scope cache; identities bind source, exact arrays and input."""
     def __init__(self,source,scope,max_bytes=16*1024*1024):
@@ -36,14 +55,15 @@ class ActivationCache:
         self.source=source;self.scope=scope;self.max_bytes=max_bytes
         self.entries={};self.bytes=0;self.hits=0;self.misses=0;self.rows_computed=0;self.rows_reused=0
     def encode(self,p,x):
-        if x.ndim!=2 or x.shape[1]!=F or x.dtype!=np.float32 or not np.isfinite(x).all():raise ValueError("invalid input")
+        bound=x if isinstance(x,BoundFeatures) else BoundFeatures.from_array(x)
+        x=bound.array()
         if any(not np.isfinite(p[k]).all() for k in ENCODER):raise ValueError("invalid encoder")
-        key=(self.source,self.scope,fingerprint([p[k] for k in ENCODER]),fingerprint([x]))
+        key=(self.source,self.scope,fingerprint([p[k] for k in ENCODER]),bound.digest)
         if key in self.entries:
             self.hits+=1;self.rows_reused+=len(x);return self.entries[key]
         h=np.maximum(np.maximum(x@p["e1.weight"].T+p["e1.bias"],0)@p["e2.weight"].T+p["e2.bias"],0)
         if not np.isfinite(h).all():raise ValueError("invalid activation")
-        h.setflags(write=False)
+        h=np.frombuffer(h.tobytes(),dtype=h.dtype).reshape(h.shape)
         self.misses+=1;self.rows_computed+=len(x)
         if h.nbytes<=self.max_bytes:
             while self.bytes+h.nbytes>self.max_bytes:
@@ -126,7 +146,8 @@ def main():
     pools=[[a+b for a,b in zip(old,new)] for old,new in zip([*AXES,STYLES],[*HOLD,STYLE_HOLD])]
     pair_x,pair_y,pair_axis=paired(2048,TRAIN_SEED+1,pools,["Fly {}","Please {}","Lennä {}"])
     x=np.concatenate((training[0][train_mask],pair_x));y=np.concatenate((training[1][train_mask],pair_y))
-    h=cache.encode(p0,x)
+    bound=BoundFeatures.from_array(x)
+    h=cache.encode(p0,bound)
     val,val_hash=data(2048,TRAIN_SEED+2,"train")
     vm=val[4]>0;vh=cache.encode(p0,val[0][vm])
     vx,vy,va=paired(768,TRAIN_SEED+3,DEV,["Request: {}","Could you {}?","Pyyntö: {}"])
@@ -138,7 +159,7 @@ def main():
         for rate in (.003,.01,.03):
             start=time.perf_counter()
             # This lookup must remain valid despite changes to action weights.
-            hh=cache.encode(p0,x)
+            hh=cache.encode(p0,bound)
             w,b,count=train(hh,y,p0,rate,mode,TRAIN_SEED+4)
             raw,serving=export(artifact,p0,w,b)
             q,qb=serving["action.weight"],serving["action.bias"]
