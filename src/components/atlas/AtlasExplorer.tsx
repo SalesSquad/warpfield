@@ -716,7 +716,11 @@ export function AtlasExplorer() {
                       </span>
                     ))}
                     <small>
-                      Exact uncached replay matched · {forecast.reusedTicks} shared ticks reused
+                      Exact replay verified · {forecast.reusedTicks} shared ticks reused
+                      {forecast.rootReused ? " · exact prior state reused" : ""}
+                      {forecast.verificationReusedTicks > 0
+                        ? ` · ${forecast.verificationReusedTicks} previously verified ticks`
+                        : ""}
                     </small>
                   </div>
                 ) : null}

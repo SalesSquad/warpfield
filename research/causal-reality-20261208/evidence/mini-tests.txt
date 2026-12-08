@@ -1,0 +1,12 @@
+✔ causal graph joins independently reached states, retaining exact per-edge receipts (299.739292ms)
+✔ same tick and different pending command cannot hit another state's edge (149.495ms)
+✔ unknown actor, cache limits, clear, output mutation and invalid input fail closed (230.578417ms)
+✔ independent exact-edge verifier caches only source-confirmed transitions and rejects forged receipts (536.811875ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1404.320875
