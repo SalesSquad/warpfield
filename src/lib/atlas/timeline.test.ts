@@ -204,6 +204,8 @@ test("corrupt resident identity rejects the whole virtual survey before commands
           }
         : s;
     },
+    save: () => a.sim.save(),
+    restore: (bytes) => a.sim.restore(bytes),
     command: (obj) => {
       commands++;
       return a.sim.command(obj);
@@ -240,4 +242,57 @@ test("corrupt resident identity rejects the whole virtual survey before commands
   assert.equal(accepted.length, 3);
   assert.equal(commands, 3);
   assert.equal(new Set(accepted.map((v) => v.task.agent)).size, 3);
+});
+
+test("rejected second native ground command rolls back state, journal and task list", async () => {
+  const a = await drive(31);
+  // Replay the actual resident authority into a wrapper that injects one rejection.
+  const b = await setup();
+  b.flight.restore(a.flight.serialize());
+  let commands = 0;
+  let reject = true;
+  const shim: Sim = {
+    tick: (n) => b.sim.tick(n),
+    tickCount: () => b.sim.tickCount(),
+    hash: () => b.sim.hash(),
+    snapshot: () => b.sim.snapshot(),
+    save: () => b.sim.save(),
+    restore: (bytes) => b.sim.restore(bytes),
+    command: (obj) => {
+      commands++;
+      // Simulate even a mutating failure from the underlying command path.
+      const result = b.sim.command(obj);
+      return reject && commands === 2 ? { ok: false, code: -1 } : result;
+    },
+  };
+  const timeline = new ResidentTimeline(shim, b.destinations);
+  timeline.restore(a.timeline.serialize(), b.flight.history());
+  const before = timeline.serialize();
+  assert.throws(() => timeline.dispatchSurvey(a.receipt), /Resident call rejected/);
+  assert.equal(commands, 2);
+  assert.deepEqual(timeline.serialize(), before);
+  assert.deepEqual(timeline.history(), []);
+  reject = false;
+  const accepted = timeline.dispatchSurvey(a.receipt);
+  assert.equal(accepted.length, 3);
+  assert.equal(commands, 5);
+  const control = a.timeline.dispatchSurvey(a.receipt);
+  assert.deepEqual(accepted, control);
+  assert.deepEqual(timeline.serialize(), a.timeline.serialize());
+});
+
+test("resident flight tick budget rejects overrun before any authority mutation", async () => {
+  const a = await setup();
+  const p = a.flight.preview(visits);
+  assert.throws(() => a.timeline.startFlight({ ...p, id: "invalid" }), /budget/);
+  a.timeline.startFlight(p);
+  for (let remain = p.ticks; remain > 0; ) {
+    const n = Math.min(120, remain);
+    a.timeline.flightTicks(n);
+    remain -= n;
+  }
+  const tick = a.timeline.tick, hash = a.timeline.hash;
+  assert.throws(() => a.timeline.flightTicks(1), /invalid accepted tick count/);
+  assert.equal(a.timeline.tick, tick);
+  assert.equal(a.timeline.hash, hash);
 });
