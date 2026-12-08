@@ -8,7 +8,24 @@ const MAX_BRANCHES = 128,
 const MAX_NODES = 1024,
   MAX_BYTES = 64 * 1024 * 1024;
 const OWNER = Symbol("exclusive resident instance");
-const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+// Exact comparison, not a hash. Word lanes preserve all byte bits, and
+// DataView supports arbitrary byte offsets. The final partial word is explicit.
+export function equalStateBytes(a, b) {
+  if (a.byteLength !== b.byteLength) return false;
+  const n = a.byteLength;
+  if (a === b) return true;
+  let i = 0;
+  if (n >= 16) {
+    const av = new DataView(a.buffer, a.byteOffset, n),
+      bv = new DataView(b.buffer, b.byteOffset, n);
+    for (; i + 4 <= n; i += 4) if (av.getUint32(i, true) !== bv.getUint32(i, true)) return false;
+  }
+  for (; i < n; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+const eq = equalStateBytes;
+const sameState = (a, b) =>
+  a === b || Boolean(a && b && a.tick === b.tick && a.hash === b.hash && eq(a.bytes, b.bytes));
 const sha = async (b) =>
   Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", b)), (x) =>
     x.toString(16).padStart(2, "0"),
@@ -53,10 +70,12 @@ function checkpoint(sim) {
   const tick = sim.tickCount(),
     hash = sim.hash();
   assert(bounded(tick, 0, MAX_TICK) && /^[0-9a-f]{16}$/.test(hash), "invalid checkpoint identity");
-  return { bytes: bytes.slice(), tick, hash };
+  // save() in our exclusively owned WASM adapter already returns a detached copy.
+  return { bytes, tick, hash };
 }
 function restore(sim, state) {
-  assert(sim.restore(state.bytes.slice()), "restore rejected");
+  // The adapter copies the input into WASM memory synchronously.
+  assert(sim.restore(state.bytes), "restore rejected");
   const observed = checkpoint(sim);
   assert(
     observed.tick === state.tick && observed.hash === state.hash && eq(observed.bytes, state.bytes),
@@ -166,6 +185,7 @@ const counts = () => ({
 export class ResidentDag {
   #sim;
   #genesis;
+  #loaded;
   #root = null;
   #nodes = 0;
   #bytes = 0;
@@ -175,10 +195,12 @@ export class ResidentDag {
   #mode;
   #states = new Map();
   #edges = 0;
+  #saturated = false;
   constructor(token, sim, limit, byteLimit, mode) {
     assert(token === OWNER, "exclusive runtime required");
     this.#sim = sim;
     this.#genesis = checkpoint(sim);
+    this.#loaded = this.#genesis;
     this.#limit = limit;
     this.#byteLimit = byteLimit;
     this.#mode = mode;
@@ -245,6 +267,21 @@ export class ResidentDag {
     this.#bytes = 0;
     this.#states.clear();
     this.#edges = 0;
+    this.#saturated = false;
+  }
+  #load(state, work) {
+    if (sameState(this.#loaded, state)) return;
+    this.#loaded = null;
+    restore(this.#sim, state);
+    this.#loaded = state;
+    work.restores++;
+  }
+  #advance(event, parent, work) {
+    this.#load(parent, work);
+    this.#loaded = null;
+    const result = apply(this.#sim, event, parent, work);
+    this.#loaded = result.state;
+    return result;
   }
   // The source hash is only a bucket index, never an equality proof.
   #lookup(state) {
@@ -263,7 +300,7 @@ export class ResidentDag {
       node.retained = true;
       this.#nodes++;
       this.#bytes += state.bytes.length;
-    }
+    } else this.#saturated = true;
     return { node, joined: false };
   }
   #evaluateState(root, branches, work) {
@@ -272,16 +309,13 @@ export class ResidentDag {
     let start = this.#lookup(root);
     work.rootReused = Boolean(start);
     if (!start) {
-      restore(this.#sim, root);
-      work.restores++;
+      this.#load(root, work);
       start = this.#intern(root).node;
     }
     // A changed root does not invalidate unrelated, exact states. Edges
     // are scoped to this exclusively owned, source-bound simulator.
-    work.reset = false;
     for (const branch of branches) {
-      let node = start,
-        loaded = false;
+      let node = start;
       const trace = [];
       for (const event of branch) {
         const key = JSON.stringify(event);
@@ -290,22 +324,16 @@ export class ResidentDag {
           work.cacheHits++;
           if (event.kind === "ticks") work.reusedTicks += event.count;
           else if (edge.receipt.code !== null) work.reusedCommands++;
-          loaded = false;
         } else {
-          if (!loaded) {
-            restore(this.#sim, node.state);
-            work.restores++;
-          }
-          const result = apply(this.#sim, event, node.state, work);
+          const result = this.#advance(event, node.state, work);
           const target = this.#intern(result.state);
           if (target.joined) work.stateJoins++;
           edge = { node: target.node, receipt: result.receipt };
-          loaded = true;
           // Separate edge budget: many histories can converge on one state.
           if (node.retained && target.node.retained && this.#edges < this.#limit) {
             node.children.set(key, edge);
             this.#edges++;
-          }
+          } else this.#saturated = true;
         }
         node = edge.node;
         outputBytes += node.state.bytes.length;
@@ -318,8 +346,7 @@ export class ResidentDag {
         completed: trace.length === branch.length && !trace.at(-1).receipt.refused,
       });
     }
-    restore(this.#sim, root);
-    work.restores++;
+    this.#load(root, work);
     return { results, work };
   }
   evaluate(rootInput, input) {
@@ -330,16 +357,22 @@ export class ResidentDag {
       results = [];
     let outputBytes = 0;
     try {
-      if (this.#mode === "state" && this.#limit > 0)
+      if (this.#mode === "state" && this.#limit > 0) {
+        // Reclaim a saturated session at a request boundary, never while a
+        // result is being built. Old receipts are not needed for correctness.
+        if (this.#saturated) {
+          this.clear();
+          work.reset = true;
+        }
         return this.#evaluateState(root, branches, work);
+      }
       if (
         !this.#root ||
         this.#root.state.tick !== root.tick ||
         this.#root.state.hash !== root.hash ||
         !eq(this.#root.state.bytes, root.bytes)
       ) {
-        restore(this.#sim, root);
-        work.restores++;
+        this.#load(root, work);
         this.clear();
         this.#root = makeNode(root);
         this.#nodes = 0;
@@ -348,7 +381,6 @@ export class ResidentDag {
       }
       for (const branch of branches) {
         let node = this.#root,
-          loaded = false,
           cachable = true;
         const trace = [];
         for (const event of branch) {
@@ -358,15 +390,9 @@ export class ResidentDag {
             work.cacheHits++;
             if (event.kind === "ticks") work.reusedTicks += event.count;
             else if (next.receipt.code !== null) work.reusedCommands++;
-            loaded = false;
           } else {
-            if (!loaded) {
-              restore(this.#sim, node.state);
-              work.restores++;
-            }
-            const r = apply(this.#sim, event, node.state, work);
+            const r = this.#advance(event, node.state, work);
             next = makeNode(r.state, r.receipt);
-            loaded = true;
             if (
               cachable &&
               this.#nodes < this.#limit &&
@@ -390,11 +416,11 @@ export class ResidentDag {
       }
       // The private runtime is restored to the exact supplied root. Returned
       // state bytes are copies, so caller mutation cannot poison the cache.
-      restore(this.#sim, root);
-      work.restores++;
+      this.#load(root, work);
       return { results, work };
     } catch (e) {
       this.clear();
+      this.#loaded = null;
       this.#faulted = true;
       throw e;
     }
@@ -405,23 +431,34 @@ export class ResidentDag {
 // enter this bounded private store. No trust in a candidate hash alone.
 export class ResidentReplayVerifier {
   #sim;
+  #loaded;
   #limit;
   #byteLimit;
   #records = new Map();
+  #saturated = false;
   #count = 0;
   #bytes = 0;
   #faulted = false;
   constructor(token, sim, limit, byteLimit) {
     assert(token === OWNER, "exclusive verifier required");
     this.#sim = sim;
+    this.#loaded = checkpoint(sim);
     this.#limit = limit;
     this.#byteLimit = byteLimit;
+  }
+  #load(state, work) {
+    if (sameState(this.#loaded, state)) return;
+    this.#loaded = null;
+    restore(this.#sim, state);
+    this.#loaded = state;
+    work.restores++;
   }
   get size() {
     return { records: this.#count, bytes: this.#bytes, faulted: this.#faulted };
   }
   clear() {
     this.#records.clear();
+    this.#saturated = false;
     this.#count = 0;
     this.#bytes = 0;
   }
@@ -494,8 +531,9 @@ export class ResidentReplayVerifier {
         Array.isArray(results) && results.length === branches.length,
         "Forecast branch mismatch",
       );
-      restore(this.#sim, root);
-      work.restores++;
+      // Saturated stores must admit new source-confirmed transitions later.
+      if (this.#limit > 0 && this.#saturated) this.clear();
+      this.#load(root, work);
       let outputBytes = 0;
       for (let i = 0; i < branches.length; i++) {
         const branch = branches[i],
@@ -509,7 +547,6 @@ export class ResidentReplayVerifier {
           "Forecast trace mismatch",
         );
         let parent = root,
-          loaded = false,
           refused = false;
         for (let j = 0; j < branch.length; j++) {
           assert(!refused && j < result.trace.length, "Forecast trace truncated");
@@ -537,15 +574,12 @@ export class ResidentReplayVerifier {
             work.reusedEdges++;
             if (event.kind === "ticks") work.reusedTicks += event.count;
             else if (record.receipt.code !== null) work.reusedCommands++;
-            loaded = false;
           } else {
-            if (!loaded) {
-              restore(this.#sim, parent);
-              work.restores++;
-            }
+            this.#load(parent, work);
+            this.#loaded = null;
             record = { parent, ...this.#execute(event, parent, work) };
             this.#match(step, record);
-            loaded = true;
+            this.#loaded = record.state;
             const size = parent.bytes.length + record.state.bytes.length;
             if (this.#count < this.#limit && this.#bytes + size <= this.#byteLimit) {
               const bucket = this.#records.get(key) ?? [];
@@ -553,7 +587,7 @@ export class ResidentReplayVerifier {
               this.#records.set(key, bucket);
               this.#count++;
               this.#bytes += size;
-            }
+            } else if (this.#limit > 0) this.#saturated = true;
           }
           work.checked++;
           parent = record.state;
@@ -569,11 +603,11 @@ export class ResidentReplayVerifier {
             );
         }
       }
-      restore(this.#sim, root);
-      work.restores++;
+      this.#load(root, work);
       return work;
     } catch (error) {
       this.clear();
+      this.#loaded = null;
       this.#faulted = true;
       throw error;
     }

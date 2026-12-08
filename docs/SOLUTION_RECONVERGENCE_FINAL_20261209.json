@@ -1,0 +1,43 @@
+{
+  "schema": "warpfield.solution-reconvergence-final/v1",
+  "main_base": "4b5c34b4cd912d24100ee73708962c7d2c71a419",
+  "main_tree": "9156cfbf41dc18397da6d22e5467400c9264ee9f",
+  "qualified_v4_parent": "3115379ef4cef2f36816af975c29fca9010f27d6",
+  "tested_tree_before_receipt": "c400e22aeebff47b7d16ce67d02ab5bd16f974cb",
+  "resident_runtime_changes": [
+    "docs/RESIDENT_RUNTIME_MODERNIZATION_20261209.md",
+    "docs/evidence/resident-runtime-modernization-20261209.json",
+    "scripts/atlas-causal-reality.test.mjs",
+    "scripts/atlas-runtime-modern-bench.mjs",
+    "src/lib/atlas/resident-dag.d.mts",
+    "src/lib/atlas/resident-dag.mjs"
+  ],
+  "rust_tests": 76,
+  "rust_evidence": "unchanged source, dependency graph and WASM from V4+SAMPO qualification",
+  "script_tests": 210,
+  "typescript_tests": 119,
+  "failed_tests": 0,
+  "typecheck": "pass",
+  "production_build": "pass, local configuration only",
+  "wasm_sha256": "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb",
+  "native_browser": {
+    "verified": true,
+    "initial": "c2849eb362970dab",
+    "after": "766ae0bdf8c3156e",
+    "final": "36f3596972efa2d6",
+    "reusedStops": 2,
+    "newCandidateSteps": 0,
+    "receipts": 2,
+    "reloadVerified": true,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+    "errors": [],
+    "consoleErrors": []
+  },
+  "prebuilt_browser_archive_sha256": "a68ccc1e359abf003e808bd5895eb7590ecf0f2d159a8039507aceb36d2d0142",
+  "logs_sha256": {
+    "warp-v4-resident-npm.log": "a38853d2463811fdfe0e3eca8da8d0a9ca8d11dcd14e0a2237c80add7cd08a17",
+    "warp-v4-resident-typecheck.log": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f",
+    "warp-v4-resident-build.log": "bd13fc3d5f29dd9639a7c02307949ca0c3318e934f053c915bfe56c4617d8e64"
+  },
+  "limits": "No deployment, persisted compiled proof, arbitrary equivalence or GENOME integration. Benchmark is the same unchanged WASM as earlier SAMPO V4 qualification."
+}
