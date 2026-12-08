@@ -116,29 +116,36 @@ test("replay-compatible WASM upgrade preserves append-only legacy receipts", asy
   const old = JSON.parse(f.serialize());
   old.flightSha256 = legacy;
   old.receipts[0].flightSha256 = legacy;
-  const data = new Map<string,string>();
+  const data = new Map<string, string>();
   const storage = {
-    getItem: (k:string)=>data.get(k)??null,
-    setItem:(k:string,v:string)=>{data.set(k,v);},
-    removeItem:(k:string)=>{data.delete(k);}
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      data.set(k, v);
+    },
+    removeItem: (k: string) => {
+      data.delete(k);
+    },
   };
-  let n=0;
-  const store=new AtlasCheckpoint(storage,STORE_KEY,()=>String(++n));
+  let n = 0;
+  const store = new AtlasCheckpoint(storage, STORE_KEY, () => String(++n));
   store.save(JSON.stringify(old));
-  const restored=await create();
+  const restored = await create();
   restored.restore(store.load()!);
-  assert.deepEqual(restored.history(),old.receipts);
-  assert.equal(restored.pose().digest,f.pose().digest);
-  const next=restored.preview([{id:"school",dwell:3}]);
+  assert.deepEqual(restored.history(), old.receipts);
+  assert.equal(restored.pose().digest, f.pose().digest);
+  const next = restored.preview([{ id: "school", dwell: 3 }]);
   restored.approve(next.id);
   complete(restored);
-  const result=store.save(restored.serialize());
-  assert.equal(result.reusedParts,1);
-  assert.equal(result.newParts,1);
-  const fresh=await create();
+  const result = store.save(restored.serialize());
+  assert.equal(result.reusedParts, 1);
+  assert.equal(result.newParts, 1);
+  const fresh = await create();
   fresh.restore(store.load()!);
-  assert.deepEqual(fresh.history(),restored.history());
-  const bad=structuredClone(old);
-  bad.receipts[0].actualEnd="0000000000000000";
-  await assert.rejects(async()=> (await create()).restore(JSON.stringify(bad)),/replay mismatch/);
+  assert.deepEqual(fresh.history(), restored.history());
+  const bad = structuredClone(old);
+  bad.receipts[0].actualEnd = "0000000000000000";
+  await assert.rejects(
+    async () => (await create()).restore(JSON.stringify(bad)),
+    /replay mismatch/,
+  );
 });

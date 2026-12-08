@@ -27,7 +27,8 @@ const MAX_JOURNAL = 24,
   MAX_TICKS = 10000;
 // Preserve the original storage namespace across this replay-compatible upgrade.
 const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f";
-const acceptedFlightSha = (sha: unknown) => sha === atlasPin.flightSha256 || sha === LEGACY_FLIGHT_SHA;
+const acceptedFlightSha = (sha: unknown) =>
+  sha === atlasPin.flightSha256 || sha === LEGACY_FLIGHT_SHA;
 export const STORE_KEY =
   "warpfield.atlas.experience.v1." + atlasPin.packageId + "." + LEGACY_FLIGHT_SHA;
 export type Visit = { id: string; dwell: number };
@@ -161,7 +162,14 @@ export class AtlasFlight {
     const work = Number(this.a.wf_atlas_get(4));
     const reusedWork = Number(this.a.wf_atlas_get(10));
     const reusedVisits = Number(this.a.wf_atlas_get(11));
-    if (![work,reusedWork,reusedVisits].every(Number.isSafeInteger) || work < 0 || reusedWork < 0 || reusedWork > work || reusedVisits < 0 || reusedVisits > visits.length)
+    if (
+      ![work, reusedWork, reusedVisits].every(Number.isSafeInteger) ||
+      work < 0 ||
+      reusedWork < 0 ||
+      reusedWork > work ||
+      reusedVisits < 0 ||
+      reusedVisits > visits.length
+    )
       throw Error("Invalid compilation work receipt");
     this.pending = {
       id: "mission-" + ++this.serial,

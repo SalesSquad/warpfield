@@ -40,7 +40,7 @@ struct Pending {
 // One prior accepted preview only; scoped to the installed pack and exact root.
 struct Cache {
     root: Vec<u8>,
-    requests: Vec<(usize,u32)>,
+    requests: Vec<(usize, u32)>,
     plan: Pending,
 }
 pub(crate) fn reset() {
@@ -143,7 +143,12 @@ fn near(p: Pose, target: [i64; 3]) -> bool {
         .sum();
     sq <= 2500i128 * 2500 && speed <= 300i128 * 300
 }
-fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)], cache: Option<&Cache>) -> Option<Pending> {
+fn compile(
+    a: &Atlas,
+    initial: &Flight,
+    requests: &[(usize, u32)],
+    cache: Option<&Cache>,
+) -> Option<Pending> {
     if requests.is_empty() || requests.len() > MAX_VISITS {
         return None;
     }
@@ -156,27 +161,41 @@ fn compile(a: &Atlas, initial: &Flight, requests: &[(usize, u32)], cache: Option
     let mut reused_visits = 0;
     let mut reused_candidate_ticks = 0;
     if let Some(cached) = cache.filter(|c| c.root == initial.snapshot() && c.plan.start == start) {
-        let n = cached.requests.iter().zip(requests).take_while(|(a,b)| a==b).count();
+        let n = cached
+            .requests
+            .iter()
+            .zip(requests)
+            .take_while(|(a, b)| a == b)
+            .count();
         if n > 0 {
-            let last = cached.plan.visits.get(n-1)?;
+            let last = cached.plan.visits.get(n - 1)?;
             let end = last.complete_at;
             // Do not trust a cached end state: replay the exact accepted prefix
             // against the current authoritative root and installed geometry.
             for (j, &command) in cached.plan.commands.get(..end)?.iter().enumerate() {
                 let before = flight.pose().ok()?;
                 let predicted = warp_core::predict_pose(before, command).ok()?;
-                if !clear(a, before, predicted) || cached.plan.trace.get(j+1) != Some(&predicted.position)
-                    || flight.apply(command).ok()?.after != predicted {return None;}
-                if let Some(v)=cached.plan.visits[..n].iter().find(|v|v.complete_at==j+1) {
-                    if flight.digest()!=v.digest {return None;}
+                if !clear(a, before, predicted)
+                    || cached.plan.trace.get(j + 1) != Some(&predicted.position)
+                    || flight.apply(command).ok()?.after != predicted
+                {
+                    return None;
+                }
+                if let Some(v) = cached.plan.visits[..n]
+                    .iter()
+                    .find(|v| v.complete_at == j + 1)
+                {
+                    if flight.digest() != v.digest {
+                        return None;
+                    }
                 }
             }
             commands.extend_from_slice(&cached.plan.commands[..end]);
-            trace=cached.plan.trace.get(..=end)?.to_vec();
+            trace = cached.plan.trace.get(..=end)?.to_vec();
             visits.extend_from_slice(&cached.plan.visits[..n]);
-            candidate_ticks=last.candidate_ticks;
-            reused_candidate_ticks=candidate_ticks;
-            reused_visits=n;
+            candidate_ticks = last.candidate_ticks;
+            reused_candidate_ticks = candidate_ticks;
+            reused_visits = n;
         }
     }
     for &(i, dwell) in &requests[reused_visits..] {
@@ -296,13 +315,22 @@ pub extern "C" fn wf_atlas_program_finalize() -> i32 {
             let f = f.borrow();
             let f = f.as_ref()?;
             REQUEST.with(|r| {
-                let requests=r.borrow();
+                let requests = r.borrow();
                 CACHE.with(|cache| {
-                    let mut cache=cache.borrow_mut();
-                    let plan=compile(a,f,&requests,cache.as_ref()).or_else(|| {
-                        if cache.is_some() { *cache=None; compile(a,f,&requests,None) } else { None }
+                    let mut cache = cache.borrow_mut();
+                    let plan = compile(a, f, &requests, cache.as_ref()).or_else(|| {
+                        if cache.is_some() {
+                            *cache = None;
+                            compile(a, f, &requests, None)
+                        } else {
+                            None
+                        }
                     })?;
-                    *cache=Some(Cache{root:f.snapshot(),requests:requests.clone(),plan:plan.clone()});
+                    *cache = Some(Cache {
+                        root: f.snapshot(),
+                        requests: requests.clone(),
+                        plan: plan.clone(),
+                    });
                     Some(plan)
                 })
             })
@@ -501,59 +529,73 @@ mod tests {
 mod incremental_tests {
     use super::*;
     use std::time::Instant;
-    fn equal(a:&Pending,b:&Pending) {
-        assert_eq!(a.commands,b.commands);
-        assert_eq!(a.trace,b.trace);
-        assert_eq!(a.visits,b.visits);
-        assert_eq!(a.start,b.start);
-        assert_eq!(a.end,b.end);
-        assert_eq!(a.candidate_ticks,b.candidate_ticks);
+    fn equal(a: &Pending, b: &Pending) {
+        assert_eq!(a.commands, b.commands);
+        assert_eq!(a.trace, b.trace);
+        assert_eq!(a.visits, b.visits);
+        assert_eq!(a.start, b.start);
+        assert_eq!(a.end, b.end);
+        assert_eq!(a.candidate_ticks, b.candidate_ticks);
     }
     #[test]
     fn exact_prefix_reuse_on_actual_atlas() {
-        let a=Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
-        let f=Flight::new().unwrap();
-        let request=vec![(0,3),(1,3),(2,3)];
-        let old=compile(&a,&f,&request,None).unwrap();
-        let cache=Cache{root:f.snapshot(),requests:request.clone(),plan:old.clone()};
-        let mut cases=Vec::new();
+        let a =
+            Atlas::from_bytes(include_bytes!("../../../public/living-atlas/world.wfa")).unwrap();
+        let f = Flight::new().unwrap();
+        let request = vec![(0, 3), (1, 3), (2, 3)];
+        let old = compile(&a, &f, &request, None).unwrap();
+        let cache = Cache {
+            root: f.snapshot(),
+            requests: request.clone(),
+            plan: old.clone(),
+        };
+        let mut cases = Vec::new();
         for dest in 0..a.destinations().len() {
-            cases.push(vec![(0,3),(1,3),(dest,3)]);
+            cases.push(vec![(0, 3), (1, 3), (dest, 3)]);
         }
-        cases.push(vec![(0,3)]);
-        cases.push(vec![(0,3),(1,3),(2,4)]);
-        cases.push(vec![(0,4),(1,3),(2,3)]);
-        let mut logical=0;
-        let mut avoided=0;
+        cases.push(vec![(0, 3)]);
+        cases.push(vec![(0, 3), (1, 3), (2, 4)]);
+        cases.push(vec![(0, 4), (1, 3), (2, 3)]);
+        let mut logical = 0;
+        let mut avoided = 0;
         for r in &cases {
-            let fresh=compile(&a,&f,r,None).unwrap();
-            let reused=compile(&a,&f,r,Some(&cache)).unwrap();
-            equal(&fresh,&reused);
-            logical+=fresh.candidate_ticks;
-            avoided+=reused.reused_candidate_ticks;
+            let fresh = compile(&a, &f, r, None).unwrap();
+            let reused = compile(&a, &f, r, Some(&cache)).unwrap();
+            equal(&fresh, &reused);
+            logical += fresh.candidate_ticks;
+            avoided += reused.reused_candidate_ticks;
         }
-        let mut bad=Cache{root:cache.root.clone(),requests:request.clone(),plan:old.clone()};
-        bad.plan.trace[1][0]+=1;
-        assert!(compile(&a,&f,&request,Some(&bad)).is_none());
-        let mut changed=f.clone();
-        let pose=changed.pose().unwrap();
-        changed.apply(input_command(pose,0,0,0,false)).unwrap();
-        let fresh=compile(&a,&changed,&request,None).unwrap();
-        let reused=compile(&a,&changed,&request,Some(&cache)).unwrap();
-        equal(&fresh,&reused);
-        assert_eq!(reused.reused_visits,0);
-        let mut times=[Vec::new(),Vec::new()];
+        let mut bad = Cache {
+            root: cache.root.clone(),
+            requests: request.clone(),
+            plan: old.clone(),
+        };
+        bad.plan.trace[1][0] += 1;
+        assert!(compile(&a, &f, &request, Some(&bad)).is_none());
+        let mut changed = f.clone();
+        let pose = changed.pose().unwrap();
+        changed.apply(input_command(pose, 0, 0, 0, false)).unwrap();
+        let fresh = compile(&a, &changed, &request, None).unwrap();
+        let reused = compile(&a, &changed, &request, Some(&cache)).unwrap();
+        equal(&fresh, &reused);
+        assert_eq!(reused.reused_visits, 0);
+        let mut times = [Vec::new(), Vec::new()];
         for trial in 0..12 {
-            for mode in [trial%2,1-trial%2] {
-                let t=Instant::now();
+            for mode in [trial % 2, 1 - trial % 2] {
+                let t = Instant::now();
                 for r in &cases {
-                    let _=std::hint::black_box(compile(&a,&f,r,if mode==0{None}else{Some(&cache)}).unwrap());
+                    let _ = std::hint::black_box(
+                        compile(&a, &f, r, if mode == 0 { None } else { Some(&cache) }).unwrap(),
+                    );
                 }
-                times[mode].push(t.elapsed().as_secs_f64()*1000.);
+                times[mode].push(t.elapsed().as_secs_f64() * 1000.);
             }
         }
-        println!("INCREMENTAL_ATLAS cases={} logical={logical} avoided={avoided} timings_ms={times:?}",cases.len());
-        assert!(avoided>0);
+        println!(
+            "INCREMENTAL_ATLAS cases={} logical={logical} avoided={avoided} timings_ms={times:?}",
+            cases.len()
+        );
+        assert!(avoided > 0);
     }
 }
 
@@ -562,42 +604,46 @@ mod cache_abi_tests {
     use super::*;
     #[test]
     fn exact_root_and_pack_lifetime() {
-        let raw=include_bytes!("../../../public/living-atlas/world.wfa");
-        let install=|| {
-            assert_eq!(wf_atlas_load_begin(raw.len() as i32),1);
-            for (i,b) in raw.iter().enumerate(){assert_eq!(wf_atlas_load_byte(i as i32,*b as i32),1);}
-            assert_eq!(wf_atlas_install(),1);
+        let raw = include_bytes!("../../../public/living-atlas/world.wfa");
+        let install = || {
+            assert_eq!(wf_atlas_load_begin(raw.len() as i32), 1);
+            for (i, b) in raw.iter().enumerate() {
+                assert_eq!(wf_atlas_load_byte(i as i32, *b as i32), 1);
+            }
+            assert_eq!(wf_atlas_install(), 1);
         };
-        let preview=||{
-            assert_eq!(wf_atlas_program_begin(),1);
-            for i in [0,1,2]{assert_eq!(wf_atlas_program_add(i,3),1);}
-            assert_eq!(wf_atlas_program_finalize(),1);
+        let preview = || {
+            assert_eq!(wf_atlas_program_begin(), 1);
+            for i in [0, 1, 2] {
+                assert_eq!(wf_atlas_program_add(i, 3), 1);
+            }
+            assert_eq!(wf_atlas_program_finalize(), 1);
         };
-        assert_eq!(crate::wf_init(),1);
+        assert_eq!(crate::wf_init(), 1);
         install();
-        let initial=crate::wf_get(10);
+        let initial = crate::wf_get(10);
         preview();
-        let end=wf_atlas_get(2);
-        let work=wf_atlas_get(4);
-        assert!(work>0);
-        assert_eq!(wf_atlas_get(10),0);
+        let end = wf_atlas_get(2);
+        let work = wf_atlas_get(4);
+        assert!(work > 0);
+        assert_eq!(wf_atlas_get(10), 0);
         preview();
-        assert_eq!(wf_atlas_get(2),end);
-        assert_eq!(wf_atlas_get(10),work);
-        assert_eq!(wf_atlas_get(11),3);
-        assert_eq!(crate::wf_get(10),initial);
+        assert_eq!(wf_atlas_get(2), end);
+        assert_eq!(wf_atlas_get(10), work);
+        assert_eq!(wf_atlas_get(11), 3);
+        assert_eq!(crate::wf_get(10), initial);
         install();
         preview();
-        assert_eq!(wf_atlas_get(10),0);
-        assert_eq!(wf_atlas_commit(initial,end),1);
-        assert_eq!(wf_atlas_step(),1);
+        assert_eq!(wf_atlas_get(10), 0);
+        assert_eq!(wf_atlas_commit(initial, end), 1);
+        assert_eq!(wf_atlas_step(), 1);
         wf_atlas_cancel();
         preview();
-        assert_eq!(wf_atlas_get(10),0);
-        assert_ne!(crate::wf_get(10),initial);
-        assert_eq!(crate::wf_init(),1);
+        assert_eq!(wf_atlas_get(10), 0);
+        assert_ne!(crate::wf_get(10), initial);
+        assert_eq!(crate::wf_init(), 1);
         install();
         preview();
-        assert_eq!(wf_atlas_get(10),0);
+        assert_eq!(wf_atlas_get(10), 0);
     }
 }
