@@ -299,7 +299,9 @@ pub extern "C" fn wf_atlas_program_finalize() -> i32 {
                 let requests=r.borrow();
                 CACHE.with(|cache| {
                     let mut cache=cache.borrow_mut();
-                    let plan=compile(a,f,&requests,cache.as_ref())?;
+                    let plan=compile(a,f,&requests,cache.as_ref()).or_else(|| {
+                        if cache.is_some() { *cache=None; compile(a,f,&requests,None) } else { None }
+                    })?;
                     *cache=Some(Cache{root:f.snapshot(),requests:requests.clone(),plan:plan.clone()});
                     Some(plan)
                 })
@@ -552,5 +554,50 @@ mod incremental_tests {
         }
         println!("INCREMENTAL_ATLAS cases={} logical={logical} avoided={avoided} timings_ms={times:?}",cases.len());
         assert!(avoided>0);
+    }
+}
+
+#[cfg(test)]
+mod cache_abi_tests {
+    use super::*;
+    #[test]
+    fn exact_root_and_pack_lifetime() {
+        let raw=include_bytes!("../../../public/living-atlas/world.wfa");
+        let install=|| {
+            assert_eq!(wf_atlas_load_begin(raw.len() as i32),1);
+            for (i,b) in raw.iter().enumerate(){assert_eq!(wf_atlas_load_byte(i as i32,*b as i32),1);}
+            assert_eq!(wf_atlas_install(),1);
+        };
+        let preview=||{
+            assert_eq!(wf_atlas_program_begin(),1);
+            for i in [0,1,2]{assert_eq!(wf_atlas_program_add(i,3),1);}
+            assert_eq!(wf_atlas_program_finalize(),1);
+        };
+        assert_eq!(crate::wf_init(),1);
+        install();
+        let initial=crate::wf_get(10);
+        preview();
+        let end=wf_atlas_get(2);
+        let work=wf_atlas_get(4);
+        assert!(work>0);
+        assert_eq!(wf_atlas_get(10),0);
+        preview();
+        assert_eq!(wf_atlas_get(2),end);
+        assert_eq!(wf_atlas_get(10),work);
+        assert_eq!(wf_atlas_get(11),3);
+        assert_eq!(crate::wf_get(10),initial);
+        install();
+        preview();
+        assert_eq!(wf_atlas_get(10),0);
+        assert_eq!(wf_atlas_commit(initial,end),1);
+        assert_eq!(wf_atlas_step(),1);
+        wf_atlas_cancel();
+        preview();
+        assert_eq!(wf_atlas_get(10),0);
+        assert_ne!(crate::wf_get(10),initial);
+        assert_eq!(crate::wf_init(),1);
+        install();
+        preview();
+        assert_eq!(wf_atlas_get(10),0);
     }
 }
