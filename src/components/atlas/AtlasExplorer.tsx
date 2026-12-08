@@ -617,7 +617,12 @@ export function AtlasExplorer() {
                 <span>
                   {pending.ticks} ticks · {(pending.ticks / 60).toFixed(2)} s
                 </span>
-                <span>{pending.work.toLocaleString("en-US")} candidate steps</span>
+                <span>{(pending.work - pending.reusedWork).toLocaleString("en-US")} newly simulated candidate steps</span>
+                {pending.reusedVisits > 0 ? (
+                  <span data-testid="atlas-reused-work">
+                    {pending.reusedVisits} verified prefix stops · {pending.reusedWork.toLocaleString("en-US")} candidate steps reused
+                  </span>
+                ) : null}
                 <span>
                   Expected end <code>{pending.end}</code>
                 </span>
