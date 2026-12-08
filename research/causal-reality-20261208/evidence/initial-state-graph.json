@@ -1,0 +1,312 @@
+{
+  "schema": "warpfield.causal-reality/v1",
+  "sourceSha": "fa296bd4a51b5a31d5e017870eb1f7124c3d28bc",
+  "source": {
+    "wasm": "75548b81ff79fbefe17a899cb29ea0bb1e6efd6728ae45d8e3c44b4905d2e53e",
+    "grid": "48d02adfcf364dbf6fb8d1f3cded4370c8b01b01c3752d1871c38e9bb1eec6c8",
+    "world": "78208d4754582ba4b70ca55a1a81b96757dd9cb65f573033e740eec84ee10e50"
+  },
+  "requests": [
+    {
+      "name": "converging histories",
+      "tick": 0,
+      "hash": "ddd4d571963b6a03",
+      "branches": 48
+    },
+    {
+      "name": "advanced exact root",
+      "tick": 120,
+      "hash": "40c87360105ac0d1",
+      "branches": 24
+    },
+    {
+      "name": "one changed branch",
+      "tick": 120,
+      "hash": "40c87360105ac0d1",
+      "branches": 24
+    },
+    {
+      "name": "different queued weather",
+      "tick": 0,
+      "hash": "5c046c5519b4b400",
+      "branches": 48
+    },
+    {
+      "name": "return to previous root",
+      "tick": 120,
+      "hash": "40c87360105ac0d1",
+      "branches": 24
+    }
+  ],
+  "exactStates": 648,
+  "exactBytes": 6773894,
+  "work": {
+    "dense": {
+      "requests": [
+        {
+          "ticks": 17280,
+          "commands": 48,
+          "restores": 50,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 5760,
+          "commands": 24,
+          "restores": 26,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 5760,
+          "commands": 24,
+          "restores": 25,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": false,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 17280,
+          "commands": 48,
+          "restores": 50,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 5760,
+          "commands": 24,
+          "restores": 26,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        }
+      ],
+      "totals": {
+        "ticks": 51840,
+        "commands": 168,
+        "stateJoins": 0
+      },
+      "size": {
+        "nodes": 0,
+        "bytes": 10330,
+        "faulted": false
+      }
+    },
+    "prefix": {
+      "requests": [
+        {
+          "ticks": 11760,
+          "commands": 48,
+          "restores": 50,
+          "cacheHits": 69,
+          "reusedTicks": 5520,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 5760,
+          "commands": 24,
+          "restores": 26,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 240,
+          "commands": 1,
+          "restores": 2,
+          "cacheHits": 69,
+          "reusedTicks": 5520,
+          "reusedCommands": 23,
+          "reset": false,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 11760,
+          "commands": 48,
+          "restores": 50,
+          "cacheHits": 69,
+          "reusedTicks": 5520,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        },
+        {
+          "ticks": 5760,
+          "commands": 24,
+          "restores": 26,
+          "cacheHits": 0,
+          "reusedTicks": 0,
+          "reusedCommands": 0,
+          "reset": true,
+          "stateJoins": 0,
+          "rootReused": false
+        }
+      ],
+      "totals": {
+        "ticks": 35280,
+        "commands": 145,
+        "stateJoins": 0
+      },
+      "size": {
+        "nodes": 72,
+        "bytes": 762568,
+        "faulted": false
+      }
+    },
+    "state": {
+      "requests": [
+        {
+          "ticks": 6000,
+          "commands": 24,
+          "restores": 27,
+          "cacheHits": 141,
+          "reusedTicks": 11280,
+          "reusedCommands": 24,
+          "reset": false,
+          "stateJoins": 1,
+          "rootReused": false
+        },
+        {
+          "ticks": 0,
+          "commands": 0,
+          "restores": 1,
+          "cacheHits": 72,
+          "reusedTicks": 5760,
+          "reusedCommands": 24,
+          "reset": false,
+          "stateJoins": 0,
+          "rootReused": true
+        },
+        {
+          "ticks": 240,
+          "commands": 1,
+          "restores": 2,
+          "cacheHits": 69,
+          "reusedTicks": 5520,
+          "reusedCommands": 23,
+          "reset": false,
+          "stateJoins": 0,
+          "rootReused": true
+        },
+        {
+          "ticks": 6000,
+          "commands": 24,
+          "restores": 27,
+          "cacheHits": 141,
+          "reusedTicks": 11280,
+          "reusedCommands": 24,
+          "reset": false,
+          "stateJoins": 1,
+          "rootReused": false
+        },
+        {
+          "ticks": 0,
+          "commands": 0,
+          "restores": 1,
+          "cacheHits": 72,
+          "reusedTicks": 5760,
+          "reusedCommands": 24,
+          "reset": false,
+          "stateJoins": 0,
+          "rootReused": true
+        }
+      ],
+      "totals": {
+        "ticks": 12240,
+        "commands": 49,
+        "stateJoins": 2
+      },
+      "size": {
+        "nodes": 153,
+        "bytes": 1603387,
+        "faulted": false
+      }
+    }
+  },
+  "timing": {
+    "dense": [
+      638.5705829999999,
+      626.2400000000007,
+      602.9279999999999,
+      603.1731660000005,
+      608.3349170000001,
+      607.8174589999999,
+      606.3276250000017,
+      600.6189999999988
+    ],
+    "prefix": [
+      273.5139170000002,
+      241.7843329999996,
+      235.02087500000016,
+      264.93333300000086,
+      234.15458300000137,
+      233.87720900000022,
+      237.68220799999835,
+      236.8297910000001
+    ],
+    "state": [
+      94.4777909999998,
+      97.33166700000038,
+      91.03637500000059,
+      91.51416599999902,
+      91.79058299999997,
+      90.92062499999884,
+      90.88554099999965,
+      91.1190409999981
+    ],
+    "prefixVerified": [
+      1239.372875,
+      865.9020840000003,
+      841.8372499999996,
+      843.2918750000008,
+      840.5005409999994,
+      837.8757500000011,
+      838.8778749999983,
+      837.0867079999989
+    ],
+    "stateVerified": [
+      725.9134589999999,
+      712.8354579999996,
+      715.8489579999987,
+      699.0592500000002,
+      694.3731669999997,
+      716.599124999997,
+      703.5375830000012,
+      695.4678329999988
+    ]
+  },
+  "medianMs": {
+    "dense": 607.0725420000008,
+    "prefix": 237.25599949999923,
+    "state": 91.31660349999856,
+    "prefixVerified": 841.1688954999995,
+    "stateVerified": 708.1865205000004
+  },
+  "scope": "Original pinned resident WASM, synthetic branch workload, exact state graph versus dense and prior prefix. Verified routes include uncached full replay and result comparison; excludes factory creation and post-run assertions."
+}

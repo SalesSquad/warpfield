@@ -22,8 +22,41 @@ export type ResidentWork = {
   reusedTicks: number;
   reusedCommands: number;
   reset: boolean;
+  stateJoins: number;
+  rootReused: boolean;
 };
+export type ResidentSource = {
+  wasm: Uint8Array;
+  worldText: string;
+  grid: Uint8Array;
+  seed: number;
+  expected: { wasm: string; grid: string; world: string };
+};
+export type ResidentResult = { trace: ResidentStep[]; completed: boolean };
+export type VerificationWork = {
+  freshTicks: number;
+  reusedTicks: number;
+  freshCommands: number;
+  reusedCommands: number;
+  checked: number;
+  reusedEdges: number;
+  restores: number;
+};
+export class ResidentReplayVerifier {
+  verify(
+    root: ResidentRoot,
+    branches: ResidentEvent[][],
+    results: ResidentResult[],
+  ): VerificationWork;
+  clear(): void;
+  get size(): { records: number; bytes: number; faulted: boolean };
+}
 export class ResidentDag {
+  static createVerifier(
+    source: ResidentSource,
+    limit?: number,
+    byteLimit?: number,
+  ): Promise<ResidentReplayVerifier>;
   static create(
     source: {
       wasm: Uint8Array;
@@ -34,6 +67,7 @@ export class ResidentDag {
     },
     limit?: number,
     byteLimit?: number,
+    mode?: "prefix" | "state",
   ): Promise<ResidentDag>;
   evaluate(
     root: ResidentRoot,
