@@ -1,0 +1,8 @@
+2026-12-08T13:34:52Z
+Now drawing from 'AC Power'
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+/dev/disk3s5   460Gi   375Gi    20Gi    95%    6.7M  209M    3%   /System/Volumes/Data
+The system has 25769803776 (1572864 pages with a page size of 16384).
+System-wide memory free percentage: 81%

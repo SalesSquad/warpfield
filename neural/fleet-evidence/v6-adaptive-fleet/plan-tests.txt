@@ -1,0 +1,15 @@
+{"focused":17,"scenarios":20000,"assertions":93490,"complete":10634,"defer":9366,"dispatches":0}
+✔ exact captured advice from original planner and receipt bytes (4.0115ms)
+✔ stale, future, mismatched and duplicate measurement rejected (1.891959ms)
+✔ unqualified timing or parity cannot select a route (0.578333ms)
+✔ battery GPU and insufficient capacity defer the entire round (1.094709ms)
+✔ manual adapter cannot acquire dispatch or optimizer authority (0.297542ms)
+✔ original Nexus planner independent enumeration (97.931ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.840792

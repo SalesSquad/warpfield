@@ -1,0 +1,12 @@
+test_strict_multiaxis_gate (test_autonomous_candidate.GateTest.test_strict_multiaxis_gate) ... ok
+test_cpu_profile_remains_opt_in (test_compensated_gpu.CompensatedGpuTests.test_cpu_profile_remains_opt_in) ... ok
+test_physical_gpu_gradient (test_compensated_gpu.CompensatedGpuTests.test_physical_gpu_gradient) ... ok
+test_graph_parity_and_reuse (test_resident_gradient.ResidentTests.test_graph_parity_and_reuse) ... ok
+test_refusal_recovery_and_immutable_parameters (test_resident_gradient.ResidentTests.test_refusal_recovery_and_immutable_parameters) ... ok
+test_drained_after_failure (test_resident_pipeline.PipelineTests.test_drained_after_failure) ... ok
+test_exact_order_depths (test_resident_pipeline.PipelineTests.test_exact_order_depths) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.268s
+
+OK

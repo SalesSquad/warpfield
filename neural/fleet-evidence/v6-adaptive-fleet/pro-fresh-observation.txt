@@ -1,0 +1,9 @@
+2026-12-08T13:34:47Z
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=30867555)	100%; discharging; 2:58 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+/dev/disk3s5   926Gi   797Gi    48Gi    95%     12M  503M    2%   /System/Volumes/Data
+The system has 25769803776 (1572864 pages with a page size of 16384).
+System-wide memory free percentage: 28%

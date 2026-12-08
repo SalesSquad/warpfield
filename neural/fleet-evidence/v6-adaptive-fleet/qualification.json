@@ -1,0 +1,115 @@
+{
+  "schema": "warpfield.adaptive-fleet-qualification/v1",
+  "sourceSha": "22f574ea971270c41d6e46f669370d7d9df39879",
+  "rows": 768,
+  "parameters": 170928,
+  "relativeL2": 1.1398386315521267e-06,
+  "relativeLoss": 1.5920064759236275e-08,
+  "reducerBlocks": 21,
+  "missingShardRejected": true,
+  "incumbentSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "candidateSha256": "3a6768fb467554923a616852813467dd878b4d01c397bf499ee41110a792adae",
+  "heldout": [
+    {
+      "seed": 20261203,
+      "datasetSha256": "9764ed0e3de99b7f12167b7d572671539060dd51ff86b4943f480bc11b91f321",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9440692290309013
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9443709807187554
+      },
+      "passed": false
+    },
+    {
+      "seed": 20261283,
+      "datasetSha256": "3c57a2a6676327764558d9f5ba977bdcdd2a7f9340fb1e71bbf6fc05ac34bdc4",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9602698002756864
+      },
+      "candidate": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9605242234499358
+      },
+      "passed": false
+    }
+  ],
+  "eligibleForProductReview": false,
+  "promoted": false,
+  "planned": [
+    {
+      "id": "shard-00",
+      "worker": "mini",
+      "start": 0,
+      "count": 512,
+      "stageId": "gradient-mini",
+      "stageWork": "warpfield-full-model-fleet",
+      "adapterRef": "warpfield/neural/fleet_worker.py",
+      "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+      "observationSha256": "6e6cf3d516abbc1035b0c4aa8414d50950aa51efdbd41ca6fa803be80fb29130",
+      "measurementSha256": "5058582be7a335878d1de07993ca3bb3ce70101794282610ce12f0df86f9dbae",
+      "resources": {
+        "mini:slot": 1
+      },
+      "estimatedMs": 28,
+      "requiresOwnerAdmission": true,
+      "dispatchAuthorized": false
+    },
+    {
+      "id": "shard-01",
+      "worker": "pro",
+      "start": 512,
+      "count": 256,
+      "stageId": "gradient-pro",
+      "stageWork": "warpfield-full-model-fleet",
+      "adapterRef": "warpfield/neural/fleet_worker.py",
+      "adapterRevision": "22f574ea971270c41d6e46f669370d7d9df39879",
+      "observationSha256": "af99a671769dd72c49e2332fa4eba76f417a2c825193841fbfa3551332eff9f3",
+      "measurementSha256": "93f2ac22e4088654e562ff5806358ff8cf8598ad1faeaab2cbf5a66432eb9676",
+      "resources": {
+        "pro:slot": 1
+      },
+      "estimatedMs": 6,
+      "requiresOwnerAdmission": true,
+      "dispatchAuthorized": false
+    }
+  ],
+  "actual": [
+    {
+      "worker": "mini",
+      "backend": "mlx-gpu-resident",
+      "count": 512,
+      "computeMs": 612.713
+    },
+    {
+      "worker": "pro",
+      "backend": "numpy",
+      "count": 256,
+      "computeMs": 184.869
+    }
+  ],
+  "scope": "Original Nexus advisory and manually admitted actual RDC worker calls, CPU full-round reference on Pro; no live Conductor lease, no UpCloud or independent Linux model execution. Synthetic data, no production deployment."
+}

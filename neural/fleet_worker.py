@@ -120,10 +120,11 @@ def run():
  ap.add_argument("--weights",required=True);ap.add_argument("--source-sha",required=True);ap.add_argument("--worker",required=True)
  ap.add_argument("--total",type=int,default=768);ap.add_argument("--seed",type=int,default=20261203);ap.add_argument("--start",type=int,default=0);ap.add_argument("--count",type=int,default=32)
  ap.add_argument("--work",default="warpfield-full-model-fleet");ap.add_argument("--step",type=int,default=0);ap.add_argument("--id",default="profile")
- ap.add_argument("--backend",choices=["auto","numpy","mlx-cpu","mlx-gpu","mlx-gpu-compensated","mlx-gpu-resident"],default="auto");ap.add_argument("--no-gpu",action="store_true");ap.add_argument("--include-compensated",action="store_true");ap.add_argument("--resident-batch",type=int,choices=[32,64,128,256],default=128);ap.add_argument("--out",required=True)
+ ap.add_argument("--backend",choices=["auto","numpy","mlx-cpu","mlx-gpu","mlx-gpu-compensated","mlx-gpu-resident"],default="auto");ap.add_argument("--no-gpu",action="store_true");ap.add_argument("--include-compensated",action="store_true");ap.add_argument("--resident-batch",type=int,choices=[32,64,128,256],default=128);ap.add_argument("--resident-depth",type=int,choices=[1,2,4,8],default=1);ap.add_argument("--out",required=True)
  a=ap.parse_args();artifact,p,weights_sha=load(a.weights)
  if a.no_gpu and a.backend.startswith("mlx-gpu"):ap.error("GPU backend forbidden by --no-gpu")
  if a.backend=="mlx-gpu-resident" and a.mode!="shard":ap.error("resident backend requires shard mode")
+ if a.resident_depth!=1 and a.backend!="mlx-gpu-resident":ap.error("pipeline depth requires explicit resident backend")
  assert 0<a.total<=4096 and 0<a.count and 0<=a.start<a.total and a.start+a.count<=a.total
  d,dataset_sha=data(a.total,a.seed,"test" if a.mode=="evaluate" else "train")
  common={"sourceSha":a.source_sha,"work":a.work,"worker":a.worker,"step":a.step,"datasetSha256":dataset_sha,"weightsSha256":weights_sha,"seed":a.seed,"total":a.total,"host":platform.machine(),"python":platform.python_version(),"numpy":np.__version__}
@@ -161,10 +162,15 @@ def run():
     if not any(x["backend"]==backend and x["eligible"] for x in profiles):raise RuntimeError("backend failed CPU oracle")
     execute=lambda b:grad(p,b,backend)
    t=time.perf_counter();nparam=sum(v.size for v in p.values());g=np.zeros(nparam,np.float64);loss=0.
-   for i in range(a.start,a.start+a.count,quantum):
-    b=tuple(v[i:min(i+quantum,a.start+a.count)] for v in d);l,v=execute(b);g+=v;loss+=l
+   if backend=="mlx-gpu-resident":
+    batches=(tuple(v[i:min(i+quantum,a.start+a.count)] for v in d) for i in range(a.start,a.start+a.count,quantum))
+    loss,g=resident.accumulate(batches,a.resident_depth)
+   else:
+    for i in range(a.start,a.start+a.count,quantum):
+     b=tuple(v[i:min(i+quantum,a.start+a.count)] for v in d);l,v=execute(b);g+=v;loss+=l
    raw=g.astype("<f4").tobytes();assert np.isfinite(g).all() and np.isfinite(loss)
    r={**common,"schema":"warpfield.fleet.gradient.v1","id":a.id,"start":a.start,"count":a.count,"reduction":"sum","dimension":nparam,"lossSum":loss,"gradientSha256":sha(raw),"gradientGzip":base64.b64encode(gzip.compress(raw,mtime=0)).decode(),"backend":backend,"profiles":profiles,"computeMs":round((time.perf_counter()-t)*1000,3)}
+ if a.mode=="shard" and r["backend"]=="mlx-gpu-resident":r.update(residentBatch=quantum,residentDepth=a.resident_depth)
  Path(a.out).write_text(json.dumps(r,separators=(",",":"))+"\n")
  print(json.dumps({k:v for k,v in r.items() if k!="gradientGzip"},indent=2))
 if __name__=="__main__":run()
