@@ -1,0 +1,15 @@
+{
+  "worker": "pro",
+  "start": 0,
+  "count": 384,
+  "sourceSha": "3962071b23668117561511762b632fafb48dd307",
+  "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "dimension": 170928,
+  "relativeL2": 1.3931742068597426e-06,
+  "relativeLoss": 5.5269623136433986e-08,
+  "cpuMs": 127.505,
+  "gpuMs": 155.548,
+  "cpuGradientSha256": "bf0407a8869c27160ece19554ae7db0a4a3dc24cd0c22b5c78ab521db62611e8",
+  "gpuGradientSha256": "d05f00534be20209bba7fc256c2b4d5883e6472efa2c8f481cd7e75546861f7b"
+}

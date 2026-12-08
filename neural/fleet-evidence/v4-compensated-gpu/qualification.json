@@ -1,0 +1,83 @@
+{
+  "schema": "warpfield.compensated-gpu-fleet/v1",
+  "sourceSha": "3962071b23668117561511762b632fafb48dd307",
+  "workers": 2,
+  "rows": 768,
+  "parameters": 170928,
+  "relativeL2": 1.2705949213953125e-06,
+  "relativeLoss": 1.5541894272482737e-07,
+  "reducerBlocks": 21,
+  "missingShardRejected": true,
+  "incumbentSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "candidateSha256": "fb28e883be0467375eaae24a6da04ec69bc6492c3767e3428a74628f3c0e2ae4",
+  "cpuCandidateSha256": "6b47ee65fafeb06a4009f49b424105e6bb168bbe32e264486a9cf2ab28dad0df",
+  "heldout": [
+    {
+      "seed": 20261203,
+      "datasetSha256": "9764ed0e3de99b7f12167b7d572671539060dd51ff86b4943f480bc11b91f321",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9440692290309013
+      },
+      "gpuCandidate": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9443709810607254
+      },
+      "cpuCandidate": {
+        "rows": 1024,
+        "navigation": 720,
+        "joint": 0.7013888888888888,
+        "allIntents": 0.6444444444444445,
+        "tokens": 10235,
+        "tokenAccuracy": 0.919980459208598,
+        "meanLoss": 0.9443709810607254
+      },
+      "passed": false
+    },
+    {
+      "seed": 20261283,
+      "datasetSha256": "3c57a2a6676327764558d9f5ba977bdcdd2a7f9340fb1e71bbf6fc05ac34bdc4",
+      "baseline": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9602698002756864
+      },
+      "gpuCandidate": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9605242224320691
+      },
+      "cpuCandidate": {
+        "rows": 1024,
+        "navigation": 713,
+        "joint": 0.7082748948106592,
+        "allIntents": 0.6760168302945302,
+        "tokens": 10288,
+        "tokenAccuracy": 0.9256415241057543,
+        "meanLoss": 0.9605242224320691
+      },
+      "passed": false
+    }
+  ],
+  "eligibleForProductReview": false,
+  "promoted": false,
+  "scope": "Real M5 Pro/M6 MLX GPU matrix products; CPU activations/loss/readback. Manual RDC admission; original Nexus reducer. Synthetic lexical data, no production promotion."
+}

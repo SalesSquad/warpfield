@@ -1,0 +1,35 @@
+{
+  "schema": "warpfield.fleet.update.v1",
+  "sourceSha": "3962071b23668117561511762b632fafb48dd307",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+  "step": 0,
+  "total": 768,
+  "dimension": 170928,
+  "blocks": 21,
+  "meanLoss": 0.021457712053201485,
+  "lr": 0.025,
+  "parametersChangedBeforeQuantization": 90482,
+  "gradientSha256": "9dcaa4534ef2f1509cf454be2393d307de196d89f61334442da7e1b3072c019c",
+  "outputSha256": "fb28e883be0467375eaae24a6da04ec69bc6492c3767e3428a74628f3c0e2ae4",
+  "workers": [
+    {
+      "worker": "pro",
+      "backend": "mlx-gpu-compensated",
+      "start": 0,
+      "count": 384,
+      "gradientSha256": "d05f00534be20209bba7fc256c2b4d5883e6472efa2c8f481cd7e75546861f7b"
+    },
+    {
+      "worker": "mini",
+      "backend": "mlx-gpu-compensated",
+      "start": 384,
+      "count": 384,
+      "gradientSha256": "5167772b7bf68d50138d88d15c7045e9adaaf6094aacbb207575bb88d8848181"
+    }
+  ],
+  "reducerSha256": "79b8d1aeea330e9c25ca4db1ab63e39e6d6a4ad6ae54babd564ee0a2ceeb0ca9",
+  "qualification": "Caller authenticates source and receipts; no scheduler or unattended dispatch. Quantized candidate requires independent evaluation before promotion.",
+  "masterSha256": "f7a37e76caba64aef180479aed7de903e045cb4d77b9849e597dc41452e0477c",
+  "planSha256": "8ed25c89f476b48de130c4073176d853b6109a77bbc49564456ab90fdafc5a52"
+}
