@@ -9,6 +9,7 @@ import {
 import { type AtlasAssets, type Vec3, toMeters } from "./assets";
 import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authority";
 import { ResidentTimeline } from "./timeline";
+import { ResidentProjection } from "./projection";
 export type { ResidentSnapshot };
 const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
 function disposeStage(stage: Stage) {
@@ -37,7 +38,7 @@ function disposeStage(stage: Stage) {
 }
 export class AtlasView {
   readonly stage: Stage;
-  readonly sim: ResidentSim | null;
+  private readonly sim: ResidentSim | null;
   readonly timeline: ResidentTimeline | null;
   readonly assets: AtlasAssets;
   readonly flight: AtlasFlight;
@@ -45,6 +46,8 @@ export class AtlasView {
   private route: THREE.Line;
   private readonly dropLines: THREE.LineSegments;
   private snapshotValue: ResidentSnapshot | null;
+  private readonly projection: ResidentProjection<ResidentSnapshot> | null;
+  private sceneDirty = false;
   private fixedResident = 0;
   private fixedFlight = 0;
   private last = 0;
@@ -80,7 +83,8 @@ export class AtlasView {
     this.timeline = timeline;
     this.assets = assets;
     this.flight = flight;
-    this.snapshotValue = sim?.snapshot() ?? null;
+    this.projection = sim ? new ResidentProjection(sim) : null;
+    this.snapshotValue = this.projection?.read().snapshot ?? null;
     this.marker = new THREE.Group();
     const hull = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.85),
@@ -168,6 +172,7 @@ export class AtlasView {
   }
   setTier(t: "low" | "medium" | "high") {
     this.stage.setTier(t);
+    this.sceneDirty = true;
   }
   setPlaybackRate(rate: number) {
     if (rate !== 1 && rate !== 4) throw Error("Unsupported playback rate");
@@ -198,11 +203,18 @@ export class AtlasView {
     this.dropLines.geometry.setFromPoints(lines);
     if (this.viewMode !== "follow") this.setCamera("aerial");
   }
+  private refreshProjection() {
+    if (!this.projection) return;
+    const frame = this.projection.read();
+    this.snapshotValue = frame.snapshot;
+    this.sceneDirty ||= frame.changed;
+  }
   callResident(agent: number, poiId: string) {
     if (!this.timeline || !this.sim || this.flight.running)
       throw Error("Resident runtime unavailable or flight in progress");
+    this.projection?.invalidate();
     const result = this.timeline.call(agent, poiId);
-    this.snapshotValue = this.sim.snapshot();
+    this.refreshProjection();
     return result;
   }
   dispatchSurvey(missionId: string) {
@@ -210,8 +222,9 @@ export class AtlasView {
       throw Error("Resident runtime unavailable");
     const r = this.flight.history().find((r) => r.id === missionId);
     if (!r) throw Error("Unknown accepted survey");
+    this.projection?.invalidate();
     const result = this.timeline.dispatchSurvey(r);
-    this.snapshotValue = this.sim.snapshot();
+    this.refreshProjection();
     return result;
   }
   approve(p: MissionPreview) {
@@ -270,9 +283,12 @@ export class AtlasView {
             this.fixedResident -= n;
             if (n) this.timeline.idle(n);
           }
-          this.snapshotValue = this.sim.snapshot();
-          this.stage.world.updateDynamic(this.snapshotValue);
-          this.stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
+          this.refreshProjection();
+          if (this.sceneDirty && this.snapshotValue) {
+            this.stage.world.updateDynamic(this.snapshotValue);
+            this.stage.world.updatePuppets(this.snapshotValue.agents, (a) => a.look ?? 0);
+            this.sceneDirty = false;
+          }
         }
         if (terminal) onTerminal(this.recordFlight(terminal));
         this.updateMarker();

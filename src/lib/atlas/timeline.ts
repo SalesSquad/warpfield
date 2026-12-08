@@ -19,6 +19,8 @@ export type Sim = {
   hash(): string;
   snapshot(): Snapshot;
   command(obj: unknown): { ok: boolean; code: number };
+  save?(): Uint8Array;
+  restore?(bytes: Uint8Array): boolean;
 };
 export type GroundTask = {
   id: string;
@@ -89,8 +91,13 @@ export class ResidentTimeline {
     start: string;
     phase: number;
     accepted: number;
+    planned: number;
   } | null = null;
   private phase = 0;
+  private faulted = false;
+  private requireHealthy() {
+    if (this.faulted) throw Error("Resident authority faulted; reopen from a verified journal");
+  }
   private readonly genesis: string;
   private baseFlights: number;
   private readonly destinations: Destination[];
@@ -148,6 +155,7 @@ export class ResidentTimeline {
     }
   }
   private advance(n: number) {
+    this.requireHealthy();
     if (!int(n, 0, MAX_TICK) || this.tick + n > MAX_TICK)
       throw Error("Resident replay budget exceeded");
     const target = this.tick + n;
@@ -163,11 +171,16 @@ export class ResidentTimeline {
     }
   }
   idle(n: number) {
+    this.requireHealthy();
     if (this.inFlight) throw Error("Cannot advance idle clock during flight");
     if (!int(n, 0, 120)) throw Error("Invalid idle batch");
     this.advance(Math.min(n, MAX_TICK - this.tick));
   }
   call(agent: number, poiId: string, survey?: MissionReceipt): GroundTask {
+    return this.atomicResident(() => this.issueCall(agent, poiId, survey));
+  }
+  private issueCall(agent: number, poiId: string, survey?: MissionReceipt): GroundTask {
+    this.requireHealthy();
     if (this.inFlight) throw Error("Finish the flight before dispatching residents");
     if (this.tick + CALL_TICKS > MAX_TICK || this.events.length + 3 > MAX_EVENTS)
       throw Error("Resident journal capacity reached; export and reopen");
@@ -216,6 +229,7 @@ export class ResidentTimeline {
   /** Match available original villagers to completed aerial visits. The
    * assignment cost is only a geometric estimate; actual arrival is observed. */
   dispatchSurvey(receipt: MissionReceipt) {
+    this.requireHealthy();
     if (this.inFlight) throw Error("Finish flight before ground dispatch");
     const previous = this.tasks.filter((t) => t.survey?.missionId === receipt.id);
     const ids = [...new Set(receipt.completedVisits)].filter(
@@ -241,11 +255,39 @@ export class ResidentTimeline {
     )
       throw Error("Ground dispatch exceeds resident budget");
     const plan = assignGroundChecks(actors, sites);
-    return plan.map((a) => ({ assignment: a, task: this.call(a.agent, a.poiId, receipt) }));
+    return this.atomicResident(() =>
+      plan.map((a) => ({ assignment: a, task: this.issueCall(a.agent, a.poiId, receipt) })),
+    );
+  }
+  // One source-owned checkpoint per operation, including individual commands.
+  private atomicResident<T>(operation: () => T): T {
+    this.requireHealthy();
+    if (!this.sim.save || !this.sim.restore) throw Error("Atomic resident dispatch unavailable");
+    const checkpoint = this.sim.save().slice();
+    const before = this.hash,
+      tick = this.tick;
+    const eventCount = this.events.length,
+      taskCount = this.tasks.length;
+    try {
+      return operation();
+    } catch (error) {
+      try {
+        if (!this.sim.restore(checkpoint) || this.tick !== tick || this.hash !== before)
+          throw Error("Checkpoint verification failed");
+        this.events.length = eventCount;
+        this.tasks.length = taskCount;
+      } catch {
+        this.faulted = true;
+        throw Error("Resident rollback failed; authority faulted");
+      }
+      throw error;
+    }
   }
   validateFlight(p: Pick<MissionPreview, "id" | "start" | "ticks">) {
+    this.requireHealthy();
     if (
       this.inFlight ||
+      !/^mission-[1-9][0-9]{0,8}$/.test(p.id) ||
       !int(p.ticks, 1, 10000) ||
       !isHash(p.start) ||
       this.tick + Math.floor((this.phase + p.ticks) / 2) > MAX_TICK ||
@@ -262,21 +304,35 @@ export class ResidentTimeline {
       flightDigest: p.start,
       residentHash: this.hash,
     });
-    this.inFlight = { id: p.id, tick: this.tick, start: p.start, phase: this.phase, accepted: 0 };
+    this.inFlight = {
+      id: p.id,
+      tick: this.tick,
+      start: p.start,
+      phase: this.phase,
+      accepted: 0,
+      planned: p.ticks,
+    };
   }
   flightTicks(n: number) {
+    this.requireHealthy();
     const f = this.inFlight;
-    if (!f || !int(n, 0, 120)) throw Error("No joint flight or invalid accepted tick count");
+    if (!f || !int(n, 0, 120) || f.accepted + n > f.planned)
+      throw Error("No joint flight or invalid accepted tick count");
     this.advance(Math.floor((this.phase + n) / 2));
     this.phase = (this.phase + n) % 2;
     f.accepted += n;
   }
   endFlight(r: MissionReceipt) {
+    this.requireHealthy();
     const f = this.inFlight;
     if (
       !f ||
       f.id !== r.id ||
       f.start !== r.start ||
+      f.planned !== r.plannedTicks ||
+      !isHash(r.actualEnd) ||
+      (r.status !== "verified" && r.status !== "interrupted") ||
+      (r.status === "verified" && (f.accepted !== f.planned || r.actualEnd !== r.plannedEnd)) ||
       f.accepted !== r.executedTicks ||
       this.tick !== f.tick + Math.floor((f.phase + r.executedTicks) / 2)
     )
@@ -291,6 +347,7 @@ export class ResidentTimeline {
     this.inFlight = null;
   }
   serialize(): ResidentJournal {
+    this.requireHealthy();
     if (this.inFlight) throw Error("Stop flight before saving joint journal");
     if (!residentPin) throw Error("Resident source unavailable");
     return {
@@ -307,6 +364,7 @@ export class ResidentTimeline {
    * calls and flight boundaries must match exact source state. The saved
    * receipt is an integrity/replay check, not an authenticated user record. */
   restore(raw: unknown, flights: MissionReceipt[]) {
+    this.requireHealthy();
     if (this.tick !== 0 || this.hash !== this.genesis || this.events.length || this.inFlight)
       throw Error("Restore requires a fresh resident timeline");
     const a = raw as ResidentJournal;

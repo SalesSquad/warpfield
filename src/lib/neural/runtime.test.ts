@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { encode, navFeatures, neuralClearance, neuralLog } from "./runtime.ts";
+import { weights } from "./weights.ts";
 import { requestClearance, writeFlightLog } from "../clearance.ts";
 const receipt = JSON.parse(
   readFileSync(new URL("../../../neural/training-receipt.json", import.meta.url), "utf8"),
@@ -97,4 +98,39 @@ test("all AI replacements execute with network disabled and expose evidence", as
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("adaptive sparse encoder preserves every Float32 bit of the dense reference", () => {
+  function reference(name: "e1" | "e2" | "action", x: Float32Array, relu: boolean) {
+    const p = weights.layers[name];
+    const raw = atob(p.weight);
+    const w = Float32Array.from(raw, (c) => {
+      const q = c.charCodeAt(0);
+      return (q > 127 ? q - 256 : q) * p.scale;
+    });
+    const result = new Float32Array(p.output);
+    for (let j = 0; j < p.output; j++) {
+      let v = p.bias[j];
+      for (let i = 0; i < p.input; i++) v += w[j * p.input + i] * x[i];
+      result[j] = relu ? Math.max(0, v) : v;
+    }
+    return result;
+  }
+  const texts = ["left and up", "oikealle, nouse, violetti", "", "not left", "🪐 tähtisumu"];
+  const inputs = [
+    ...Array.from({ length: 64 }, (_, i) => navFeatures(texts[i % texts.length], i / 10, i % 9)),
+    new Float32Array(weights.featureDim + weights.stateDim),
+    Float32Array.from({ length: weights.featureDim + weights.stateDim }, (_, i) => Math.sin(i)),
+  ];
+  for (const x of inputs) {
+    const hidden = reference("e2", reference("e1", x, true), true);
+    const actual = encode(x);
+    assert.deepEqual(actual.hidden, hidden);
+    assert.deepEqual(actual.logits, reference("action", hidden, false));
+  }
+  const invalid = new Float32Array(weights.featureDim + weights.stateDim);
+  invalid[0] = NaN;
+  assert.throws(() => encode(invalid), /Nonfinite prediction/);
+  invalid[0] = Infinity;
+  assert.throws(() => encode(invalid), /Nonfinite prediction/);
 });

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AtlasFlight } from "./authority.ts";
 import { ResidentTimeline, remainingVisits, type Sim } from "./timeline.ts";
+import { ResidentProjection } from "./projection.ts";
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
@@ -204,6 +205,8 @@ test("corrupt resident identity rejects the whole virtual survey before commands
           }
         : s;
     },
+    save: () => a.sim.save(),
+    restore: (bytes) => a.sim.restore(bytes),
     command: (obj) => {
       commands++;
       return a.sim.command(obj);
@@ -240,4 +243,150 @@ test("corrupt resident identity rejects the whole virtual survey before commands
   assert.equal(accepted.length, 3);
   assert.equal(commands, 3);
   assert.equal(new Set(accepted.map((v) => v.task.agent)).size, 3);
+});
+
+test("rejected second native ground command rolls back state, journal and task list", async () => {
+  const a = await drive(31);
+  // Replay the actual resident authority into a wrapper that injects one rejection.
+  const b = await setup();
+  b.flight.restore(a.flight.serialize());
+  let commands = 0;
+  let reject = true;
+  const shim: Sim = {
+    tick: (n) => b.sim.tick(n),
+    tickCount: () => b.sim.tickCount(),
+    hash: () => b.sim.hash(),
+    snapshot: () => b.sim.snapshot(),
+    save: () => b.sim.save(),
+    restore: (bytes) => b.sim.restore(bytes),
+    command: (obj) => {
+      commands++;
+      // Simulate even a mutating failure from the underlying command path.
+      const result = b.sim.command(obj);
+      return reject && commands === 2 ? { ok: false, code: -1 } : result;
+    },
+  };
+  const timeline = new ResidentTimeline(shim, b.destinations);
+  timeline.restore(a.timeline.serialize(), b.flight.history());
+  const before = timeline.serialize();
+  assert.throws(() => timeline.dispatchSurvey(a.receipt), /Resident call rejected/);
+  assert.equal(commands, 2);
+  assert.deepEqual(timeline.serialize(), before);
+  assert.deepEqual(timeline.history(), []);
+  reject = false;
+  const accepted = timeline.dispatchSurvey(a.receipt);
+  assert.equal(accepted.length, 3);
+  assert.equal(commands, 5);
+  const control = a.timeline.dispatchSurvey(a.receipt);
+  assert.deepEqual(accepted, control);
+  assert.deepEqual(timeline.serialize(), a.timeline.serialize());
+});
+
+test("resident flight tick budget rejects overrun before any authority mutation", async () => {
+  const a = await setup();
+  const p = a.flight.preview(visits);
+  assert.throws(() => a.timeline.startFlight({ ...p, id: "invalid" }), /budget/);
+  a.timeline.startFlight(p);
+  for (let remain = p.ticks; remain > 0;) {
+    const n = Math.min(120, remain);
+    a.timeline.flightTicks(n);
+    remain -= n;
+  }
+  const tick = a.timeline.tick,
+    hash = a.timeline.hash;
+  assert.throws(() => a.timeline.flightTicks(1), /invalid accepted tick count/);
+  assert.equal(a.timeline.tick, tick);
+  assert.equal(a.timeline.hash, hash);
+});
+
+test("real resident presentation skips unchanged snapshots without changing the world", async () => {
+  const a = await setup(),
+    b = await setup();
+  let snapshots = 0,
+    changed = 0;
+  const projection = new ResidentProjection({
+    tickCount: () => a.sim.tickCount(),
+    snapshot: () => {
+      snapshots++;
+      return a.sim.snapshot();
+    },
+  });
+  assert.equal(projection.read().changed, true);
+  for (let frame = 1; frame <= 480; frame++) {
+    if (frame % 4 === 0) {
+      a.sim.tick(1);
+      b.sim.tick(1);
+    }
+    const p = projection.read();
+    changed += Number(p.changed);
+    assert.deepEqual(p.snapshot, b.sim.snapshot());
+  }
+  assert.equal(snapshots, 121);
+  assert.equal(changed, 120);
+  assert.equal(a.sim.hash(), b.sim.hash());
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  const dest = a.destinations[0];
+  const cmd = { cmd: "call", agent: actor.id, x: dest.poi.pos[0], z: dest.poi.pos[2] };
+  projection.invalidate();
+  assert.ok(a.sim.command(cmd).ok);
+  assert.ok(b.sim.command(cmd).ok);
+  const updated = projection.read();
+  assert.equal(updated.changed, true);
+  assert.deepEqual(updated.snapshot, b.sim.snapshot());
+  assert.equal(projection.read().changed, false);
+  assert.equal(a.sim.hash(), b.sim.hash());
+});
+
+test("a rejected mutating single resident command is atomic and retryable", async () => {
+  const a = await setup(),
+    control = await setup();
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  const target = a.destinations[0];
+  let reject = true;
+  const shim: Sim = {
+    tick: (n) => a.sim.tick(n),
+    tickCount: () => a.sim.tickCount(),
+    hash: () => a.sim.hash(),
+    snapshot: () => a.sim.snapshot(),
+    save: () => a.sim.save(),
+    restore: (bytes) => a.sim.restore(bytes),
+    command: (obj) => {
+      const result = a.sim.command(obj);
+      assert.ok(result.ok);
+      return reject ? { ok: false, code: -1 } : result;
+    },
+  };
+  const timeline = new ResidentTimeline(shim, a.destinations);
+  const before = timeline.serialize();
+  assert.throws(() => timeline.call(actor.id, target.id), /Resident call rejected/);
+  assert.deepEqual(timeline.serialize(), before);
+  assert.deepEqual(timeline.history(), []);
+  reject = false;
+  assert.deepEqual(timeline.call(actor.id, target.id), control.timeline.call(actor.id, target.id));
+  assert.deepEqual(timeline.serialize(), control.timeline.serialize());
+});
+
+test("failed single-command rollback faults resident authority before any retry", async () => {
+  const a = await setup();
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  let commands = 0;
+  const shim: Sim = {
+    tick: (n) => a.sim.tick(n),
+    tickCount: () => a.sim.tickCount(),
+    hash: () => a.sim.hash(),
+    snapshot: () => a.sim.snapshot(),
+    save: () => a.sim.save(),
+    restore: () => false,
+    command: (obj) => {
+      commands++;
+      assert.ok(a.sim.command(obj).ok);
+      return { ok: false, code: -1 };
+    },
+  };
+  const timeline = new ResidentTimeline(shim, a.destinations);
+  assert.throws(() => timeline.call(actor.id, a.destinations[0].id), /rollback failed/);
+  assert.throws(() => timeline.call(actor.id, a.destinations[0].id), /authority faulted/);
+  assert.throws(() => timeline.idle(1), /authority faulted/);
+  assert.throws(() => timeline.serialize(), /authority faulted/);
+  assert.equal(commands, 1);
 });

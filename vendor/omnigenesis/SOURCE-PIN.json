@@ -26,7 +26,9 @@
     {
       "path": "omnigenesis/runtime/src/render/post.js",
       "blob": "436abc2f7a5afac5526df558f89d8c18e4f90f75",
-      "modified": false
+      "modified": true,
+      "adaptedBlob": "62a6a45e917a57f71fc518f98b40c45d38cd8f37",
+      "adaptation": "Dispose only explicit GPU targets, not numeric width/height metadata; render passes unchanged."
     },
     {
       "path": "omnigenesis/runtime/src/package.js",
@@ -44,5 +46,5 @@
       "modified": true
     }
   ],
-  "qualification": "Original renderer/LOD/materials/stub source kept; Warpfield only invokes grid parsing, not stub sim. Package decoder accepts preverified bytes; WASM adapter accepts preverified bytes and rejects all imports. Runtime changes are confined to the two adapted files."
+  "qualification": "Original renderer/LOD/materials/stub source retained except for a bounded Post target lifecycle fix. Warpfield only invokes grid parsing, not stub sim. Package decoder accepts preverified bytes; WASM adapter accepts preverified bytes and rejects all imports. Runtime changes are confined to the three explicitly adapted files."
 }

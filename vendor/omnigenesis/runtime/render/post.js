@@ -152,7 +152,9 @@ export class Post {
   }
   dispose() {
     if (!this.targets) return;
-    for (const t of Object.values(this.targets).flat()) t.dispose();
+    // w/h are dimensions, not GPU resources; release the explicit target set.
+    const { hdr, half, dof, bloom, bloomUp } = this.targets;
+    for (const t of [hdr, half, dof, ...bloom, ...bloomUp]) t.dispose();
     this.targets = null;
   }
   ensure(w, h) {
