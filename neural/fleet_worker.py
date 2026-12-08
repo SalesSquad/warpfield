@@ -120,8 +120,10 @@ def run():
  ap.add_argument("--weights",required=True);ap.add_argument("--source-sha",required=True);ap.add_argument("--worker",required=True)
  ap.add_argument("--total",type=int,default=768);ap.add_argument("--seed",type=int,default=20261203);ap.add_argument("--start",type=int,default=0);ap.add_argument("--count",type=int,default=32)
  ap.add_argument("--work",default="warpfield-full-model-fleet");ap.add_argument("--step",type=int,default=0);ap.add_argument("--id",default="profile")
- ap.add_argument("--backend",choices=["auto","numpy","mlx-cpu","mlx-gpu","mlx-gpu-compensated"],default="auto");ap.add_argument("--no-gpu",action="store_true");ap.add_argument("--include-compensated",action="store_true");ap.add_argument("--out",required=True)
+ ap.add_argument("--backend",choices=["auto","numpy","mlx-cpu","mlx-gpu","mlx-gpu-compensated","mlx-gpu-resident"],default="auto");ap.add_argument("--no-gpu",action="store_true");ap.add_argument("--include-compensated",action="store_true");ap.add_argument("--resident-batch",type=int,choices=[32,64,128,256],default=128);ap.add_argument("--out",required=True)
  a=ap.parse_args();artifact,p,weights_sha=load(a.weights)
+ if a.no_gpu and a.backend.startswith("mlx-gpu"):ap.error("GPU backend forbidden by --no-gpu")
+ if a.backend=="mlx-gpu-resident" and a.mode!="shard":ap.error("resident backend requires shard mode")
  assert 0<a.total<=4096 and 0<a.count and 0<=a.start<a.total and a.start+a.count<=a.total
  d,dataset_sha=data(a.total,a.seed,"test" if a.mode=="evaluate" else "train")
  common={"sourceSha":a.source_sha,"work":a.work,"worker":a.worker,"step":a.step,"datasetSha256":dataset_sha,"weightsSha256":weights_sha,"seed":a.seed,"total":a.total,"host":platform.machine(),"python":platform.python_version(),"numpy":np.__version__}
@@ -137,10 +139,30 @@ def run():
   if a.mode=="profile":r={**common,"schema":"warpfield.fleet.profile.v1","chosen":best,"profiles":profiles,"quantum":len(q[0]),"dimension":sum(v.size for v in p.values())}
   else:
    backend=best if a.backend=="auto" else a.backend
-   assert any(x["backend"]==backend and x["eligible"] for x in profiles)
+   quantum=64
+   if backend=="mlx-gpu-resident":
+    from resident_gradient import ResidentGradient
+    resident=ResidentGradient(p)
+    quantum=a.resident_batch
+    # Gate each distinct executed batch shape against the CPU oracle.
+    checked=set()
+    for i in range(a.start,a.start+a.count,quantum):
+     b=tuple(v[i:min(i+quantum,a.start+a.count)] for v in d)
+     if len(b[0]) in checked:continue
+     ref_loss,ref=numpy_grad(p,b);actual_loss,actual=resident(b)
+     rel=float(np.linalg.norm(actual.astype(np.float64)-ref)/max(np.linalg.norm(ref),1e-12))
+     lossrel=abs(actual_loss-ref_loss)/max(abs(ref_loss),1e-12)
+     eligible=bool(rel<.001 and lossrel<.001)
+     profiles.append({"backend":backend,"batch":len(b[0]),"relativeL2":rel,"relativeLoss":lossrel,"eligible":eligible})
+     if not eligible:raise RuntimeError("resident GPU failed CPU oracle")
+     checked.add(len(b[0]))
+    execute=resident
+   else:
+    if not any(x["backend"]==backend and x["eligible"] for x in profiles):raise RuntimeError("backend failed CPU oracle")
+    execute=lambda b:grad(p,b,backend)
    t=time.perf_counter();nparam=sum(v.size for v in p.values());g=np.zeros(nparam,np.float64);loss=0.
-   for i in range(a.start,a.start+a.count,64):
-    b=tuple(v[i:min(i+64,a.start+a.count)] for v in d);l,v=grad(p,b,backend);g+=v;loss+=l
+   for i in range(a.start,a.start+a.count,quantum):
+    b=tuple(v[i:min(i+quantum,a.start+a.count)] for v in d);l,v=execute(b);g+=v;loss+=l
    raw=g.astype("<f4").tobytes();assert np.isfinite(g).all() and np.isfinite(loss)
    r={**common,"schema":"warpfield.fleet.gradient.v1","id":a.id,"start":a.start,"count":a.count,"reduction":"sum","dimension":nparam,"lossSum":loss,"gradientSha256":sha(raw),"gradientGzip":base64.b64encode(gzip.compress(raw,mtime=0)).decode(),"backend":backend,"profiles":profiles,"computeMs":round((time.perf_counter()-t)*1000,3)}
  Path(a.out).write_text(json.dumps(r,separators=(",",":"))+"\n")
