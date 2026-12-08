@@ -2,16 +2,37 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { checkedUrl } from "./browser-guard.mjs";
 const url = checkedUrl(process.argv[2] || "http://127.0.0.1:18207/atlas");
+const nativeGpu = process.env.ATLAS_NATIVE_GPU === "1";
 const browser = await chromium.launch({
   headless: true,
-  args: ["--enable-webgl", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  chromiumSandbox: true,
+  channel: process.env.ATLAS_BROWSER_CHANNEL === "chrome" ? "chrome" : undefined,
+  args: nativeGpu
+    ? ["--enable-webgl"]
+    : ["--enable-webgl", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const errors = [];
+  const errors = [],
+    consoleErrors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => {
+    if (m.type() === "error") consoleErrors.push(m.text());
+  });
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.getByTestId("atlas-ready").waitFor({ timeout: 90000 });
+  const gpu = await page.getByLabel("Living Atlas three-dimensional scene").evaluate((canvas) => {
+    const gl = canvas.getContext("webgl2");
+    if (!gl) return null;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return {
+      vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+      renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    };
+  });
+  assert.ok(gpu);
+  if (nativeGpu) assert.doesNotMatch(gpu.renderer, /swiftshader|llvmpipe|software/i);
+  console.log("WEBGL_BACKEND", JSON.stringify(gpu));
   const store = () =>
     page.evaluate(() => {
       const key = Object.keys(localStorage).find((k) =>
@@ -19,7 +40,25 @@ try {
       );
       return key ? JSON.parse(localStorage.getItem(key)) : null;
     });
-  await page.getByLabel("Render quality", { exact: true }).selectOption("low");
+  const quality = page.getByLabel("Render quality", { exact: true });
+  const nextFrame = async () => {
+    const before = Number(await page.getByTestId("atlas-metrics").getAttribute("data-frames"));
+    await page.waitForFunction(
+      (n) =>
+        Number(
+          document.querySelector('[data-testid="atlas-metrics"]')?.getAttribute("data-frames"),
+        ) > n,
+      before,
+    );
+  };
+  await quality.selectOption("low");
+  await nextFrame();
+  await quality.selectOption("medium");
+  await nextFrame();
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await nextFrame();
+  await quality.selectOption("low");
+  await nextFrame();
   await page.getByRole("button", { name: "Preview expedition", exact: true }).click();
   await page.getByTestId("atlas-preview").waitFor();
   await page.getByLabel("Flight playback", { exact: true }).selectOption("4");
@@ -56,6 +95,7 @@ try {
   assert.equal(await page.getByTestId("atlas-digest").innerText(), r.actualEnd);
   assert.ok(await page.getByTestId("atlas-ground-dispatch").isDisabled());
   assert.deepEqual(errors, []);
+  assert.deepEqual(consoleErrors, []);
   console.log(
     JSON.stringify(
       {
@@ -67,8 +107,13 @@ try {
         verifiedArrivalAfterReload: true,
         duplicateDispatchDisabled: true,
         errors,
+        consoleErrors,
+        gpu,
+        nativeGpuRequested: nativeGpu,
+        browserSandboxRequested: true,
+        qualitySwitchAndResize: true,
         qualification:
-          "Actual desktop Chromium with SwiftShader; local journal replay, not joint continuous collision or physical GPU qualification.",
+          "Actual sandbox-requested desktop Chromium with reported scene WebGL backend; local journal replay, not joint continuous collision or GPU frame-time qualification.",
       },
       null,
       2,
