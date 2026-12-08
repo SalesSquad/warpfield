@@ -64,7 +64,10 @@ let baselineAvoided = 0;
 let logical = 0,
   avoided = 0;
 for (const [i, r] of cases.entries()) {
-  if (i % 8 === 0) { idle(old); idle(current); }
+  if (i % 8 === 0) {
+    idle(old);
+    idle(current);
+  }
   assert.equal(old.wf_get(10), current.wf_get(10));
   const a = preview(old, r, false),
     b = preview(current, r, true);
