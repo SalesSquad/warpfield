@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { AtlasFlight } from "./authority.ts";
+import { AtlasFlight, STORE_KEY } from "./authority.ts";
+import { AtlasCheckpoint } from "./checkpoint.ts";
 import { atlasPin } from "./pin.ts";
 import type { Destination, Vec3 } from "./assets.ts";
 const root = new URL("../../../", import.meta.url);
@@ -80,4 +81,71 @@ test("reject modified world pin and history receipt", async () => {
   assert.throws(() => fresh.restore(JSON.stringify(h)), /replay mismatch/);
   const another = await create();
   assert.throws(() => another.preview([{ id: "not-a-real-place", dwell: 3 }]), /Invalid visit/);
+});
+
+test("real WASM reuses edited itinerary prefix and retains exact cold plan", async () => {
+  const f = await create();
+  const baseline = f.preview(visits);
+  assert.equal(baseline.reusedWork, 0);
+  const second = f.preview(visits);
+  assert.equal(second.reusedWork, baseline.work);
+  assert.equal(second.reusedVisits, 3);
+  assert.equal(second.end, baseline.end);
+  assert.deepEqual(second.points, baseline.points);
+  const edited = [...visits.slice(0, 2), { id: "school", dwell: 3 }];
+  const reused = f.preview(edited);
+  const cold = (await create()).preview(edited);
+  assert.equal(reused.reusedVisits, 2);
+  assert.ok(reused.reusedWork > 0);
+  assert.deepEqual(reused.points, cold.points);
+  assert.deepEqual(reused.arrivals, cold.arrivals);
+  assert.equal(reused.end, cold.end);
+  assert.equal(reused.work, cold.work);
+  f.approve(reused.id);
+  assert.equal(complete(f).actualEnd, cold.end);
+  assert.equal(f.preview(edited).reusedVisits, 0);
+});
+
+test("replay-compatible WASM upgrade preserves append-only legacy receipts", async () => {
+  const legacy = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f";
+  assert.ok(STORE_KEY.endsWith(legacy));
+  const f = await create();
+  const p = f.preview(visits);
+  f.approve(p.id);
+  complete(f);
+  const old = JSON.parse(f.serialize());
+  old.flightSha256 = legacy;
+  old.receipts[0].flightSha256 = legacy;
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      data.set(k, v);
+    },
+    removeItem: (k: string) => {
+      data.delete(k);
+    },
+  };
+  let n = 0;
+  const store = new AtlasCheckpoint(storage, STORE_KEY, () => String(++n));
+  store.save(JSON.stringify(old));
+  const restored = await create();
+  restored.restore(store.load()!);
+  assert.deepEqual(restored.history(), old.receipts);
+  assert.equal(restored.pose().digest, f.pose().digest);
+  const next = restored.preview([{ id: "school", dwell: 3 }]);
+  restored.approve(next.id);
+  complete(restored);
+  const result = store.save(restored.serialize());
+  assert.equal(result.reusedParts, 1);
+  assert.equal(result.newParts, 1);
+  const fresh = await create();
+  fresh.restore(store.load()!);
+  assert.deepEqual(fresh.history(), restored.history());
+  const bad = structuredClone(old);
+  bad.receipts[0].actualEnd = "0000000000000000";
+  await assert.rejects(
+    async () => (await create()).restore(JSON.stringify(bad)),
+    /replay mismatch/,
+  );
 });
