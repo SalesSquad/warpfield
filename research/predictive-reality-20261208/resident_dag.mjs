@@ -1,0 +1,121 @@
+// Research-only isolated event-prefix DAG for the pinned Rust/WASM resident
+// authority. Never attach an existing live Timeline or perform live commands.
+import {createHash} from "node:crypto";
+import {createWasmSim} from "../../vendor/omnigenesis/runtime/sim/wasm.js";
+const MAX_BRANCHES=128,MAX_EVENTS=24,MAX_TICK=36000,MAX_SAVE=2*1024*1024;
+const MAX_NODES=1024,MAX_BYTES=64*1024*1024;
+const OWNER=Symbol("exclusive resident instance");
+const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const sha=b=>createHash("sha256").update(b).digest("hex");
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+const bounded=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+const exactKeys=(x,keys)=>Object.keys(x).sort().join(",")===[...keys].sort().join(",");
+function normalize(event){
+ assert(event&&typeof event==="object"&&!Array.isArray(event),"invalid event");
+ if(event.kind==="ticks"&&exactKeys(event,["kind","count"])&&bounded(event.count,1,120))return {kind:"ticks",count:event.count};
+ if(event.kind==="call"&&exactKeys(event,["kind","agent","x","z"])&&bounded(event.agent,1,1e6)&&[event.x,event.z].every(v=>typeof v==="number"&&Number.isFinite(v)&&Math.abs(v)<=1e6))return {kind:"call",agent:event.agent,x:Object.is(event.x,-0)?0:event.x,z:Object.is(event.z,-0)?0:event.z};
+ if(event.kind==="weather"&&exactKeys(event,["kind","weather"])&&["clear","rain"].includes(event.weather))return {kind:"weather",weather:event.weather};
+ throw Error("unsupported event");
+}
+function checkpoint(sim){
+ const bytes=sim.save();
+ assert(bytes instanceof Uint8Array&&bytes.length>0&&bytes.length<=MAX_SAVE,"invalid checkpoint size");
+ const tick=sim.tickCount(),hash=sim.hash();
+ assert(bounded(tick,0,MAX_TICK)&&/^[0-9a-f]{16}$/.test(hash),"invalid checkpoint identity");
+ return {bytes:bytes.slice(),tick,hash};
+}
+function restore(sim,state){
+ assert(sim.restore(state.bytes.slice()),"restore rejected");
+ const observed=checkpoint(sim);
+ assert(observed.tick===state.tick&&observed.hash===state.hash&&eq(observed.bytes,state.bytes),"restore parity");
+}
+function validRoot(root){
+ assert(root&&root.bytes instanceof Uint8Array&&root.bytes.length>0&&root.bytes.length<=MAX_SAVE&&bounded(root.tick,0,MAX_TICK)&&typeof root.hash==="string"&&/^[0-9a-f]{16}$/.test(root.hash),"invalid root");
+ return {bytes:root.bytes.slice(),tick:root.tick,hash:root.hash};
+}
+function validate(root,branches){
+ assert(Array.isArray(branches)&&branches.length>0&&branches.length<=MAX_BRANCHES,"branch budget");
+ return branches.map(b=>{
+  assert(Array.isArray(b)&&b.length>0&&b.length<=MAX_EVENTS,"event budget");
+  const e=b.map(normalize);
+  assert(root.tick+e.reduce((n,x)=>n+(x.kind==="ticks"?x.count:0),0)<=MAX_TICK,"tick budget");
+  return e;
+ });
+}
+function apply(sim,event,parent,work){
+ let result=null,refused=false,reason=null;
+ // Source command() only queues JSON; a nonnegative code is NOT proof
+ // that the actor exists or the action took effect. Reject unknown villagers.
+ if(event.kind==="call"&&!sim.snapshot().agents.some(a=>a.id===event.agent&&a.kind==="villager")){
+  return {state:parent,receipt:{kind:event.kind,code:null,refused:true,reason:"unknown_villager",tick:parent.tick,hash:parent.hash}};
+ }
+ if(event.kind==="ticks"){
+  sim.tick(event.count);work.ticks+=event.count;
+  assert(sim.tickCount()===parent.tick+event.count,"clock divergence");
+ }else{
+  const c=event.kind==="call"?{cmd:"call",agent:event.agent,x:event.x,z:event.z}:{cmd:"set_weather",kind:event.weather};
+  const r=sim.command(c);work.commands++;
+  assert(r&&Number.isSafeInteger(r.code)&&typeof r.ok==="boolean"&&r.ok===(r.code>=0),"command receipt");
+  result=r.code;
+  if(!r.ok){
+   refused=true;reason="source_rejected";
+   // Rejected commands may have mutated the source. Never cache that state.
+   restore(sim,parent);work.restores++;
+  }else assert(sim.tickCount()===parent.tick,"command changed clock");
+ }
+ const state=checkpoint(sim);
+ return {state,receipt:{kind:event.kind,code:result,refused,reason,tick:state.tick,hash:state.hash}};
+}
+const copyStep=node=>({receipt:{...node.receipt},bytes:node.state.bytes.slice()});
+const makeNode=(state,receipt=null)=>({state,receipt,children:new Map()});
+const counts=()=>({ticks:0,commands:0,restores:0,cacheHits:0,reusedTicks:0,reusedCommands:0,reset:false});
+export class ResidentDag{
+ #sim;#genesis;#root=null;#nodes=0;#bytes=0;#faulted=false;#limit;#byteLimit;
+ constructor(token,sim,limit,byteLimit){assert(token===OWNER,"exclusive runtime required");this.#sim=sim;this.#genesis=checkpoint(sim);this.#limit=limit;this.#byteLimit=byteLimit;}
+ // Source bytes are copied into an exclusively owned runtime. The caller
+ // must supply expected hashes from trusted pinned metadata, not arbitrary
+ // self-reported identities. No cache is shared across factory calls.
+ static async create({wasm,worldText,grid,seed,expected},limit=MAX_NODES,byteLimit=MAX_BYTES){
+  assert(bounded(limit,0,MAX_NODES)&&bounded(byteLimit,MAX_SAVE,MAX_BYTES),"cache budget");
+  assert(wasm instanceof Uint8Array&&grid instanceof Uint8Array&&typeof worldText==="string"&&bounded(seed,0,Number.MAX_SAFE_INTEGER),"invalid source");
+  assert(expected&&sha(wasm)===expected.wasm&&sha(grid)===expected.grid&&sha(worldText)===expected.world,"source binding");
+  const world=JSON.parse(worldText);assert(world.seed===seed,"seed binding");
+  const sim=await createWasmSim({world,worldText,gridBytes:grid.slice().buffer},{verifiedBytes:wasm.slice().buffer,seed});
+  return new ResidentDag(OWNER,sim,limit,byteLimit);
+ }
+ get size(){return {nodes:this.#nodes,bytes:this.#bytes,faulted:this.#faulted};}
+ genesis(){assert(!this.#faulted,"predictor faulted");return {...this.#genesis,bytes:this.#genesis.bytes.slice()};}
+ clear(){this.#root=null;this.#nodes=0;this.#bytes=0;}
+ evaluate(rootInput,input){
+  assert(!this.#faulted,"predictor faulted");
+  const root=validRoot(rootInput),branches=validate(root,input),work=counts(),results=[];let outputBytes=0;
+  try{
+   if(!this.#root||this.#root.state.tick!==root.tick||this.#root.state.hash!==root.hash||!eq(this.#root.state.bytes,root.bytes)){
+    restore(this.#sim,root);work.restores++;this.clear();this.#root=makeNode(root);this.#nodes=0;this.#bytes=root.bytes.length;work.reset=true;
+   }
+   for(const branch of branches){
+    let node=this.#root,loaded=false,cachable=true;const trace=[];
+    for(const event of branch){
+     const key=JSON.stringify(event);let next=cachable?node.children.get(key):undefined;
+     if(next){
+      work.cacheHits++;if(event.kind==="ticks")work.reusedTicks+=event.count;else if(next.receipt.code!==null)work.reusedCommands++;
+      loaded=false;
+     }else{
+      if(!loaded){restore(this.#sim,node.state);work.restores++;}
+      const r=apply(this.#sim,event,node.state,work);next=makeNode(r.state,r.receipt);loaded=true;
+      if(cachable&&this.#nodes<this.#limit&&this.#bytes+next.state.bytes.length<=this.#byteLimit){
+       node.children.set(key,next);this.#nodes++;this.#bytes+=next.state.bytes.length;
+      }else cachable=false;
+     }
+     node=next;outputBytes+=node.state.bytes.length;assert(outputBytes<=MAX_BYTES,"output state budget");trace.push(copyStep(node));
+     if(node.receipt.refused)break;
+    }
+    results.push({trace,completed:trace.length===branch.length&&!trace.at(-1).receipt.refused});
+   }
+   // The private runtime is restored to the exact supplied root. Returned
+   // state bytes are copies, so caller mutation cannot poison the cache.
+   restore(this.#sim,root);work.restores++;
+   return {results,work};
+  }catch(e){this.clear();this.#faulted=true;throw e;}
+ }
+}

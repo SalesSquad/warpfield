@@ -66,7 +66,7 @@ impl Scene {
             radius,
         })
     }
-    fn clear(&self, p: Pose, q: Pose, margin: i64) -> bool {
+    pub(crate) fn clear(&self, p: Pose, q: Pose, margin: i64) -> bool {
         for i in 5..OBJECTS {
             let a = self.object(i, p.tick).unwrap();
             let b = self.object(i, q.tick).unwrap();

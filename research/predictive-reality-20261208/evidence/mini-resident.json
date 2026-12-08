@@ -1,0 +1,115 @@
+{
+  "schema": "warpfield.resident-event-dag/v1",
+  "source": {
+    "wasm": "75548b81ff79fbefe17a899cb29ea0bb1e6efd6728ae45d8e3c44b4905d2e53e",
+    "grid": "48d02adfcf364dbf6fb8d1f3cded4370c8b01b01c3752d1871c38e9bb1eec6c8",
+    "world": "78208d4754582ba4b70ca55a1a81b96757dd9cb65f573033e740eec84ee10e50"
+  },
+  "seed": 20261201,
+  "packSha256": "834260f60c64f767351e216724add20e2fdcb827b7ff07e2b0e398a7250411db",
+  "root": {
+    "tick": 0,
+    "hash": "ddd4d571963b6a03",
+    "bytes": 9560
+  },
+  "branches": 48,
+  "eventsPerBranch": 9,
+  "first": {
+    "dense": {
+      "ticks": 34560,
+      "commands": 144,
+      "restores": 50,
+      "cacheHits": 0,
+      "reusedTicks": 0,
+      "reusedCommands": 0,
+      "reset": true
+    },
+    "dag": {
+      "ticks": 12000,
+      "commands": 50,
+      "restores": 50,
+      "cacheHits": 282,
+      "reusedTicks": 22560,
+      "reusedCommands": 94,
+      "reset": true
+    }
+  },
+  "edit": {
+    "dense": {
+      "ticks": 34560,
+      "commands": 144,
+      "restores": 49,
+      "cacheHits": 0,
+      "reusedTicks": 0,
+      "reusedCommands": 0,
+      "reset": false
+    },
+    "dag": {
+      "ticks": 240,
+      "commands": 1,
+      "restores": 2,
+      "cacheHits": 429,
+      "reusedTicks": 34320,
+      "reusedCommands": 143,
+      "reset": false
+    }
+  },
+  "refusal": {
+    "ticks": 0,
+    "commands": 0,
+    "restores": 2,
+    "cacheHits": 6,
+    "reusedTicks": 480,
+    "reusedCommands": 2,
+    "reset": false
+  },
+  "changedRoot": {
+    "ticks": 150,
+    "commands": 0,
+    "restores": 3,
+    "cacheHits": 0,
+    "reusedTicks": 0,
+    "reusedCommands": 0,
+    "reset": true
+  },
+  "exactEventStates": 864,
+  "exactStateBytes": 9083080,
+  "sameTickChangedRoot": {
+    "reset": true,
+    "hashEqual": false,
+    "cacheHits": 0
+  },
+  "directReplayExact": true,
+  "cache": {
+    "nodes": 150,
+    "bytes": 1610859,
+    "faulted": false
+  },
+  "timingSamplesMs": {
+    "dense": [
+      2934.6164999999996,
+      4087.543667,
+      4025.8675000000003,
+      4067.472833,
+      4017.3647079999973,
+      4077.4689999999973,
+      4072.9190830000007,
+      4039.209624999996
+    ],
+    "dag": [
+      547.2414170000002,
+      570.4539580000001,
+      560.6189160000013,
+      539.6946250000001,
+      518.1387500000019,
+      562.612333000001,
+      538.0622499999954,
+      559.9391670000041
+    ]
+  },
+  "medianMs": {
+    "dense": 4053.341228999998,
+    "dag": 553.5902920000021
+  },
+  "scope": "Original pinned og-sim WASM in private Node instances; exact save bytes plus tick/hash/code at every returned event boundary; cache disabled comparison executes all events, not live Timeline. Timings include restore/save/copy, two request rounds, exclude WASM compilation and assertions."
+}
