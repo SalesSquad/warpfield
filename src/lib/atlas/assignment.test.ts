@@ -106,3 +106,9 @@ test("compact matching retains exact original plans at ties and full capacity", 
     assert.deepEqual(assignGroundChecks(actors, sites), reference(actors, sites));
   }
 });
+
+test("all equal costs retain legacy actor and site priority", () => {
+  const actors = Array.from({ length: 64 }, (_, i) => ({ id: 64 - i, pos: [0, 0, 0] }));
+  const sites = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, pos: [0, 0, 0] }));
+  assert.deepEqual(assignGroundChecks(actors, sites), sites.map((s, i) => ({ agent: i + 1, poiId: s.id, estimateMm: 0 })));
+});
