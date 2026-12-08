@@ -1,0 +1,25 @@
+{
+  "schema": "nexus.gradient-round/v1",
+  "work": "warpfield-full-model-fleet",
+  "sourceSha": "b3726e378162dd3261808b863f9c5a775cb3959b",
+  "datasetSha256": "0e9f838ab6cd1d7ff97f9d958b93cf1639589df08253e737c9423224ca2bd4dc",
+  "weightsSha256": "106db8101d0fd7f3c6119b2730f26cd64daf518eb89150d1bc8e6428630a6cb1",
+  "step": 0,
+  "start": 0,
+  "count": 768,
+  "dimension": 8192,
+  "shards": [
+    {
+      "id": "pro",
+      "worker": "pro",
+      "start": 0,
+      "count": 384
+    },
+    {
+      "id": "mini",
+      "worker": "mini",
+      "start": 384,
+      "count": 384
+    }
+  ]
+}
