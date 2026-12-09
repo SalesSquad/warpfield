@@ -6,6 +6,9 @@ pub mod atlas_runtime;
 mod counterfactual;
 mod macros;
 mod world_program;
+#[path = "../../../vendor/world-engine/dependency.rs"]
+mod survey_dependency;
+pub mod survey_schedule;
 #[cfg(feature = "predictive-research")]
 pub mod predictive_reality;
 pub use atlas_runtime::*;

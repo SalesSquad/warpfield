@@ -1,0 +1,16 @@
+{
+  "base": "a1eeef787dc8e7916fc6e8d14514ffd1f0616d9c",
+  "oldFlightSha256": "f73a1d4879dc1feb9519d6b60857b9f0505766aa76837e8d71c5bcc7f45373e7",
+  "newFlightSha256": "77cdd01fb8d576f22a6e0ff68c936c5c49256e96e5ae6371fb076c09a69c9f10",
+  "exactFlightTicks": 413,
+  "legacyReceiptsReplayed": 1,
+  "exactFlightEnd": "59d2b47e227737b4",
+  "requests": 2,
+  "exactAlternatives": 6,
+  "exactBoundaries": 42,
+  "flightCompiles": {
+    "before": 2,
+    "after": 1
+  },
+  "scope": "Actual old/new pinned flight WASM, per-tick pose/digest parity and prior receipt reconstruction; existing #35 vs new survey session logic using identical new WASM assets; compile counts only, no latency claim."
+}
