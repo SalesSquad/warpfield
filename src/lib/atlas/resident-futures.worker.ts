@@ -6,21 +6,28 @@ import {
 import type { ResidentRoot } from "./resident-dag.mjs";
 import componentUrl from "./og_sim_component_candidate.wasm?url";
 import { componentPin } from "./component-pin.ts";
+import { forecastSurvey, type SurveyInput, type SurveyForecast } from "./survey-futures.ts";
 
-export type ForecastRequest = {
-  assets?: FutureSource;
-  root: ResidentRoot;
-  agent: number;
-  destination: { id: string; pos: readonly number[] };
-};
+export type ForecastRequest = { assets?: FutureSource } & (
+  | {
+      kind: "resident";
+      root: ResidentRoot;
+      agent: number;
+      destination: { id: string; pos: readonly number[] };
+    }
+  | { kind: "survey"; input: SurveyInput }
+);
 export type ForecastResponse =
-  { ok: true; forecast: ResidentForecast } | { ok: false; error: string };
+  | { ok: true; kind: "resident"; forecast: ResidentForecast }
+  | { ok: true; kind: "survey"; forecast: SurveyForecast }
+  | { ok: false; error: string };
 const channel = globalThis as unknown as {
   onmessage: ((event: MessageEvent<ForecastRequest>) => void) | null;
   postMessage(value: ForecastResponse): void;
 };
 let session: Awaited<ReturnType<typeof createResidentForecastSession>> | null = null;
 let busy = false;
+let source: FutureSource | null = null;
 async function loadComponent(): Promise<ArrayBuffer | undefined> {
   // Optional forecast asset: transport failure leaves original engine.
   // Invalid bytes are never executed (source hash checked at factory).
@@ -56,21 +63,28 @@ channel.onmessage = async ({ data }) => {
   }
   busy = true;
   try {
-    if (!session) {
+    if (!source) {
       if (!data.assets) throw Error("Forecast source unavailable");
-      session = await createResidentForecastSession({
-        ...data.assets,
-        componentBytes: await loadComponent(),
-      });
+      source = { ...data.assets, componentBytes: await loadComponent() };
     } else if (data.assets) throw Error("Forecast source already bound");
-    const forecast = session(data.root, data.agent, data.destination);
-    channel.postMessage({ ok: true, forecast });
+    if (data.kind === "survey") {
+      const forecast = await forecastSurvey(source, data.input);
+      channel.postMessage({ ok: true, kind: "survey", forecast });
+    } else if (data.kind === "resident") {
+      session ??= await createResidentForecastSession(source);
+      channel.postMessage({
+        ok: true,
+        kind: "resident",
+        forecast: session(data.root, data.agent, data.destination),
+      });
+    } else throw Error("Unknown forecast request");
   } catch (error) {
     channel.postMessage({
       ok: false,
       error: error instanceof Error ? error.message : "Forecast failed",
     });
     session = null;
+    source = null;
   } finally {
     busy = false;
   }

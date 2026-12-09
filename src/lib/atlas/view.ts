@@ -11,6 +11,7 @@ import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authori
 import { ResidentTimeline } from "./timeline";
 import { ResidentProjection } from "./projection";
 import type { ResidentForecast } from "./resident-futures";
+import type { SurveyForecast } from "./survey-futures";
 import type { ForecastRequest, ForecastResponse } from "./resident-futures.worker";
 export type { ResidentSnapshot };
 const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
@@ -229,26 +230,61 @@ export class AtlasView {
       tick: this.sim.tickCount(),
       hash: this.sim.hash(),
     };
+    const forecast = await this.requestForecast({
+      kind: "resident",
+      root,
+      agent,
+      destination: { id: poiId, pos: destination.poi.pos },
+    });
+    if (!("alternatives" in forecast) || !("agent" in forecast))
+      throw Error("Resident forecast response mismatch");
+    return forecast;
+  }
+  async previewSurvey(plan: MissionPreview): Promise<SurveyForecast> {
+    if (
+      !this.sim ||
+      !this.timeline ||
+      this.flight.running ||
+      this.disposed ||
+      this.flight.pose().digest !== plan.start
+    )
+      throw Error("Joint forecast unavailable or stale flight");
+    const root = {
+      bytes: this.sim.save().slice(),
+      tick: this.sim.tickCount(),
+      hash: this.sim.hash(),
+    };
+    const { id, visits, start, end, ticks, arrivals } = plan;
+    const forecast = await this.requestForecast({
+      kind: "survey",
+      input: {
+        root,
+        journal: this.timeline.serialize(),
+        flightHistory: this.flight.serialize(),
+        plan: { id, visits, start, end, ticks, arrivals },
+        flightBytes: this.assets.flightBytes,
+        pack: this.assets.pack,
+      },
+    });
+    if (!("planId" in forecast) || forecast.planId !== plan.id || forecast.flightEnd !== plan.end)
+      throw Error("Joint forecast response mismatch");
+    return forecast;
+  }
+  private requestForecast(request: ForecastRequest): Promise<ResidentForecast | SurveyForecast> {
     if (this.stopForecast) throw Error("Forecast already running");
     const existing = this.forecastWorker;
     const worker =
       existing ??
       new Worker(new URL("./resident-futures.worker.ts", import.meta.url), { type: "module" });
     this.forecastWorker = worker;
-    const request: ForecastRequest = {
-      assets: existing
-        ? undefined
-        : {
-            world: this.assets.world,
-            worldText: this.assets.worldText,
-            gridBytes: this.assets.gridBytes,
-            residentBytes: this.assets.residentBytes,
-          },
-      root,
-      agent,
-      destination: { id: poiId, pos: destination.poi.pos },
-    };
-    return new Promise<ResidentForecast>((resolve, reject) => {
+    if (!existing)
+      request.assets = {
+        world: this.assets.world,
+        worldText: this.assets.worldText,
+        gridBytes: this.assets.gridBytes,
+        residentBytes: this.assets.residentBytes,
+      };
+    return new Promise<ResidentForecast | SurveyForecast>((resolve, reject) => {
       const finish = (keep: boolean) => {
         clearTimeout(timer);
         worker.onmessage = null;
@@ -264,9 +300,16 @@ export class AtlasView {
         finish(false);
         reject(Error(reason));
       };
-      const timer = setTimeout(() => cancel("Forecast deadline exceeded"), 15000);
+      const timer = setTimeout(
+        () => cancel("Forecast deadline exceeded"),
+        request.kind === "survey" ? 30000 : 15000,
+      );
       this.stopForecast = () => cancel("Forecast cancelled");
       worker.onmessage = ({ data }: MessageEvent<ForecastResponse>) => {
+        if (data.ok && data.kind !== request.kind) {
+          cancel("Forecast response kind mismatch");
+          return;
+        }
         finish(data.ok);
         if (data.ok) resolve(data.forecast);
         else reject(Error(data.error));

@@ -1,6 +1,7 @@
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { assignGroundChecks } from "./assignment.ts";
+import { equalStateBytes } from "./resident-dag.mjs";
 import type { Destination, Vec3 } from "./assets.ts";
 import type { MissionPreview, MissionReceipt, Visit } from "./authority.ts";
 
@@ -109,6 +110,31 @@ export class ResidentTimeline {
     this.genesis = sim.hash();
     this.baseFlights = baseFlights;
     this.destinations = structuredClone(destinations);
+  }
+  /** Copy an already replay-verified timeline into a separate fresh simulator.
+   * For isolated forecasts only: no persistent receipt or live authority is
+   * granted by copying. Preserve the carried half-tick and task observations.
+   */
+  forkForecast(sim: Sim): ResidentTimeline {
+    this.requireHealthy();
+    if (this.inFlight || sim === this.sim || !this.sim.save || !sim.save || !sim.restore)
+      throw Error("Forecast fork unavailable");
+    const out = new ResidentTimeline(sim, this.destinations, this.baseFlights);
+    if (out.genesis !== this.genesis) throw Error("Forecast fork source mismatch");
+    const bytes = this.sim.save();
+    if (
+      !bytes.length ||
+      bytes.length > 2 * 1024 * 1024 ||
+      !sim.restore(bytes) ||
+      sim.tickCount() !== this.tick ||
+      sim.hash() !== this.hash ||
+      !equalStateBytes(sim.save(), bytes)
+    )
+      throw Error("Forecast fork state mismatch");
+    out.phase = this.phase;
+    out.events = structuredClone(this.events);
+    out.tasks = structuredClone(this.tasks);
+    return out;
   }
   get exhausted() {
     return this.sim.tickCount() >= MAX_TICK;

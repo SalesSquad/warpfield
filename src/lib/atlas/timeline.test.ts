@@ -530,3 +530,105 @@ test("component path forecast uses candidate only for prediction and matches ori
     JSON.stringify({ requests: 9, alternatives: 36, reusedPaths: reused }),
   );
 });
+
+test("joint survey forecast replays flight and actual survey task observations without live mutation", async () => {
+  const { forecastSurvey } = await import("./survey-futures.ts");
+  const a = await setup();
+  a.timeline.idle(15);
+  const plan = a.flight.preview(visits);
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const input = {
+    root,
+    journal: a.timeline.serialize(),
+    flightHistory: a.flight.serialize(),
+    plan,
+    flightBytes: bytes("src/lib/authority/warp_core.wasm"),
+    pack: bytes("public/living-atlas/world.wfa"),
+  };
+  const forecast = await forecastSurvey(source, input);
+  assert.equal(forecast.predictionEngine, "component-path");
+  assert.equal(forecast.flightEnd, plan.end);
+  assert.equal(forecast.dispatchTick, 15 + Math.floor(plan.ticks / 2));
+  assert.equal(forecast.assignments.length, 3);
+  assert.deepEqual(a.sim.save(), root.bytes);
+  assert.deepEqual(a.timeline.serialize(), input.journal);
+  assert.equal(a.flight.serialize(), input.flightHistory);
+  assert.equal(a.flight.pose().digest, plan.start);
+  a.timeline.startFlight(plan);
+  a.flight.approve(plan.id);
+  let receipt = null;
+  while (a.flight.running) {
+    const before = a.flight.pose().tick;
+    receipt = a.flight.advance(120);
+    a.timeline.flightTicks(a.flight.pose().tick - before);
+  }
+  assert.ok(receipt);
+  a.timeline.endFlight(receipt);
+  assert.equal(a.timeline.hash, forecast.dispatchHash);
+  const assignments = a.timeline.dispatchSurvey(receipt);
+  for (let i = 0; i < 4; i++) a.timeline.idle(120);
+  assert.equal(a.timeline.hash, forecast.endHash);
+  assert.equal(a.timeline.tick, forecast.endTick);
+  assert.deepEqual(
+    forecast.assignments,
+    assignments.map((x) => ({
+      assignment: x.assignment,
+      task: a.timeline.history().find((t) => t.id === x.task.id),
+    })),
+  );
+  assert.equal(forecast.exactBoundaries, Math.ceil(plan.ticks / 120) + 2 + 17);
+  assert.equal(forecast.sharedResidentTicks, 120);
+  assert.deepEqual(
+    forecast.alternatives.map((x) => x.delayTicks),
+    [0, 120, 240],
+  );
+  assert.ok(forecast.alternatives.every((x) => x.endTick === forecast.endTick && x.total === 3));
+  console.log("JOINT_SURVEY_FORECAST", JSON.stringify(forecast));
+});
+test("joint survey refuses changed root and forged flight receipt before dispatch", async () => {
+  const { forecastSurvey } = await import("./survey-futures.ts");
+  const a = await setup(),
+    p = a.flight.preview(visits);
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+  };
+  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const input = {
+    root,
+    journal: a.timeline.serialize(),
+    flightHistory: a.flight.serialize(),
+    plan: p,
+    flightBytes: bytes("src/lib/authority/warp_core.wasm"),
+    pack: bytes("public/living-atlas/world.wfa"),
+  };
+  const bad = root.bytes.slice();
+  bad[bad.length - 1] ^= 1;
+  await assert.rejects(
+    forecastSurvey(source, { ...input, root: { ...root, bytes: bad } }),
+    /root mismatch/,
+  );
+  await assert.rejects(
+    forecastSurvey(source, { ...input, plan: { ...p, end: "0000000000000000" } }),
+    /flight preview mismatch/,
+  );
+  const corrupt = source.residentBytes.slice(0);
+  new Uint8Array(corrupt)[0] ^= 1;
+  await assert.rejects(
+    forecastSurvey({ ...source, residentBytes: corrupt }, input),
+    /asset binding/,
+  );
+  assert.deepEqual(a.sim.save(), root.bytes);
+  assert.equal(a.flight.pose().digest, p.start);
+});

@@ -11,6 +11,7 @@ import { loadAtlasAssets, type AtlasAssets, toMeters } from "@/lib/atlas/assets"
 import { atlasPin } from "@/lib/atlas/pin";
 import type { AtlasView, ResidentSnapshot } from "@/lib/atlas/view";
 import type { ResidentForecast } from "@/lib/atlas/resident-futures";
+import type { SurveyForecast } from "@/lib/atlas/survey-futures";
 import { remainingVisits, type GroundTask } from "@/lib/atlas/timeline";
 import { AtlasCheckpoint } from "@/lib/atlas/checkpoint";
 import { PlanLibrary } from "@/lib/atlas/plan-library";
@@ -65,6 +66,9 @@ export function AtlasExplorer() {
   const [forecast, setForecast] = useState<ResidentForecast | null>(null);
   const [forecastBusy, setForecastBusy] = useState(false);
   const [forecastError, setForecastError] = useState("");
+  const [surveyForecast, setSurveyForecast] = useState<SurveyForecast | null>(null);
+  const [surveyBusy, setSurveyBusy] = useState(false);
+  const [surveyError, setSurveyError] = useState<{ planId: string; message: string } | null>(null);
   const [savedPlans, setSavedPlans] = useState<Visit[][]>([]);
   const [planNotice, setPlanNotice] = useState("");
   const [ownsPlanWriter, setOwnsPlanWriter] = useState(false);
@@ -298,6 +302,8 @@ export function AtlasExplorer() {
       const p = s.flight.preview(itinerary);
       s.view.showPlan(p);
       setPending(p);
+      setSurveyForecast(null);
+      setSurveyError(null);
       setStatus("Review exact flight · awaiting approval");
       setProgress(0);
       setVisited(0);
@@ -350,6 +356,9 @@ export function AtlasExplorer() {
     setForecast(null);
     setForecastBusy(false);
     setForecastError("");
+    setSurveyForecast(null);
+    setSurveyBusy(false);
+    setSurveyError(null);
     if (discard)
       try {
         if (!writer.current || !checkpointStore.current)
@@ -370,9 +379,25 @@ export function AtlasExplorer() {
     setVisited(0);
     setReload((n) => n + 1);
   }
+  async function compareSurveyFutures() {
+    const s = session.current,
+      p = pending;
+    if (!s || !p || forecastBusy || surveyBusy || !editable) return;
+    setSurveyForecast(null);
+    setSurveyError(null);
+    setSurveyBusy(true);
+    try {
+      const result = await s.view.previewSurvey(p);
+      if (session.current === s) setSurveyForecast(result);
+    } catch (e) {
+      if (session.current === s) setSurveyError({ planId: p.id, message: msg(e) });
+    } finally {
+      if (session.current === s) setSurveyBusy(false);
+    }
+  }
   async function compareResidentFutures() {
     const s = session.current;
-    if (!s || resident === null || forecastBusy || !editable) return;
+    if (!s || resident === null || forecastBusy || surveyBusy || !editable) return;
     setForecast(null);
     setForecastError("");
     setForecastBusy(true);
@@ -731,6 +756,56 @@ export function AtlasExplorer() {
                 <span>
                   Expected end <code>{pending.end}</code>
                 </span>
+                {snap && editable ? (
+                  <button
+                    data-testid="atlas-survey-forecast"
+                    disabled={surveyBusy || forecastBusy}
+                    onClick={() => void compareSurveyFutures()}
+                  >
+                    {surveyBusy ? "Comparing joint survey…" : "Compare flight and ground survey"}
+                  </button>
+                ) : null}
+                {editable && surveyError?.planId === pending.id ? (
+                  <p role="alert">{surveyError.message}</p>
+                ) : null}
+                {editable &&
+                surveyForecast?.planId === pending.id &&
+                surveyForecast.flightEnd === pending.end ? (
+                  <div
+                    className="atlas-proof"
+                    data-testid="atlas-survey-forecast-result"
+                    role="status"
+                  >
+                    <strong>Isolated expedition forecast</strong>
+                    <span>
+                      Captured tick {surveyForecast.rootTick} · compare outcomes 16 s after
+                      predicted flight completion.
+                    </span>
+                    <span>
+                      Private flight replay and exact resident replay. No dispatch or approval.
+                    </span>
+                    {surveyForecast.alternatives.map((a) => (
+                      <div className="atlas-survey-alternative" key={a.delayTicks}>
+                        <strong>
+                          {a.delayTicks === 0
+                            ? "Dispatch immediately"
+                            : "Wait " + a.delayTicks / 30 + " s"}
+                          : {a.arrived}/{a.total} arrived
+                        </strong>
+                        {a.assignments.map((x) => (
+                          <span key={x.task.id}>
+                            Resident {x.assignment.agent} · {label(x.assignment.poiId)} ·{" "}
+                            {label(x.task.status)}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                    <small>
+                      {surveyForecast.exactBoundaries} exact state boundaries compared ·{" "}
+                      {surveyForecast.sharedResidentTicks} shared waiting ticks reused.
+                    </small>
+                  </div>
+                ) : null}
               </div>
             ) : null}
             {mode === "flying" || mode === "verified" || mode === "interrupted" ? (
@@ -792,6 +867,7 @@ export function AtlasExplorer() {
                       onClick={() => void compareResidentFutures()}
                       disabled={
                         forecastBusy ||
+                        surveyBusy ||
                         !editable ||
                         !assets?.destinations.some((d) => d.id === selected) ||
                         groundTasks.some((t) => t.agent === resident && t.status === "traveling")

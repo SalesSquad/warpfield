@@ -5,12 +5,23 @@
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-export async function createWasmSim(pkg, { seed, url = 'og_sim.wasm', verifiedBytes, componentMode = 0 } = {}) {
-  const bytes = verifiedBytes ?? await fetch(url).then(r=>{if(!r.ok)throw Error(`og_sim.wasm: HTTP ${r.status}`);return r.arrayBuffer()});
+async function prepare(bytes,verified) {
   if (bytes.byteLength < 8) throw new Error('og_sim.wasm: empty');
   const mod = await WebAssembly.compile(bytes);
-  // Warpfield: never replace missing imports with inert stubs.
   if(WebAssembly.Module.imports(mod).length)throw Error('unexpected og-sim imports');
+  // Immutable compiled module, separate source-created WASM memory per call.
+  return (pkg,{seed,componentMode=0}={}) => instantiate(pkg,mod,{seed,componentMode,verified});
+}
+export async function prepareVerifiedWasmSim(verifiedBytes) {
+  if(!(verifiedBytes instanceof ArrayBuffer))throw Error('expected verified wasm bytes');
+  return prepare(verifiedBytes,true);
+}
+export async function createWasmSim(pkg, { seed, url = 'og_sim.wasm', verifiedBytes, componentMode = 0 } = {}) {
+  const bytes = verifiedBytes ?? await fetch(url).then(r=>{if(!r.ok)throw Error('og_sim.wasm: HTTP '+r.status);return r.arrayBuffer()});
+  const factory=await prepare(bytes,Boolean(verifiedBytes));
+  return factory(pkg,{seed,componentMode});
+}
+async function instantiate(pkg,mod,{seed,componentMode,verified}){
   const inst=await WebAssembly.instantiate(mod,{});
   const X = inst.exports;
   for (const f of ['og_alloc', 'og_free', 'og_create', 'og_tick', 'og_command', 'og_snapshot', 'og_save', 'og_restore', 'og_hash']) {
@@ -34,7 +45,7 @@ export async function createWasmSim(pkg, { seed, url = 'og_sim.wasm', verifiedBy
   X.og_free(gp, grid.length); X.og_free(wp, world.length);
   if (rc !== 0) throw new Error(`og_create failed (${rc})`);
   if(componentMode!==0){
-    if(componentMode!==4||!verifiedBytes||typeof X.og_component_mode!=='function'||typeof X.og_component_stat!=='function'||X.og_component_mode(componentMode)!==0)throw Error('component forecast mode unavailable');
+    if(componentMode!==4||!verified||typeof X.og_component_mode!=='function'||typeof X.og_component_stat!=='function'||X.og_component_mode(componentMode)!==0)throw Error('component forecast mode unavailable');
   }
   let tick = 0;
   const sim = {
