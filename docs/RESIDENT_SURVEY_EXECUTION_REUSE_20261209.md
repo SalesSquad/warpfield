@@ -16,3 +16,5 @@ rm src/lib/atlas/.survey-futures-before.ts
 node --experimental-strip-types --test src/lib/atlas/timeline.test.ts
 npm run typecheck
 ```
+
+Actual Chrome 158.0.8127.108 on M6: joint forecast and individual forecast in same worker, 23 exact joint boundaries, 120 shared waiting ticks, 0 live commands, unchanged flight digest, frames continued, no page errors. Browser exit 0. Raw adjacent browser receipt.
