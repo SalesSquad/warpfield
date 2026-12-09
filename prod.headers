@@ -1,0 +1,11 @@
+HTTP/2 302 
+cache-control: no-store, max-age=0
+content-type: text/plain
+date: Wed, 09 Dec 2026 00:15:31 GMT
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fwarpfield-pi.vercel.app%2Fatlas&nonce=ad2391a4fe6694014d33f1f0c37bbb10ca03bf01387ba7ad69cf31ee27ecb787
+server: Vercel
+set-cookie: _vercel_sso_nonce=5037627b3d8849766c7eac957f6b199f1a7e676f3102655d; Max-Age=3600; Path=/; Secure; HttpOnly; SameSite=Lax
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-frame-options: DENY
+x-vercel-id: arn1::2h4mv-1796775331308-a13760eb7e51
+

@@ -1,0 +1,70 @@
+HTTP/2 302 
+cache-control: no-store, max-age=0
+content-type: text/plain
+date: Wed, 09 Dec 2026 00:14:21 GMT
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fwarpfield-b7z4anhrx-salessquads-projects.vercel.app%2Fatlas&nonce=1e6529ca7a926d567bda0ef98d350a4292aeefe0cdd14e96b8432380b298731b
+server: Vercel
+set-cookie: _vercel_sso_nonce=a09548f0bbdec2e8bc20edb18f1b9aa201a148b211d1ae82; Max-Age=3600; Path=/; Secure; HttpOnly; SameSite=Lax
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-frame-options: DENY
+x-robots-tag: noindex
+x-vercel-id: arn1::628cj-1796775261718-f7f562316e6d
+
+HTTP/2 307 
+age: 0
+cache-control: public, max-age=0, must-revalidate
+content-security-policy: default-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live;script-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live va.vercel-scripts.com chrome-extension://* https://vercel.live 'unsafe-eval' 'unsafe-inline' blob: https://*.stripe.com https://accounts.google.com/gsi/client *.googleapis.com cdp.vercel.com https://*.fides-cdn.ethyca.com;style-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live https://vercel.live 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com;img-src 'self' blob: data: vercel.com *.vercel.sh vercel.live https://vercel.live https://vercel.com *.vercel.com https://flag.vercel.app https://avatars.githubusercontent.com https://cdn.jsdelivr.net https://prod-uk-services-workspac-workspacefilespublicbuck-vs4gjqpqjkh6.s3.amazonaws.com https://api-frameworks.vercel.sh https://api.vercel.com https://github.com https://images.ctfassets.net https://og-image.vercel.app https://cdn.cosmicjs.com https://cdn.raster.app https://img.youtube.com https://raw.githubusercontent.com https://www.datocms-assets.com https://t3.gstatic.com https://dmmcy0pwk6bqi.cloudfront.net https://basehub.earth https://7nyt0uhk7sse4zvn.public.blob.vercel-storage.com https://lishhsx6kmthaacj.public.blob.vercel-storage.com https://myyiyhf3s6nwxrpk.public.blob.vercel-storage.com https://fvqcrhkhgatlyl2m.public.blob.vercel-storage.com https://py8fhxnkzwtsqdo9.public.blob.vercel-storage.com https://*.stripe.com *.public.blob.vercel-storage.com *.private.blob.vercel-storage.com;media-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live blob: data: videos.ctfassets.net user-images.githubusercontent.com *.public.blob.vercel-storage.com *.private.blob.vercel-storage.com;connect-src data: 'self' vercel.com *.vercel.com *.vercel.sh vercel.live https://vercel.live wss://ws-us3.pusher.com https://public.api.bsky.app https://bots.fyi https://fonts.googleapis.com wss://ai-gateway.vercel.sh https://api.stripe.com https://accounts.google.com/gsi/ https://places.googleapis.com https://maps.googleapis.com https://*.public.blob.vercel-storage.com https://*.private.blob.vercel-storage.com https://api.knock.app wss://api.knock.app https://sockjs-us3.pusher.com cdp.vercel.com https://o205439.ingest.sentry.io https://*.fides-cdn.ethyca.com www.vercel-status.com wss://*.vercel.run/ws/interactive;font-src 'self' vercel.live https://vercel.live https://assets.vercel.com *.vercel.sh https://fonts.gstatic.com;child-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live *.tmp.now https://www.youtube.com https://*.stripe.com https://accounts.google.com/gsi/ https://api.sardine.ai/assets/;worker-src 'self' blob:;frame-ancestors 'self' https://vercel.com https://app.contentful.com https://*.contentful.com https://*.vercel.sh https://*.vercel.com;
+cross-origin-opener-policy: restrict-properties
+date: Wed, 09 Dec 2026 00:14:22 GMT
+feature-policy: fullscreen 'self'; camera 'none'
+location: /login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fwarpfield-b7z4anhrx-salessquads-projects.vercel.app%252Fatlas%26nonce%3D1e6529ca7a926d567bda0ef98d350a4292aeefe0cdd14e96b8432380b298731b
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: origin-when-cross-origin
+server: Vercel
+set-cookie: _v-visitor-id=Gb8Ht-zYrKNgwcBZgUrbG; Path=/; Expires=Tue, 09 Mar 2027 00:14:21 GMT; Max-Age=7776000; Domain=.vercel.com; Secure; SameSite=lax
+set-cookie: _v-visitor-id-renewed=1; Path=/; Expires=Thu, 10 Dec 2026 00:14:21 GMT; Max-Age=86400; Domain=.vercel.com; Secure; SameSite=lax
+set-cookie: _v-consent=%7B%22essential%22%3Atrue%2C%22analytics%22%3Afalse%2C%22marketing%22%3Afalse%2C%22functional%22%3Afalse%2C%22version%22%3A1%7D; Path=/; Expires=Thu, 09 Dec 2027 00:14:21 GMT; Max-Age=31536000; Domain=.vercel.com; Secure; SameSite=lax
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-dns-prefetch-control: on
+x-download-options: noopen
+x-frame-options: DENY
+x-matched-path: /api/sso
+x-nextjs-rewritten-path: /api/sso
+x-vercel-cache: MISS
+x-vercel-id: arn1::sfo1::pllvx-1796775261928-b778dd343076
+x-xss-protection: 0
+content-length: 0
+
+HTTP/2 200 
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 843
+cache-control: public, max-age=0, must-revalidate
+content-disposition: inline
+content-security-policy: default-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live;script-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live va.vercel-scripts.com chrome-extension://* https://vercel.live 'unsafe-eval' 'unsafe-inline' blob: https://*.stripe.com https://accounts.google.com/gsi/client *.googleapis.com cdp.vercel.com https://*.fides-cdn.ethyca.com;style-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live https://vercel.live 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com;img-src 'self' blob: data: vercel.com *.vercel.sh vercel.live https://vercel.live https://vercel.com *.vercel.com https://flag.vercel.app https://avatars.githubusercontent.com https://cdn.jsdelivr.net https://prod-uk-services-workspac-workspacefilespublicbuck-vs4gjqpqjkh6.s3.amazonaws.com https://api-frameworks.vercel.sh https://api.vercel.com https://github.com https://images.ctfassets.net https://og-image.vercel.app https://cdn.cosmicjs.com https://cdn.raster.app https://img.youtube.com https://raw.githubusercontent.com https://www.datocms-assets.com https://t3.gstatic.com https://dmmcy0pwk6bqi.cloudfront.net https://basehub.earth https://7nyt0uhk7sse4zvn.public.blob.vercel-storage.com https://lishhsx6kmthaacj.public.blob.vercel-storage.com https://myyiyhf3s6nwxrpk.public.blob.vercel-storage.com https://fvqcrhkhgatlyl2m.public.blob.vercel-storage.com https://py8fhxnkzwtsqdo9.public.blob.vercel-storage.com https://*.stripe.com *.public.blob.vercel-storage.com *.private.blob.vercel-storage.com;media-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live blob: data: videos.ctfassets.net user-images.githubusercontent.com *.public.blob.vercel-storage.com *.private.blob.vercel-storage.com;connect-src data: 'self' vercel.com *.vercel.com *.vercel.sh vercel.live https://vercel.live wss://ws-us3.pusher.com https://public.api.bsky.app https://bots.fyi https://fonts.googleapis.com wss://ai-gateway.vercel.sh https://api.stripe.com https://accounts.google.com/gsi/ https://places.googleapis.com https://maps.googleapis.com https://*.public.blob.vercel-storage.com https://*.private.blob.vercel-storage.com https://api.knock.app wss://api.knock.app https://sockjs-us3.pusher.com cdp.vercel.com https://o205439.ingest.sentry.io https://*.fides-cdn.ethyca.com www.vercel-status.com wss://*.vercel.run/ws/interactive;font-src 'self' vercel.live https://vercel.live https://assets.vercel.com *.vercel.sh https://fonts.gstatic.com;child-src 'self' vercel.com *.vercel.com *.vercel.sh vercel.live *.tmp.now https://www.youtube.com https://*.stripe.com https://accounts.google.com/gsi/ https://api.sardine.ai/assets/;worker-src 'self' blob:;frame-ancestors 'none';
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin-allow-popups
+date: Wed, 09 Dec 2026 00:14:22 GMT
+feature-policy: fullscreen 'self'; camera 'none'
+link: <https://avatars.githubusercontent.com>; rel=preconnect; crossorigin="", <https://py8fhxnkzwtsqdo9.public.blob.vercel-storage.com>; rel=preconnect; crossorigin="", <https://images.ctfassets.net>; rel=preconnect; crossorigin="", <https://accounts.google.com>; rel=preconnect; crossorigin="", </_next/static/immutable/media/07a39a8a4660cc7c.p.1v5bejj26fx9h.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/immutable/media/GeistPixel_Square.p.3i-voztpvqxl2.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/immutable/media/Geist_Variable-s.p.2wz-lhd5-5z0-.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: origin-when-cross-origin
+server: Vercel
+set-cookie: _v-visitor-id=NV9FofEiHz-XFgBrabbqN; Path=/; Expires=Tue, 09 Mar 2027 00:14:22 GMT; Max-Age=7776000; Domain=.vercel.com; Secure; SameSite=lax
+set-cookie: _v-visitor-id-renewed=1; Path=/; Expires=Thu, 10 Dec 2026 00:14:22 GMT; Max-Age=86400; Domain=.vercel.com; Secure; SameSite=lax
+set-cookie: _v-consent=%7B%22essential%22%3Atrue%2C%22analytics%22%3Afalse%2C%22marketing%22%3Afalse%2C%22functional%22%3Afalse%2C%22version%22%3A1%7D; Path=/; Expires=Thu, 09 Dec 2027 00:14:22 GMT; Max-Age=31536000; Domain=.vercel.com; Secure; SameSite=lax
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+x-content-type-options: nosniff
+x-dns-prefetch-control: on
+x-download-options: noopen
+x-frame-options: DENY
+x-matched-path: /login
+x-next-prelude-metadata: 0
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+x-vercel-cache: HIT
+x-vercel-id: arn1::6882r-1796775262490-b86b2a63440f
+x-xss-protection: 0
+

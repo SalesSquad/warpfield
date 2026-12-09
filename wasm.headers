@@ -1,0 +1,11 @@
+HTTP/2 302 
+cache-control: no-store, max-age=0
+content-type: text/plain
+date: Wed, 09 Dec 2026 00:15:31 GMT
+location: https://vercel.com/sso-api?url=https%3A%2F%2Fwarpfield-pi.vercel.app%2Fassets%2Fwarp_core-CU5WYgrK.wasm&nonce=f34a40f5241a6d94d84f63ca713e4f86a04e776272212accf0c7fb1586bc732b
+server: Vercel
+set-cookie: _vercel_sso_nonce=9207ebdb82b1c403b1d94cc71f8a1ee95ecbf215111df23c; Max-Age=3600; Path=/; Secure; HttpOnly; SameSite=Lax
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-frame-options: DENY
+x-vercel-id: arn1::9r6l8-1796775331640-c5eab6b8540b
+
