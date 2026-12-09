@@ -1,0 +1,5 @@
+savi-microfusion-joint-gpu.log:test device_raster_stable_layers_exact ... DEVICE_RASTER pairs=63 pixels=72765 adapter=Apple M6 (Metal)
+savi-microfusion-joint-gpu.log:test device_samples_and_downstream_gpu_exact ... DEVICE_SAMPLE values=4095 downstream=63 adapter=Apple M6 (Metal)
+savi-microfusion-joint-gpu.log:test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 13.50s
+savi-microfusion-page-delta.log:test single_page_split_uploads_only_changed_gpu_index ... DEVICE_PAGE_DELTA slots=128 split_index_bytes=12 alias_index_bytes=4 old_full_table_bytes=512 adapter=Apple M6 (Metal)
+savi-microfusion-page-delta.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.68s

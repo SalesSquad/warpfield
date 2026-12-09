@@ -1,0 +1,15 @@
+✔ causal graph joins independently reached states, retaining exact per-edge receipts (266.583875ms)
+✔ same tick and different pending command cannot hit another state's edge (142.072209ms)
+✔ unknown actor, cache limits, clear, output mutation and invalid input fail closed (254.477541ms)
+✔ independent exact-edge verifier caches only source-confirmed transitions and rejects forged receipts (513.844ms)
+✔ exact word comparison preserves arbitrary offsets, tails and every changed byte (6.2355ms)
+✔ warm exact forecast and verification do not restore an already loaded root (96.821625ms)
+✔ saturated stores reclaim capacity and serve a later working set (104.6015ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1562.831917
