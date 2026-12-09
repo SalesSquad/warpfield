@@ -46,6 +46,13 @@ impl DependencyIndex {
             return Err(DependencyError::Shape);
         }
         let mut offsets = vec![0u32; inputs + 1];
+        if cols.is_empty() {
+            return Ok(Self {
+                offsets,
+                rows: Vec::new(),
+                outputs,
+            });
+        }
         for &c in cols {
             let c = convert(c)?;
             if c >= inputs {
@@ -56,17 +63,21 @@ impl DependencyIndex {
         for i in 1..=inputs {
             offsets[i] += offsets[i - 1]
         }
-        let mut cursor = offsets[..inputs].to_vec();
         let mut rows = vec![0u32; cols.len()];
         for row in 0..outputs {
             let start = convert(ptr[row])?;
             let end = convert(ptr[row + 1])?;
             for &c in &cols[start..end] {
                 let c = convert(c)?;
-                rows[cursor[c] as usize] = row as u32;
-                cursor[c] += 1;
+                rows[offsets[c] as usize] = row as u32;
+                offsets[c] += 1;
             }
         }
+        // Each write cursor now equals the original end of that column.
+        // Shift them back to recover the exact prefix offsets in place.
+        // No second inputs-sized cursor allocation is needed.
+        offsets.copy_within(..inputs, 1);
+        offsets[0] = 0;
         Ok(Self {
             offsets,
             rows,
@@ -149,6 +160,70 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn exhaustive_ordered_parity_with_duplicates() {
+        let mut scratch = DependencyScratch::default();
+        for mask in 0u32..4096 {
+            let mut ptr = vec![0usize];
+            let mut cols = Vec::new();
+            for r in 0..4 {
+                for c in (0..3).rev() {
+                    if mask & (1 << (r * 3 + c)) != 0 {
+                        cols.push(c);
+                        if (r + c) % 2 == 0 {
+                            cols.push(c);
+                        }
+                    }
+                }
+                ptr.push(cols.len());
+            }
+            let index = DependencyIndex::from_csr(3, &ptr, &cols).unwrap();
+            for len in 0..=4u32 {
+                for seq in 0..3usize.pow(len) {
+                    let changed: Vec<_> = (0..len).map(|p| seq / 3usize.pow(p) % 3).collect();
+                    let mut expected = Vec::new();
+                    for &c in &changed {
+                        for r in 0..4 {
+                            if cols[ptr[r]..ptr[r + 1]].contains(&c) && !expected.contains(&r) {
+                                expected.push(r);
+                            }
+                        }
+                    }
+                    assert_eq!(index.affected(&changed, &mut scratch).unwrap(), expected);
+                }
+            }
+            assert_eq!(index.references(), cols.len());
+        }
+    }
+    #[test]
+    fn empty_graph_preserves_bounds_and_order() {
+        let empty = DependencyIndex::from_csr(MAX_PORTS, &[0usize; 129], &[]).unwrap();
+        assert_eq!(
+            (empty.inputs(), empty.outputs(), empty.references()),
+            (MAX_PORTS, 128, 0)
+        );
+        assert!(empty.offsets.iter().all(|&offset| offset == 0));
+        let mut scratch = DependencyScratch::default();
+        assert_eq!(empty.affected(&[MAX_PORTS - 1], &mut scratch).unwrap(), &[]);
+        assert_eq!(
+            empty.affected(&[MAX_PORTS], &mut scratch),
+            Err(DependencyError::Shape)
+        );
+        assert!(matches!(
+            DependencyIndex::from_csr(MAX_PORTS + 1, &[0usize], &[]),
+            Err(DependencyError::Budget)
+        ));
+        assert!(matches!(
+            DependencyIndex::from_csr(1, &[0usize, 1], &[]),
+            Err(DependencyError::Shape)
+        ));
+        let zero = DependencyIndex::from_csr(0, &[0usize], &[]).unwrap();
+        assert_eq!(
+            (zero.inputs(), zero.outputs(), zero.references()),
+            (0, 0, 0)
+        );
+        assert_eq!(zero.affected(&[], &mut scratch).unwrap(), &[]);
     }
     #[test]
     fn invalid_inputs_and_wrap() {
