@@ -125,6 +125,14 @@ test("replay-compatible WASM upgrade preserves append-only legacy receipts", asy
   v3Restored.restore(JSON.stringify(v3));
   assert.deepEqual(v3Restored.history(), v3.receipts);
   assert.deepEqual(v3Restored.pose(), f.pose());
+  const v4 = structuredClone(old);
+  v4.flightSha256 = "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb";
+  v4.receipts[0].flightSha256 = v4.flightSha256;
+  const v4Restored = await create();
+  assert.equal(v4Restored.enablePublishedCatalog(), 81);
+  v4Restored.restore(JSON.stringify(v4));
+  assert.deepEqual(v4Restored.history(), v4.receipts);
+  assert.deepEqual(v4Restored.pose(), f.pose());
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
@@ -264,4 +272,34 @@ test("executed prefix permits exact reuse from the new physical root", async () 
   warm.approve(actual.id);
   cold.approve(expected.id);
   assert.equal(complete(warm).actualEnd, complete(cold).actualEnd);
+});
+
+test("published catalog survives fresh WASM instances without trusting saved commands", async () => {
+  const cold = await create(),
+    first = cold.preview(visits);
+  assert.equal(first.reusedWork, 0);
+  for (const dwell of [1, 17, 480]) {
+    const request = visits.map((v) => ({ ...v, dwell }));
+    const expected = (await create()).preview(request);
+    const fresh = await create(),
+      before = fresh.pose();
+    assert.equal(fresh.enablePublishedCatalog(), 81);
+    assert.throws(() => fresh.approve(first.id), /Stale approval/);
+    const actual = fresh.preview(request);
+    assert.equal(actual.reusedWork, expected.work);
+    assert.equal(actual.reusedVisits, 3);
+    assert.equal(actual.end, expected.end);
+    assert.deepEqual(actual.points, expected.points);
+    assert.deepEqual(actual.arrivals, expected.arrivals);
+    assert.deepEqual(fresh.pose(), before);
+    assert.deepEqual(fresh.history(), []);
+    assert.equal(fresh.enablePublishedCatalog(), 0);
+    fresh.approve(actual.id);
+    assert.equal(fresh.enablePublishedCatalog(), 0);
+    assert.equal(complete(fresh).actualEnd, expected.end);
+    const again = await create();
+    assert.equal(again.enablePublishedCatalog(), 81);
+    again.restore(fresh.serialize());
+    assert.deepEqual(again.pose(), fresh.pose());
+  }
 });
