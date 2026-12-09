@@ -1,0 +1,28 @@
+{
+  "base": "314e25d67aef6e4dcdaea8aafaab085aa44b370e",
+  "requests": 5,
+  "exactAlternatives": 18,
+  "compiles": {
+    "before": 12,
+    "after": 2
+  },
+  "samples": {
+    "before": [
+      3251.771458,
+      3279.6349580000024,
+      3207.8291659999995,
+      3206.3804170000003
+    ],
+    "after": [
+      3378.8663750000014,
+      3348.952916,
+      3146.372707999999,
+      3168.190125000001
+    ]
+  },
+  "medianMs": {
+    "before": 3229.800312,
+    "after": 3258.5715205000006
+  },
+  "scope": "actual existing original and candidate resident CPU WASM, survey twice plus normal/adaptive/normal resident mode changes, includes factory compilation, full private execution, verification, terminal observations; excludes network and rendering. Four alternating paired trials. No GPU or production-wide latency claim."
+}

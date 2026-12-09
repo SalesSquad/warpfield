@@ -53,7 +53,13 @@ export class ResidentReplayVerifier {
   clear(): void;
   get size(): { records: number; bytes: number; faulted: boolean };
 }
+export type PreparedResidentSource = Readonly<{
+  instantiate(): Promise<import("../../../vendor/omnigenesis/runtime/bridge.js").ResidentSim>;
+  create(limit?: number, byteLimit?: number, mode?: "prefix" | "state"): Promise<ResidentDag>;
+  createVerifier(limit?: number, byteLimit?: number): Promise<ResidentReplayVerifier>;
+}>;
 export class ResidentDag {
+  static prepare(source: ResidentSource): Promise<PreparedResidentSource>;
   static createVerifier(
     source: ResidentSource,
     limit?: number,

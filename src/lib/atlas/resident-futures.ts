@@ -9,7 +9,6 @@ import {
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { componentPin } from "./component-pin.ts";
-import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
 import type { AtlasAssets, AtlasWorld } from "./assets.ts";
 
 export type FutureSource = Pick<
@@ -41,14 +40,28 @@ export type ResidentForecast = {
   pathsReused: number;
 };
 
-/** Read-only counterfactuals on two privately owned source runtimes.
- * No result can be used as approval or imported into the live authority.
- */
-export async function createResidentForecastSession(
-  assets: FutureSource,
-  options: { adaptive?: boolean } = {},
-) {
+/** Bind the two immutable source modules once per forecast worker. No
+ * mutable simulation, proof records or live command authority are shared. */
+export async function prepareResidentExecution(assets: FutureSource) {
   if (!residentPin || !assets.residentBytes) throw Error("Resident forecast unavailable");
+  if (
+    !(assets.residentBytes instanceof ArrayBuffer) ||
+    assets.residentBytes.byteLength !== residentPin.bytes ||
+    !(assets.gridBytes instanceof ArrayBuffer) ||
+    assets.gridBytes.byteLength < 1 ||
+    assets.gridBytes.byteLength > 32 * 1024 * 1024 ||
+    typeof assets.worldText !== "string" ||
+    assets.worldText.length > 300000
+  )
+    throw Error("Forecast asset size");
+  const hasComponent = assets.componentBytes !== undefined;
+  if (
+    hasComponent &&
+    (!(assets.componentBytes instanceof ArrayBuffer) ||
+      assets.componentBytes.byteLength !== componentPin.bytes ||
+      residentPin.sha256 !== componentPin.parentSha256)
+  )
+    throw Error("Component source binding");
   const source = {
     wasm: new Uint8Array(assets.residentBytes.slice(0)),
     grid: new Uint8Array(assets.gridBytes.slice(0)),
@@ -60,36 +73,54 @@ export async function createResidentForecastSession(
       world: atlasPin.worldManifestSha256,
     },
   };
-  const world = JSON.parse(source.worldText) as AtlasWorld;
-  // Candidate may only forecast; the verifier and terminal reader are
-  // always the original source. Both source pins must be present.
-  if (
-    assets.componentBytes &&
-    (residentPin.sha256 !== componentPin.parentSha256 ||
-      assets.componentBytes.byteLength !== componentPin.bytes)
-  )
-    throw Error("Component source binding");
-  const candidate = assets.componentBytes
+  const candidateSource = hasComponent
     ? {
         ...source,
-        wasm: new Uint8Array(assets.componentBytes.slice(0)),
+        wasm: new Uint8Array(assets.componentBytes!.slice(0)),
         expected: { ...source.expected, wasm: componentPin.sha256 },
         componentMode: 4 as const,
       }
-    : source;
+    : null;
+  try {
+    const [original, candidate] = await Promise.all([
+      ResidentDag.prepare(source),
+      candidateSource ? ResidentDag.prepare(candidateSource) : null,
+    ]);
+    return Object.freeze({
+      original,
+      candidate: candidate ?? original,
+      worldText: source.worldText,
+      hasComponent,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "source binding")
+      throw Error("Forecast asset binding: source binding");
+    throw error;
+  }
+}
+export type PreparedResidentExecution = Awaited<ReturnType<typeof prepareResidentExecution>>;
+/** Read-only counterfactuals on privately owned source runtimes. */
+export async function createResidentForecastSession(
+  assets: FutureSource,
+  options: { adaptive?: boolean } = {},
+) {
+  return createPreparedResidentForecastSession(await prepareResidentExecution(assets), options);
+}
+export async function createPreparedResidentForecastSession(
+  prepared: PreparedResidentExecution,
+  options: { adaptive?: boolean } = {},
+) {
+  const world = JSON.parse(prepared.worldText) as AtlasWorld;
   const adaptive = options.adaptive === true;
-  const selector = adaptive && assets.componentBytes ? new KernelSelector() : null;
+  const selector = adaptive && prepared.hasComponent ? new KernelSelector() : null;
   const nodes = selector ? 512 : 1024,
     bytes = selector ? 32 * 1024 * 1024 : 64 * 1024 * 1024;
-  let dag = await ResidentDag.create(candidate, nodes, bytes, "state");
-  let shadow = selector ? await ResidentDag.create(source, nodes, bytes, "state") : null;
-  let predictionEngine: KernelRoute = assets.componentBytes ? "component-path" : "original";
+  let dag = await prepared.candidate.create(nodes, bytes, "state");
+  let shadow = selector ? await prepared.original.create(nodes, bytes, "state") : null;
+  let predictionEngine: KernelRoute = prepared.hasComponent ? "component-path" : "original";
   let failed = false;
-  const verifier = await ResidentDag.createVerifier(source);
-  const reader = await createWasmSim(
-    { world, worldText: source.worldText, gridBytes: source.grid.slice().buffer },
-    { verifiedBytes: source.wasm.slice().buffer, seed: source.seed },
-  );
+  const verifier = await prepared.original.createVerifier();
+  const reader = await prepared.original.instantiate();
   return function forecast(
     root: ResidentRoot,
     agent: number,

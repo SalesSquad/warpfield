@@ -1,12 +1,13 @@
 import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authority.ts";
 import { ResidentTimeline, type ResidentJournal, type GroundTask } from "./timeline.ts";
 import { atlasPin } from "./pin.ts";
-import { residentPin } from "./resident-pin.ts";
-import { componentPin } from "./component-pin.ts";
 import { equalStateBytes, type ResidentRoot } from "./resident-dag.mjs";
-import { prepareVerifiedWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
 import type { AtlasWorld, Destination, Vec3 } from "./assets.ts";
-import type { FutureSource } from "./resident-futures.ts";
+import {
+  prepareResidentExecution,
+  type FutureSource,
+  type PreparedResidentExecution,
+} from "./resident-futures.ts";
 import type { Assignment } from "./assignment.ts";
 
 const HORIZON = 480;
@@ -75,33 +76,18 @@ export async function forecastSurvey(
 /** Worker-scoped immutable source binding; each request still owns its
  * original/candidate flight and resident execution state. */
 export async function createSurveyForecastSession(assets: FutureSource) {
-  if (!residentPin || !assets.residentBytes) throw Error("Resident forecast unavailable");
-  const worldText = assets.worldText;
-  if (typeof worldText !== "string" || worldText.length > 300000)
-    throw Error("Forecast world bound");
-  const [residentBytes, gridBytes] = await Promise.all([
-    pin(assets.residentBytes, residentPin.sha256, residentPin.bytes),
-    pin(assets.gridBytes, atlasPin.gridSha256, 32 * 1024 * 1024),
-    pin(new TextEncoder().encode(worldText).buffer, atlasPin.worldManifestSha256, 300000),
-  ]);
-  const world = JSON.parse(worldText) as AtlasWorld;
-  if (world.seed !== assets.world.seed) throw Error("Forecast seed binding");
-  let candidate = residentBytes;
-  const mode = assets.componentBytes ? 4 : 0;
-  if (assets.componentBytes) {
-    if (residentPin.sha256 !== componentPin.parentSha256) throw Error("Forecast component parent");
-    candidate = await pin(assets.componentBytes, componentPin.sha256, componentPin.bytes);
-  }
+  return createPreparedSurveyForecastSession(await prepareResidentExecution(assets));
+}
+export function createPreparedSurveyForecastSession(prepared: PreparedResidentExecution) {
+  const world = JSON.parse(prepared.worldText) as AtlasWorld;
+  const mode = prepared.hasComponent ? 4 : 0;
   const destinations = atlasPin.destinations.map((d) => {
     const poi = world.pois.find((p) => p.id.toLowerCase().replaceAll("_", "-") === d.id);
     if (!poi) throw Error("Forecast destination binding");
     return { ...d, position: [...d.position] as Vec3, poi };
   }) as Destination[];
-  const sourceFactory = await prepareVerifiedWasmSim(residentBytes);
-  const candidateFactory = mode === 4 ? await prepareVerifiedWasmSim(candidate) : sourceFactory;
-  const pkg = { world, worldText, gridBytes };
-  const sourceInstance = () => sourceFactory(pkg, { seed: world.seed });
-  const candidateInstance = () => candidateFactory(pkg, { seed: world.seed, componentMode: mode });
+  const sourceInstance = prepared.original.instantiate;
+  const candidateInstance = prepared.candidate.instantiate;
   let preparedFlight: {
     bytes: ArrayBuffer;
     pack: ArrayBuffer;

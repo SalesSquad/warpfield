@@ -912,3 +912,77 @@ test("adaptive resident forecast selects only verified routes, bounds probes and
     JSON.stringify({ rows, exactAlternatives: rows.length * 4, unchangedLive: true }),
   );
 });
+
+test("shared prepared resident sources compile once across survey and resident modes", async () => {
+  const {
+    prepareResidentExecution,
+    createPreparedResidentForecastSession,
+    createResidentForecastSession,
+  } = await import("./resident-futures.ts");
+  const { createPreparedSurveyForecastSession, createSurveyForecastSession } =
+    await import("./survey-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const plan = a.flight.preview([{ id: "barn", dwell: 1 }]),
+    root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const input = {
+    root,
+    journal: a.timeline.serialize(),
+    flightHistory: a.flight.serialize(),
+    plan,
+    flightBytes: bytes("src/lib/authority/warp_core.wasm"),
+    pack: bytes("public/living-atlas/world.wfa"),
+  };
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!,
+    dest = a.destinations[0],
+    target = { id: dest.id, pos: dest.poi.pos };
+  const baseline = (await createResidentForecastSession(source))(root, actor.id, target);
+  const baselineSurvey = await (await createSurveyForecastSession(source))(input);
+  const compile = WebAssembly.compile;
+  let compiled = 0;
+  WebAssembly.compile = async function (...args: Parameters<typeof compile>) {
+    const module = await compile.apply(WebAssembly, args);
+    if (WebAssembly.Module.exports(module).some((e) => e.name === "og_create")) compiled++;
+    return module;
+  };
+  try {
+    const prepared = await prepareResidentExecution(source);
+    assert.equal(compiled, 2);
+    const untouched = await prepared.original.instantiate(),
+      changed = await prepared.original.instantiate();
+    const saved = untouched.save!();
+    changed.tick(120);
+    assert.deepEqual(untouched.save!(), saved);
+    assert.notEqual(changed.hash!(), untouched.hash!());
+    await assert.rejects(prepared.candidate.createVerifier(), /original execution/);
+    new Uint8Array(source.residentBytes)[0] ^= 1;
+    new Uint8Array(source.componentBytes)[0] ^= 1;
+    new Uint8Array(source.gridBytes)[0] ^= 1;
+    const survey = createPreparedSurveyForecastSession(prepared);
+    assert.deepEqual(await survey(input), baselineSurvey);
+    const normal = await createPreparedResidentForecastSession(prepared);
+    assert.deepEqual(normal(root, actor.id, target), baseline);
+    const adaptive = await createPreparedResidentForecastSession(prepared, { adaptive: true });
+    assert.deepEqual(adaptive(root, actor.id, target).alternatives, baseline.alternatives);
+    const back = await createPreparedResidentForecastSession(prepared);
+    assert.deepEqual(back(root, actor.id, target), baseline);
+    assert.deepEqual(await survey(input), baselineSurvey);
+    assert.equal(compiled, 2);
+    assert.deepEqual(a.sim.save(), root.bytes);
+    assert.deepEqual(a.timeline.serialize(), input.journal);
+    await assert.rejects(prepareResidentExecution(source), /asset binding/);
+    console.log(
+      "SHARED_SOURCE_PRODUCT",
+      JSON.stringify({ residentCompiles: compiled, requests: 5, exact: true, isolated: true }),
+    );
+  } finally {
+    WebAssembly.compile = compile;
+  }
+});

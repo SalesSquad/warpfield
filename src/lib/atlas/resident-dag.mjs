@@ -1,6 +1,6 @@
 // Isolated event-prefix DAG for the pinned Rust/WASM resident
 // authority. Never attach an existing live Timeline or perform live commands.
-import { createWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
+import { prepareVerifiedWasmSim } from "../../../vendor/omnigenesis/runtime/sim/wasm.js";
 const MAX_BRANCHES = 128,
   MAX_EVENTS = 24,
   MAX_TICK = 36000,
@@ -208,15 +208,15 @@ export class ResidentDag {
   // Source bytes are copied into an exclusively owned runtime. The caller
   // must supply expected hashes from trusted pinned metadata, not arbitrary
   // self-reported identities. No cache is shared across factory calls.
-  static async create(
-    { wasm, worldText, grid, seed, expected, componentMode = 0 },
-    limit = MAX_NODES,
-    byteLimit = MAX_BYTES,
-    mode = "prefix",
-  ) {
+  static async create(source, limit = MAX_NODES, byteLimit = MAX_BYTES, mode = "prefix") {
     assert(mode === "prefix" || mode === "state", "cache mode");
-    assert(componentMode === 0 || componentMode === 4, "component mode");
     assert(bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES), "cache budget");
+    return (await ResidentDag.prepare(source)).create(limit, byteLimit, mode);
+  }
+  // Only immutable source code and bound input bytes are retained. The
+  // compiled factory creates a new WASM memory for every graph or reader.
+  static async prepare({ wasm, worldText, grid, seed, expected, componentMode = 0 }) {
+    assert(componentMode === 0 || componentMode === 4, "component mode");
     assert(
       wasm instanceof Uint8Array &&
         grid instanceof Uint8Array &&
@@ -236,11 +236,28 @@ export class ResidentDag {
     );
     const world = JSON.parse(worldText);
     assert(world.seed === seed, "seed binding");
-    const sim = await createWasmSim(
-      { world, worldText, gridBytes: grid.slice().buffer },
-      { verifiedBytes: wasm.slice().buffer, seed, componentMode },
-    );
-    return new ResidentDag(OWNER, sim, limit, byteLimit, mode);
+    const factory = await prepareVerifiedWasmSim(wasm.slice().buffer);
+    const instantiate = () =>
+      factory({ world, worldText, gridBytes: grid.slice().buffer }, { seed, componentMode });
+    return Object.freeze({
+      instantiate,
+      async create(limit = MAX_NODES, byteLimit = MAX_BYTES, mode = "prefix") {
+        assert(mode === "prefix" || mode === "state", "cache mode");
+        assert(
+          bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES),
+          "cache budget",
+        );
+        return new ResidentDag(OWNER, await instantiate(), limit, byteLimit, mode);
+      },
+      async createVerifier(limit = MAX_NODES, byteLimit = MAX_BYTES) {
+        assert(
+          bounded(limit, 0, MAX_NODES) && bounded(byteLimit, MAX_SAVE, MAX_BYTES),
+          "verification budget",
+        );
+        assert(!componentMode, "verifier requires original execution");
+        return new ResidentReplayVerifier(OWNER, await instantiate(), limit, byteLimit);
+      },
+    });
   }
   static async createVerifier(source, limit = MAX_NODES, byteLimit = MAX_BYTES) {
     assert(
@@ -248,8 +265,7 @@ export class ResidentDag {
       "verification budget",
     );
     assert(!source.componentMode, "verifier requires original execution");
-    const owned = await ResidentDag.create(source, 0);
-    return new ResidentReplayVerifier(OWNER, owned.#sim, limit, byteLimit);
+    return (await ResidentDag.prepare(source)).createVerifier(limit, byteLimit);
   }
   // A calibration pair divides the existing graph cache budget. After the
   // losing instance is discarded, the surviving graph may use the original

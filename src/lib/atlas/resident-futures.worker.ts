@@ -1,5 +1,7 @@
 import {
-  createResidentForecastSession,
+  createPreparedResidentForecastSession,
+  prepareResidentExecution,
+  type PreparedResidentExecution,
   type FutureSource,
   type ResidentForecast,
 } from "./resident-futures.ts";
@@ -7,7 +9,7 @@ import type { ResidentRoot } from "./resident-dag.mjs";
 import componentUrl from "./og_sim_component_candidate.wasm?url";
 import { componentPin } from "./component-pin.ts";
 import {
-  createSurveyForecastSession,
+  createPreparedSurveyForecastSession,
   type SurveyInput,
   type SurveyForecast,
 } from "./survey-futures.ts";
@@ -30,11 +32,11 @@ const channel = globalThis as unknown as {
   onmessage: ((event: MessageEvent<ForecastRequest>) => void) | null;
   postMessage(value: ForecastResponse): void;
 };
-let session: Awaited<ReturnType<typeof createResidentForecastSession>> | null = null;
+let session: Awaited<ReturnType<typeof createPreparedResidentForecastSession>> | null = null;
 let sessionAdaptive = false;
-let surveySession: Awaited<ReturnType<typeof createSurveyForecastSession>> | null = null;
+let surveySession: Awaited<ReturnType<typeof createPreparedSurveyForecastSession>> | null = null;
 let busy = false;
-let source: FutureSource | null = null;
+let source: PreparedResidentExecution | null = null;
 async function loadComponent(): Promise<ArrayBuffer | undefined> {
   // Optional forecast asset: transport failure leaves original engine.
   // Invalid bytes are never executed (source hash checked at factory).
@@ -75,17 +77,20 @@ channel.onmessage = async ({ data }) => {
   try {
     if (!source) {
       if (!data.assets) throw Error("Forecast source unavailable");
-      source = { ...data.assets, componentBytes: await loadComponent() };
+      source = await prepareResidentExecution({
+        ...data.assets,
+        componentBytes: await loadComponent(),
+      });
     } else if (data.assets) throw Error("Forecast source already bound");
     if (data.kind === "survey") {
-      surveySession ??= await createSurveyForecastSession(source);
+      surveySession ??= createPreparedSurveyForecastSession(source);
       const forecast = await surveySession(data.input);
       channel.postMessage({ ok: true, kind: "survey", forecast });
     } else if (data.kind === "resident") {
       const adaptive = data.adaptive === true;
       if (!session || sessionAdaptive !== adaptive) {
         session = null;
-        session = await createResidentForecastSession(source, { adaptive });
+        session = await createPreparedResidentForecastSession(source, { adaptive });
         sessionAdaptive = adaptive;
       }
       channel.postMessage({
