@@ -1,0 +1,23 @@
+{
+  "base": "a4449e3a740f9caa07038947cad51b4cfe9181b8",
+  "oldSha256": "77cdd01fb8d576f22a6e0ff68c936c5c49256e96e5ae6371fb076c09a69c9f10",
+  "newSha256": "ba1ff2c933137ba4433bbb57c909bd5b9142598d74bd7fe67766bd504f8b3a54",
+  "packSha256": "834260f60c64f767351e216724add20e2fdcb827b7ff07e2b0e398a7250411db",
+  "oldBlob": "1bc64d8af1620288d7b009bd5bf98152a2ea8a6a",
+  "newBlob": "f9ad0db02a0abd25d638f2d1e1b327b34a2e8512",
+  "wasmScheduleCases": 131070,
+  "accepted": 89828,
+  "refused": 41242,
+  "missions": 39,
+  "exactFlightTicks": 3595,
+  "legacyReceiptsReplayed": 39,
+  "rustLibraryTests": {
+    "passed": 25,
+    "failed": 0
+  },
+  "authorityNodeTests": {
+    "passed": 10,
+    "failed": 0
+  },
+  "scope": "Linux x86_64 Rust 1.100.1, offline locked release wasm32 build. Old-source rebuild exactly matches prior checked-in WASM. Actual old/new WASM exports/imports, all masks for 1–16 stages, all 38 destinations plus 3-stop mission, exact per-tick pose and actual historical receipts replayed with prior identity. Full workspace run reached final long suite and exceeded 45s execution limit; not a full-workspace pass. No browser/GPU latency claim."
+}
