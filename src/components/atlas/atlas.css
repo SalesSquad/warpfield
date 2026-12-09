@@ -541,3 +541,10 @@
     animation: none;
   }
 }
+
+.atlas-survey-alternative {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--atlas-line);
+}
