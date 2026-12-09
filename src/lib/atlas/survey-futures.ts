@@ -68,41 +68,19 @@ export async function forecastSurvey(
   assets: FutureSource,
   input: SurveyInput,
 ): Promise<SurveyForecast> {
+  return (await createSurveyForecastSession(assets))(input);
+}
+
+/** Worker-scoped immutable source binding; each request still owns its
+ * original/candidate flight and resident execution state. */
+export async function createSurveyForecastSession(assets: FutureSource) {
   if (!residentPin || !assets.residentBytes) throw Error("Resident forecast unavailable");
-  const root = { ...input.root, bytes: input.root.bytes.slice() };
-  const journal = structuredClone(input.journal),
-    plan = structuredClone(input.plan);
-  const history = input.flightHistory;
-  if (
-    root.bytes.length < 1 ||
-    root.bytes.length > MAX_SAVE ||
-    root.tick !== journal.tick ||
-    root.hash !== journal.hash ||
-    !Number.isSafeInteger(root.tick) ||
-    root.tick < 0 ||
-    root.tick > 36000 ||
-    !/^[0-9a-f]{16}$/.test(root.hash) ||
-    typeof history !== "string" ||
-    history.length > 250000 ||
-    !/^mission-[1-9][0-9]{0,8}$/.test(plan.id) ||
-    !Number.isSafeInteger(plan.ticks) ||
-    plan.ticks < 1 ||
-    plan.ticks > 10000 ||
-    !Array.isArray(plan.visits) ||
-    plan.visits.length < 1 ||
-    plan.visits.length > 12 ||
-    !Array.isArray(plan.arrivals) ||
-    plan.arrivals.length !== plan.visits.length
-  )
-    throw Error("Forecast root or itinerary binding");
   const worldText = assets.worldText;
   if (typeof worldText !== "string" || worldText.length > 300000)
     throw Error("Forecast world bound");
-  const [residentBytes, gridBytes, flightBytes, pack] = await Promise.all([
+  const [residentBytes, gridBytes] = await Promise.all([
     pin(assets.residentBytes, residentPin.sha256, residentPin.bytes),
     pin(assets.gridBytes, atlasPin.gridSha256, 32 * 1024 * 1024),
-    pin(input.flightBytes, atlasPin.flightSha256, 16 * 1024 * 1024),
-    pin(input.pack, atlasPin.packSha256, 32 * 1024 * 1024),
     pin(new TextEncoder().encode(worldText).buffer, atlasPin.worldManifestSha256, 300000),
   ]);
   const world = JSON.parse(worldText) as AtlasWorld;
@@ -123,138 +101,174 @@ export async function forecastSurvey(
   const pkg = { world, worldText, gridBytes };
   const sourceInstance = () => sourceFactory(pkg, { seed: world.seed });
   const candidateInstance = () => candidateFactory(pkg, { seed: world.seed, componentMode: mode });
-  const [flight, original, optimized] = await Promise.all([
-    AtlasFlight.create({ flightBytes, pack, destinations }),
-    sourceInstance(),
-    candidateInstance(),
-  ]);
-  flight.restore(history);
-  const prior = flight.history();
-  const a = new ResidentTimeline(original, destinations),
-    b = new ResidentTimeline(optimized, destinations);
-  a.restore(journal, prior);
-  b.restore(journal, prior);
-  let exactBoundaries = 0;
-  const check = () => {
+  return async function run(input: SurveyInput): Promise<SurveyForecast> {
+    const root = { ...input.root, bytes: input.root.bytes.slice() };
+    const journal = structuredClone(input.journal),
+      plan = structuredClone(input.plan);
+    const history = input.flightHistory;
     if (
-      a.tick !== b.tick ||
-      a.hash !== b.hash ||
-      !equalStateBytes(original.save(), optimized.save()) ||
-      !equal(a.history(), b.history())
+      root.bytes.length < 1 ||
+      root.bytes.length > MAX_SAVE ||
+      root.tick !== journal.tick ||
+      root.hash !== journal.hash ||
+      !Number.isSafeInteger(root.tick) ||
+      root.tick < 0 ||
+      root.tick > 36000 ||
+      !/^[0-9a-f]{16}$/.test(root.hash) ||
+      typeof history !== "string" ||
+      history.length > 250000 ||
+      !/^mission-[1-9][0-9]{0,8}$/.test(plan.id) ||
+      !Number.isSafeInteger(plan.ticks) ||
+      plan.ticks < 1 ||
+      plan.ticks > 10000 ||
+      !Array.isArray(plan.visits) ||
+      plan.visits.length < 1 ||
+      plan.visits.length > 12 ||
+      !Array.isArray(plan.arrivals) ||
+      plan.arrivals.length !== plan.visits.length
     )
-      throw Error("Joint survey replay mismatch");
-    exactBoundaries++;
-  };
-  check();
-  if (
-    !equalStateBytes(root.bytes, original.save()) ||
-    a.tick !== root.tick ||
-    a.hash !== root.hash ||
-    flight.pose().digest !== plan.start
-  )
-    throw Error("Joint forecast root mismatch");
-  // Recompile from the actual source flight history, not a caller-declared
-  // terminal receipt. The private preview serial may differ from the live one.
-  const p = flight.preview(plan.visits);
-  if (
-    p.start !== plan.start ||
-    p.end !== plan.end ||
-    p.ticks !== plan.ticks ||
-    !equal(p.visits, plan.visits) ||
-    !equal(p.arrivals, plan.arrivals)
-  )
-    throw Error("Joint flight preview mismatch");
-  a.startFlight(p);
-  b.startFlight(p);
-  flight.approve(p.id);
-  let receipt: MissionReceipt | null = null;
-  while (flight.running) {
-    const before = flight.pose().tick;
-    receipt = flight.advance(120);
-    const n = flight.pose().tick - before;
-    a.flightTicks(n);
-    b.flightTicks(n);
+      throw Error("Forecast root or itinerary binding");
+    const [flightBytes, pack] = await Promise.all([
+      pin(input.flightBytes, atlasPin.flightSha256, 16 * 1024 * 1024),
+      pin(input.pack, atlasPin.packSha256, 32 * 1024 * 1024),
+    ]);
+    const [flight, original, optimized] = await Promise.all([
+      AtlasFlight.create({ flightBytes, pack, destinations }),
+      sourceInstance(),
+      candidateInstance(),
+    ]);
+    flight.restore(history);
+    const prior = flight.history();
+    const a = new ResidentTimeline(original, destinations),
+      b = new ResidentTimeline(optimized, destinations);
+    a.restore(journal, prior);
+    b.restore(journal, prior);
+    let exactBoundaries = 0;
+    const check = () => {
+      if (
+        a.tick !== b.tick ||
+        a.hash !== b.hash ||
+        !equalStateBytes(original.save(), optimized.save()) ||
+        !equal(a.history(), b.history())
+      )
+        throw Error("Joint survey replay mismatch");
+      exactBoundaries++;
+    };
     check();
-  }
-  if (!receipt || receipt.status !== "verified" || receipt.actualEnd !== plan.end)
-    throw Error("Joint flight incomplete");
-  a.endFlight(receipt);
-  b.endFlight(receipt);
-  check();
-  // Three alternatives share the exact private flight endpoint, including
-  // earlier active task observations. Every fork restores exact source bytes
-  // and metadata. No historical replay per alternative, no live commit.
-  const baseTick = a.tick;
-  const alternatives: SurveyAlternative[] = [];
-  for (const delayTicks of [0, 120, 240]) {
-    // Advance the no-dispatch prefix once across the three alternatives.
-    if (delayTicks > 0) {
-      a.idle(120);
-      b.idle(120);
+    if (
+      !equalStateBytes(root.bytes, original.save()) ||
+      a.tick !== root.tick ||
+      a.hash !== root.hash ||
+      flight.pose().digest !== plan.start
+    )
+      throw Error("Joint forecast root mismatch");
+    // Recompile from the actual source flight history, not a caller-declared
+    // terminal receipt. The private preview serial may differ from the live one.
+    const p = flight.preview(plan.visits);
+    if (
+      p.start !== plan.start ||
+      p.end !== plan.end ||
+      p.ticks !== plan.ticks ||
+      !equal(p.visits, plan.visits) ||
+      !equal(p.arrivals, plan.arrivals)
+    )
+      throw Error("Joint flight preview mismatch");
+    a.startFlight(p);
+    b.startFlight(p);
+    flight.approve(p.id);
+    let receipt: MissionReceipt | null = null;
+    while (flight.running) {
+      const before = flight.pose().tick;
+      receipt = flight.advance(120);
+      const n = flight.pose().tick - before;
+      a.flightTicks(n);
+      b.flightTicks(n);
       check();
     }
+    if (!receipt || receipt.status !== "verified" || receipt.actualEnd !== plan.end)
+      throw Error("Joint flight incomplete");
+    a.endFlight(receipt);
+    b.endFlight(receipt);
+    check();
+    // Three alternatives share the exact private flight endpoint, including
+    // earlier active task observations. Every fork restores exact source bytes
+    // and metadata. No historical replay per alternative, no live commit.
+    const baseTick = a.tick;
+    const alternatives: SurveyAlternative[] = [];
     const [left, right] = await Promise.all([sourceInstance(), candidateInstance()]);
     const x = a.forkForecast(left),
       y = b.forkForecast(right);
-    let boundaries = 0;
-    const match = () => {
-      if (
-        x.tick !== y.tick ||
-        x.hash !== y.hash ||
-        !equalStateBytes(left.save(), right.save()) ||
-        !equal(x.history(), y.history())
-      )
-        throw Error("Joint alternative replay mismatch");
-      boundaries++;
-    };
-    match();
-    const dispatchTick = x.tick,
-      dispatchHash = x.hash;
-    const aa = x.dispatchSurvey(receipt),
-      bb = y.dispatchSurvey(receipt);
-    if (!equal(aa, bb)) throw Error("Joint assignment mismatch");
-    match();
-    for (let n = delayTicks; n < HORIZON; n += 120) {
-      x.idle(120);
-      y.idle(120);
+    for (const delayTicks of [0, 120, 240]) {
+      // Advance the no-dispatch prefix once across the three alternatives.
+      if (delayTicks > 0) {
+        a.idle(120);
+        b.idle(120);
+        check();
+      }
+      if (delayTicks > 0) {
+        a.rebaseForecastFork(x);
+        b.rebaseForecastFork(y);
+      }
+      let boundaries = 0;
+      const match = () => {
+        if (
+          x.tick !== y.tick ||
+          x.hash !== y.hash ||
+          !equalStateBytes(left.save(), right.save()) ||
+          !equal(x.history(), y.history())
+        )
+          throw Error("Joint alternative replay mismatch");
+        boundaries++;
+      };
       match();
+      const dispatchTick = x.tick,
+        dispatchHash = x.hash;
+      const aa = x.dispatchSurvey(receipt),
+        bb = y.dispatchSurvey(receipt);
+      if (!equal(aa, bb)) throw Error("Joint assignment mismatch");
+      match();
+      for (let n = delayTicks; n < HORIZON; n += 120) {
+        x.idle(120);
+        y.idle(120);
+        match();
+      }
+      if (x.tick !== baseTick + HORIZON) throw Error("Joint alternative horizon mismatch");
+      const final = x.history();
+      const assignments = aa.map((item) => {
+        const task = final.find((t) => t.id === item.task.id);
+        if (!task) throw Error("Joint task observation missing");
+        return { assignment: item.assignment, task };
+      });
+      alternatives.push({
+        delayTicks,
+        dispatchTick,
+        dispatchHash,
+        endTick: x.tick,
+        endHash: x.hash,
+        assignments,
+        arrived: assignments.filter((t) => t.task.status === "arrived").length,
+        total: assignments.length,
+        exactBoundaries: boundaries,
+      });
     }
-    if (x.tick !== baseTick + HORIZON) throw Error("Joint alternative horizon mismatch");
-    const final = x.history();
-    const assignments = aa.map((item) => {
-      const task = final.find((t) => t.id === item.task.id);
-      if (!task) throw Error("Joint task observation missing");
-      return { assignment: item.assignment, task };
-    });
-    alternatives.push({
-      delayTicks,
-      dispatchTick,
-      dispatchHash,
-      endTick: x.tick,
-      endHash: x.hash,
-      assignments,
-      arrived: assignments.filter((t) => t.task.status === "arrived").length,
-      total: assignments.length,
-      exactBoundaries: boundaries,
-    });
-  }
-  const first = alternatives[0];
-  return {
-    planId: plan.id,
-    flightStart: plan.start,
-    flightEnd: plan.end,
-    flightTicks: p.ticks,
-    rootTick: root.tick,
-    rootHash: root.hash,
-    dispatchTick: first.dispatchTick,
-    dispatchHash: first.dispatchHash,
-    endTick: first.endTick,
-    endHash: first.endHash,
-    horizon: HORIZON,
-    assignments: first.assignments,
-    alternatives,
-    exactBoundaries: exactBoundaries + alternatives.reduce((n, r) => n + r.exactBoundaries, 0),
-    sharedResidentTicks: 120,
-    predictionEngine: mode === 4 ? "component-path" : "original",
+    const first = alternatives[0];
+    return {
+      planId: plan.id,
+      flightStart: plan.start,
+      flightEnd: plan.end,
+      flightTicks: p.ticks,
+      rootTick: root.tick,
+      rootHash: root.hash,
+      dispatchTick: first.dispatchTick,
+      dispatchHash: first.dispatchHash,
+      endTick: first.endTick,
+      endHash: first.endHash,
+      horizon: HORIZON,
+      assignments: first.assignments,
+      alternatives,
+      exactBoundaries: exactBoundaries + alternatives.reduce((n, r) => n + r.exactBoundaries, 0),
+      sharedResidentTicks: 120,
+      predictionEngine: mode === 4 ? "component-path" : "original",
+    };
   };
 }

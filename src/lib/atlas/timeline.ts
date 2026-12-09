@@ -31,7 +31,12 @@ export type GroundTask = {
   deadline: number;
   code: number;
   status: "traveling" | "arrived" | "off-target" | "timeout";
-  observed?: { tick: number; eventTick: number | null; position: Vec3; distance: number };
+  observed?: {
+    tick: number;
+    eventTick: number | null;
+    position: Vec3;
+    distance: number;
+  };
   survey?: { missionId: string; flightDigest: string };
 };
 type Call = {
@@ -103,6 +108,7 @@ export class ResidentTimeline {
   private baseFlights: number;
   private readonly destinations: Destination[];
   private readonly sim: Sim;
+  private forecastParent: ResidentTimeline | null = null;
   constructor(sim: Sim, destinations: Destination[], baseFlights = 0) {
     this.sim = sim;
     if (sim.tickCount() !== 0 || !isHash(sim.hash()) || !int(baseFlights, 0, 24))
@@ -121,20 +127,47 @@ export class ResidentTimeline {
       throw Error("Forecast fork unavailable");
     const out = new ResidentTimeline(sim, this.destinations, this.baseFlights);
     if (out.genesis !== this.genesis) throw Error("Forecast fork source mismatch");
-    const bytes = this.sim.save();
-    if (
-      !bytes.length ||
-      bytes.length > 2 * 1024 * 1024 ||
-      !sim.restore(bytes) ||
-      sim.tickCount() !== this.tick ||
-      sim.hash() !== this.hash ||
-      !equalStateBytes(sim.save(), bytes)
-    )
-      throw Error("Forecast fork state mismatch");
-    out.phase = this.phase;
-    out.events = structuredClone(this.events);
-    out.tasks = structuredClone(this.tasks);
+    out.forecastParent = this;
+    this.rebaseForecastFork(out);
     return out;
+  }
+  /** Reuse only a fork created by this exact parent. Never reset a live
+   * timeline or an unrelated fork. A failed reset permanently faults it. */
+  rebaseForecastFork(out: ResidentTimeline): void {
+    this.requireHealthy();
+    out.requireHealthy();
+    const sim = out.sim;
+    if (
+      out.forecastParent !== this ||
+      this.inFlight ||
+      out.inFlight ||
+      sim === this.sim ||
+      !this.sim.save ||
+      !sim.save ||
+      !sim.restore
+    )
+      throw Error("Forecast fork unavailable");
+    const bytes = this.sim.save();
+    const events = structuredClone(this.events),
+      tasks = structuredClone(this.tasks);
+    try {
+      if (
+        !bytes.length ||
+        bytes.length > 2 * 1024 * 1024 ||
+        !sim.restore(bytes) ||
+        sim.tickCount() !== this.tick ||
+        sim.hash() !== this.hash ||
+        !equalStateBytes(sim.save(), bytes)
+      )
+        throw Error("Forecast fork state mismatch");
+    } catch (error) {
+      out.faulted = true;
+      throw error;
+    }
+    out.baseFlights = this.baseFlights;
+    out.phase = this.phase;
+    out.events = events;
+    out.tasks = tasks;
   }
   get exhausted() {
     return this.sim.tickCount() >= MAX_TICK;
@@ -228,7 +261,12 @@ export class ResidentTimeline {
     const link = survey ? { missionId: survey.id, flightDigest: survey.actualEnd } : undefined;
     const tick = this.tick,
       before = this.hash;
-    const r = this.sim.command({ cmd: "call", agent, x: d.poi.pos[0], z: d.poi.pos[2] });
+    const r = this.sim.command({
+      cmd: "call",
+      agent,
+      x: d.poi.pos[0],
+      z: d.poi.pos[2],
+    });
     if (!r.ok || this.tick !== tick || !isHash(this.hash)) throw Error("Resident call rejected");
     this.append({
       kind: "call",
@@ -282,7 +320,10 @@ export class ResidentTimeline {
       throw Error("Ground dispatch exceeds resident budget");
     const plan = assignGroundChecks(actors, sites);
     return this.atomicResident(() =>
-      plan.map((a) => ({ assignment: a, task: this.issueCall(a.agent, a.poiId, receipt) })),
+      plan.map((a) => ({
+        assignment: a,
+        task: this.issueCall(a.agent, a.poiId, receipt),
+      })),
     );
   }
   // One source-owned checkpoint per operation, including individual commands.
