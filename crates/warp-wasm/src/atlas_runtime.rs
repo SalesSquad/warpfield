@@ -6,12 +6,14 @@ use crate::{FLIGHT, input_command, live_pose};
 use std::cell::RefCell;
 use warp_atlas::{Atlas, MAX_BYTES, QueryStats};
 use warp_core::{Flight, FlightCommand, MAX_REPLAY_COMMANDS, Pose};
+mod catalog;
 const MAX_VISITS: usize = 12;
 thread_local! {
  static ATLAS:RefCell<Option<Atlas>>=const{RefCell::new(None)};
  static BYTES:RefCell<Vec<u8>>=const{RefCell::new(Vec::new())};
  static PENDING:RefCell<Option<Pending>>=const{RefCell::new(None)};
  static REQUEST:RefCell<Vec<(usize,u32)>>=const{RefCell::new(Vec::new())};
+ static PUBLISHED_PACK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
  static CACHE:RefCell<SolutionMemory>=const{RefCell::new(SolutionMemory::new())};
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -50,6 +52,7 @@ struct Cache {
 // disk import, or authority transfer. Whole-graph eviction is deterministic.
 const GRAPH_NODES: usize = 128;
 const GRAPH_TICKS: usize = 30_000;
+#[derive(Clone)]
 struct Edge {
     parent: Option<usize>,
     request: (usize, u32),
@@ -260,10 +263,15 @@ const MEMORY_ROOTS: usize = 4;
 struct SolutionMemory {
     // Oldest to newest accepted exact roots; aggregate retained bounds.
     roots: Vec<SolutionGraph>,
+    // Separate bounded, read-only release catalog, admitted only for exact pack bytes.
+    catalog: Vec<catalog::Record<'static>>,
 }
 impl SolutionMemory {
     const fn new() -> Self {
-        Self { roots: Vec::new() }
+        Self {
+            roots: Vec::new(),
+            catalog: Vec::new(),
+        }
     }
     fn prefix(&self, f: &Flight, requests: &[(usize, u32)]) -> Option<Cache> {
         let pose = f.pose().ok()?;
@@ -295,13 +303,22 @@ impl SolutionMemory {
     /// A leg is reusable independently of the prefix that reached its origin.
     /// All physical pose fields other than absolute tick remain exact; no spatial
     /// tolerance, approximate hash, or externally supplied command is trusted.
-    fn leg(&self, origin: Pose, destination: usize, dwell: u32) -> Option<&Edge> {
+    fn leg(
+        &self,
+        origin: Pose,
+        destination: usize,
+        dwell: u32,
+    ) -> Option<std::borrow::Cow<'_, Edge>> {
         self.roots
             .iter()
             .rev()
             .flat_map(|g| g.edges.iter().rev())
             .filter(|e| e.request.0 == destination && same_physical_pose(e.visit.origin, origin))
             .max_by_key(|e| (e.request.1 == dwell, e.work))
+            .map(std::borrow::Cow::Borrowed)
+            .or_else(|| {
+                catalog::leg(&self.catalog, origin, destination).map(std::borrow::Cow::Owned)
+            })
     }
     fn insert(&mut self, f: &Flight, requests: &[(usize, u32)], p: &Pending) -> Option<()> {
         let root = f.snapshot();
@@ -330,6 +347,7 @@ impl SolutionMemory {
     }
 }
 pub(crate) fn reset() {
+    PUBLISHED_PACK.with(|p| p.set(false));
     CACHE.with(|c| *c.borrow_mut() = SolutionMemory::new());
     ATLAS.with(|s| *s.borrow_mut() = None);
     BYTES.with(|s| s.borrow_mut().clear());
@@ -386,12 +404,30 @@ pub extern "C" fn wf_atlas_install() -> i32 {
     if crate::wf_scene_clear() != 1 {
         return 0;
     }
+    PUBLISHED_PACK.with(|p| p.set(BYTES.with(|b| b.borrow().as_slice() == catalog::PACK)));
     ATLAS.with(|x| *x.borrow_mut() = Some(a));
     CACHE.with(|c| *c.borrow_mut() = SolutionMemory::new());
     PENDING.with(|p| *p.borrow_mut() = None);
     REQUEST.with(|r| r.borrow_mut().clear());
     BYTES.with(|b| b.borrow_mut().clear());
     1
+}
+/// Opt-in to immutable release witnesses, never browser-supplied commands.
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_atlas_enable_catalog() -> i32 {
+    if active() || !installed() || !PUBLISHED_PACK.with(|p| p.get()) {
+        return 0;
+    }
+    CACHE.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.catalog.is_empty() {
+            let Some(edges) = catalog::load(wf_atlas_count() as usize) else {
+                return 0;
+            };
+            c.catalog = edges;
+        }
+        c.catalog.len() as i32
+    })
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_atlas_count() -> i32 {
@@ -735,7 +771,7 @@ pub extern "C" fn wf_atlas_program_finalize() -> i32 {
                     let prefix = cache.prefix(f, &requests);
                     let plan = compile_with_memory(a, f, &requests, prefix.as_ref(), Some(&cache))
                         .or_else(|| {
-                            if cache.roots.is_empty() {
+                            if cache.roots.is_empty() && cache.catalog.is_empty() {
                                 return None;
                             }
                             // Any failed speculative leg discards cached authority,
