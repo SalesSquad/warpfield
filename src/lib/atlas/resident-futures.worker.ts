@@ -15,6 +15,7 @@ import {
 export type ForecastRequest = { assets?: FutureSource } & (
   | {
       kind: "resident";
+      adaptive?: boolean;
       root: ResidentRoot;
       agent: number;
       destination: { id: string; pos: readonly number[] };
@@ -30,6 +31,7 @@ const channel = globalThis as unknown as {
   postMessage(value: ForecastResponse): void;
 };
 let session: Awaited<ReturnType<typeof createResidentForecastSession>> | null = null;
+let sessionAdaptive = false;
 let surveySession: Awaited<ReturnType<typeof createSurveyForecastSession>> | null = null;
 let busy = false;
 let source: FutureSource | null = null;
@@ -80,7 +82,12 @@ channel.onmessage = async ({ data }) => {
       const forecast = await surveySession(data.input);
       channel.postMessage({ ok: true, kind: "survey", forecast });
     } else if (data.kind === "resident") {
-      session ??= await createResidentForecastSession(source);
+      const adaptive = data.adaptive === true;
+      if (!session || sessionAdaptive !== adaptive) {
+        session = null;
+        session = await createResidentForecastSession(source, { adaptive });
+        sessionAdaptive = adaptive;
+      }
       channel.postMessage({
         ok: true,
         kind: "resident",

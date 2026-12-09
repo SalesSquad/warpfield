@@ -47,6 +47,34 @@ try {
   const individual = page.getByTestId("atlas-forecast-result");
   await individual.waitFor({ timeout: 20000 });
   assert.ok((await individual.innerText()).includes("Exact replay verified"));
+  const kernelTrials = [];
+  if (process.env.ATLAS_TUNE_KERNELS === "1") {
+    assert.ok(!(await individual.innerText()).includes("comparing compute kernels"));
+    const tuning = page.getByLabel("Tune compute kernels (extra comparison work)");
+    await tuning.check();
+    for (let i = 0; i < 5; i++) {
+      await page.getByTestId("atlas-resident-forecast").click();
+      await individual.waitFor({ timeout: 20000 });
+      const detail = await individual.innerText();
+      assert.ok(detail.includes("Exact replay verified"), detail);
+      assert.ok(
+        /comparing compute kernels|measured kernel selected|existing kernel retained/.test(detail),
+        detail,
+      );
+      if (i >= 3) assert.ok(!detail.includes("comparing compute kernels"), detail);
+      kernelTrials.push(detail);
+      await page.waitForTimeout(300);
+    }
+    await tuning.uncheck();
+    await page.getByTestId("atlas-resident-forecast").click();
+    await individual.waitFor({ timeout: 20000 });
+    assert.ok((await individual.innerText()).includes("Exact replay verified"));
+    assert.ok(
+      !/comparing compute kernels|measured kernel selected|existing kernel retained/.test(
+        await individual.innerText(),
+      ),
+    );
+  }
   const before = Number(await page.getByTestId("atlas-metrics").getAttribute("data-frames"));
   await page.waitForFunction(
     (n) =>
@@ -64,6 +92,7 @@ try {
     JSON.stringify({
       joint: text,
       individual: await individual.innerText(),
+      kernelTrials,
       flightDigest: digest,
       liveCommands: 0,
       pageErrors: errors,

@@ -251,6 +251,17 @@ export class ResidentDag {
     const owned = await ResidentDag.create(source, 0);
     return new ResidentReplayVerifier(OWNER, owned.#sim, limit, byteLimit);
   }
+  // A calibration pair divides the existing graph cache budget. After the
+  // losing instance is discarded, the surviving graph may use the original
+  // bounded single-graph capacity; no retained state is reinterpreted.
+  finishCalibration() {
+    assert(
+      !this.#faulted && this.#limit === 512 && this.#byteLimit === 32 * 1024 * 1024,
+      "calibration budget",
+    );
+    this.#limit = MAX_NODES;
+    this.#byteLimit = MAX_BYTES;
+  }
   get componentStats() {
     return this.#sim.componentStats?.() ?? { pathsFresh: 0, pathsReused: 0 };
   }

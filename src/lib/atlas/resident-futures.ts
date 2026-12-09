@@ -1,4 +1,11 @@
 import { ResidentDag, type ResidentEvent, type ResidentRoot } from "./resident-dag.mjs";
+import {
+  KernelSelector,
+  assertKernelParity,
+  comparableKernelWork,
+  type KernelRoute,
+  type KernelSelection,
+} from "./kernel-selection.ts";
 import { atlasPin } from "./pin.ts";
 import { residentPin } from "./resident-pin.ts";
 import { componentPin } from "./component-pin.ts";
@@ -27,7 +34,9 @@ export type ResidentForecast = {
   rootReused: boolean;
   verificationFreshTicks: number;
   verificationReusedTicks: number;
-  predictionEngine: "original" | "component-path";
+  predictionEngine: KernelRoute;
+  kernelSelection?: KernelSelection;
+  pairedTiming?: { originalMs: number; componentMs: number; comparable: boolean };
   pathsFresh: number;
   pathsReused: number;
 };
@@ -35,7 +44,10 @@ export type ResidentForecast = {
 /** Read-only counterfactuals on two privately owned source runtimes.
  * No result can be used as approval or imported into the live authority.
  */
-export async function createResidentForecastSession(assets: FutureSource) {
+export async function createResidentForecastSession(
+  assets: FutureSource,
+  options: { adaptive?: boolean } = {},
+) {
   if (!residentPin || !assets.residentBytes) throw Error("Resident forecast unavailable");
   const source = {
     wasm: new Uint8Array(assets.residentBytes.slice(0)),
@@ -65,10 +77,14 @@ export async function createResidentForecastSession(assets: FutureSource) {
         componentMode: 4 as const,
       }
     : source;
-  const dag = await ResidentDag.create(candidate, 1024, 64 * 1024 * 1024, "state");
-  const predictionEngine = assets.componentBytes
-    ? ("component-path" as const)
-    : ("original" as const);
+  const adaptive = options.adaptive === true;
+  const selector = adaptive && assets.componentBytes ? new KernelSelector() : null;
+  const nodes = selector ? 512 : 1024,
+    bytes = selector ? 32 * 1024 * 1024 : 64 * 1024 * 1024;
+  let dag = await ResidentDag.create(candidate, nodes, bytes, "state");
+  let shadow = selector ? await ResidentDag.create(source, nodes, bytes, "state") : null;
+  let predictionEngine: KernelRoute = assets.componentBytes ? "component-path" : "original";
+  let failed = false;
   const verifier = await ResidentDag.createVerifier(source);
   const reader = await createWasmSim(
     { world, worldText: source.worldText, gridBytes: source.grid.slice().buffer },
@@ -79,6 +95,7 @@ export async function createResidentForecastSession(assets: FutureSource) {
     agent: number,
     destination: { id: string; pos: readonly number[] },
   ): ResidentForecast {
+    if (failed) throw Error("Kernel forecast session faulted");
     if (
       !Number.isSafeInteger(agent) ||
       agent < 1 ||
@@ -111,10 +128,62 @@ export async function createResidentForecastSession(assets: FutureSource) {
       [tick, tick, call, tick, tick],
     ];
     const labels = ["No dispatch", "Dispatch now", "Dispatch after 4 s", "Dispatch after 8 s"];
-    const before = dag.componentStats;
-    const optimized = dag.evaluate(rootCopy, branches);
-    const after = dag.componentStats;
-    const proof = verifier.verify(rootCopy, branches, optimized.results);
+    // The pair is measured against the same captured bytes and events, with
+    // alternating execution order. Never use a shadow result until exact
+    // parity and original-source verification have both succeeded.
+    const route = predictionEngine;
+    const execute = (graph: ResidentDag) => {
+      const before = graph.componentStats,
+        start = performance.now();
+      const evaluated = graph.evaluate(rootCopy, branches),
+        elapsed = performance.now() - start;
+      const after = graph.componentStats;
+      return {
+        ...evaluated,
+        elapsed,
+        pathsFresh: after.pathsFresh - before.pathsFresh,
+        pathsReused: after.pathsReused - before.pathsReused,
+      };
+    };
+    let optimized: ReturnType<typeof execute>;
+    let proof: ReturnType<typeof verifier.verify>;
+    let pairedTiming: ResidentForecast["pairedTiming"];
+    try {
+      if (shadow && selector) {
+        const reversed = selector.selection.probes % 2 === 1;
+        const first = execute(reversed ? shadow : dag),
+          second = execute(reversed ? dag : shadow);
+        const component = reversed ? second : first,
+          original = reversed ? first : second;
+        assertKernelParity(component.results, original.results);
+        proof = verifier.verify(rootCopy, branches, component.results);
+        optimized = component;
+        pairedTiming = {
+          originalMs: original.elapsed,
+          componentMs: component.elapsed,
+          comparable: comparableKernelWork(original.work, component.work),
+        };
+        const choice = selector.observe(
+          pairedTiming.originalMs,
+          pairedTiming.componentMs,
+          pairedTiming.comparable,
+        );
+        if (choice.status !== "calibrating") {
+          if (choice.next === "original") {
+            dag = shadow;
+            predictionEngine = "original";
+          }
+          shadow = null;
+          dag.finishCalibration();
+        }
+      } else {
+        optimized = execute(dag);
+        proof = verifier.verify(rootCopy, branches, optimized.results);
+      }
+    } catch (error) {
+      failed = true;
+      throw error;
+    }
     const alternatives = optimized.results.map((r, i) => {
       if (!r.completed) throw Error("Forecast command refused");
       const last = r.trace.at(-1)!;
@@ -154,9 +223,20 @@ export async function createResidentForecastSession(assets: FutureSource) {
       rootReused: optimized.work.rootReused,
       verificationFreshTicks: proof.freshTicks,
       verificationReusedTicks: proof.reusedTicks,
-      predictionEngine,
-      pathsFresh: after.pathsFresh - before.pathsFresh,
-      pathsReused: after.pathsReused - before.pathsReused,
+      predictionEngine: route,
+      ...(pairedTiming ? { pairedTiming } : {}),
+      ...(adaptive
+        ? {
+            kernelSelection: selector?.selection ?? {
+              status: "single-route" as const,
+              next: route,
+              samples: 0,
+              probes: 0,
+            },
+          }
+        : {}),
+      pathsFresh: optimized.pathsFresh,
+      pathsReused: optimized.pathsReused,
     };
   };
 }
