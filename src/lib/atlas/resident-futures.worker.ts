@@ -6,7 +6,11 @@ import {
 import type { ResidentRoot } from "./resident-dag.mjs";
 import componentUrl from "./og_sim_component_candidate.wasm?url";
 import { componentPin } from "./component-pin.ts";
-import { forecastSurvey, type SurveyInput, type SurveyForecast } from "./survey-futures.ts";
+import {
+  createSurveyForecastSession,
+  type SurveyInput,
+  type SurveyForecast,
+} from "./survey-futures.ts";
 
 export type ForecastRequest = { assets?: FutureSource } & (
   | {
@@ -26,6 +30,7 @@ const channel = globalThis as unknown as {
   postMessage(value: ForecastResponse): void;
 };
 let session: Awaited<ReturnType<typeof createResidentForecastSession>> | null = null;
+let surveySession: Awaited<ReturnType<typeof createSurveyForecastSession>> | null = null;
 let busy = false;
 let source: FutureSource | null = null;
 async function loadComponent(): Promise<ArrayBuffer | undefined> {
@@ -33,7 +38,10 @@ async function loadComponent(): Promise<ArrayBuffer | undefined> {
   // Invalid bytes are never executed (source hash checked at factory).
   let r: Response;
   try {
-    r = await fetch(componentUrl, { credentials: "same-origin", redirect: "error" });
+    r = await fetch(componentUrl, {
+      credentials: "same-origin",
+      redirect: "error",
+    });
   } catch {
     return undefined;
   }
@@ -68,7 +76,8 @@ channel.onmessage = async ({ data }) => {
       source = { ...data.assets, componentBytes: await loadComponent() };
     } else if (data.assets) throw Error("Forecast source already bound");
     if (data.kind === "survey") {
-      const forecast = await forecastSurvey(source, data.input);
+      surveySession ??= await createSurveyForecastSession(source);
+      const forecast = await surveySession(data.input);
       channel.postMessage({ ok: true, kind: "survey", forecast });
     } else if (data.kind === "resident") {
       session ??= await createResidentForecastSession(source);
@@ -84,6 +93,7 @@ channel.onmessage = async ({ data }) => {
       error: error instanceof Error ? error.message : "Forecast failed",
     });
     session = null;
+    surveySession = null;
     source = null;
   } finally {
     busy = false;

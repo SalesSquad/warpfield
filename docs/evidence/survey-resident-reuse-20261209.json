@@ -1,0 +1,33 @@
+{
+  "base": "076849a2210e7058295a945634f63eb8da04f3a1",
+  "requests": 2,
+  "alternatives": 6,
+  "exactBoundaries": 42,
+  "before": {
+    "compiled": 4,
+    "instantiated": 16
+  },
+  "after": {
+    "compiled": 2,
+    "instantiated": 8
+  },
+  "samples": {
+    "before": [
+      3057.0753750000003,
+      2812.6379160000015,
+      2920.3677089999983,
+      2688.0442919999987
+    ],
+    "after": [
+      2613.7449589999997,
+      2611.577665999999,
+      2705.401750000001,
+      2571.0941249999996
+    ]
+  },
+  "medianMs": {
+    "before": 2866.5028125,
+    "after": 2612.6613124999994
+  },
+  "scope": "actual existing joint forecast, original/candidate WASM, two authored single-stop roots; includes session setup, source pin checks, private flight replay, all resident replay/verification and terminal observations; no network/rendering; instrumentation counts resident WebAssembly.compile/instantiate only"
+}

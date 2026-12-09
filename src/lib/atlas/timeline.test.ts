@@ -34,7 +34,12 @@ async function setup() {
     { verifiedBytes: residentBytes, seed: world.seed },
   );
   const flight = await AtlasFlight.create({ flightBytes, pack, destinations });
-  return { sim, flight, timeline: new ResidentTimeline(sim, destinations), destinations };
+  return {
+    sim,
+    flight,
+    timeline: new ResidentTimeline(sim, destinations),
+    destinations,
+  };
 }
 const visits = [
   { id: "barn", dwell: 3 },
@@ -326,7 +331,12 @@ test("real resident presentation skips unchanged snapshots without changing the 
   assert.equal(a.sim.hash(), b.sim.hash());
   const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
   const dest = a.destinations[0];
-  const cmd = { cmd: "call", agent: actor.id, x: dest.poi.pos[0], z: dest.poi.pos[2] };
+  const cmd = {
+    cmd: "call",
+    agent: actor.id,
+    x: dest.poi.pos[0],
+    z: dest.poi.pos[2],
+  };
   projection.invalidate();
   assert.ok(a.sim.command(cmd).ok);
   assert.ok(b.sim.command(cmd).ok);
@@ -402,10 +412,17 @@ test("product resident forecast uses the actual isolated world and preserves the
     gridBytes: bytes("public/living-atlas/grid.bin"),
     residentBytes: bytes("public/living-atlas/og_sim.wasm"),
   };
-  const root = { bytes: a.sim.save().slice(), tick: a.sim.tickCount(), hash: a.sim.hash() };
+  const root = {
+    bytes: a.sim.save().slice(),
+    tick: a.sim.tickCount(),
+    hash: a.sim.hash(),
+  };
   const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!;
   const dest = a.destinations.find((d) => d.id === "barn")!;
-  const result = await forecastResident(source, root, actor.id, { id: dest.id, pos: dest.poi.pos });
+  const result = await forecastResident(source, root, actor.id, {
+    id: dest.id,
+    pos: dest.poi.pos,
+  });
   assert.equal(result.alternatives.length, 4);
   assert.equal(result.rootHash, root.hash);
   assert.equal(result.freshTicks + result.reusedTicks, 1920);
@@ -442,7 +459,10 @@ test("product resident forecast uses the actual isolated world and preserves the
   const corrupt = { ...source, gridBytes: source.gridBytes.slice(0) };
   new Uint8Array(corrupt.gridBytes)[0] ^= 1;
   await assert.rejects(
-    forecastResident(corrupt, root, actor.id, { id: dest.id, pos: dest.poi.pos }),
+    forecastResident(corrupt, root, actor.id, {
+      id: dest.id,
+      pos: dest.poi.pos,
+    }),
     /source binding/,
   );
   console.log("PRODUCT_FUTURES", JSON.stringify(result));
@@ -508,7 +528,11 @@ test("component path forecast uses candidate only for prediction and matches ori
   let reused = 0;
   for (const tick of [0, 7, 113]) {
     a.timeline.idle(tick);
-    const root = { bytes: a.sim.save().slice(), tick: a.sim.tickCount(), hash: a.sim.hash() };
+    const root = {
+      bytes: a.sim.save().slice(),
+      tick: a.sim.tickCount(),
+      hash: a.sim.hash(),
+    };
     for (const dest of a.destinations.slice(0, 3)) {
       const target = { id: dest.id, pos: dest.poi.pos },
         baseline = old(root, actor.id, target),
@@ -522,7 +546,10 @@ test("component path forecast uses candidate only for prediction and matches ori
     }
   }
   assert.ok(reused > 0);
-  const corrupt = { ...candidate, componentBytes: candidate.componentBytes.slice(0) };
+  const corrupt = {
+    ...candidate,
+    componentBytes: candidate.componentBytes.slice(0),
+  };
   new Uint8Array(corrupt.componentBytes)[0] ^= 1;
   await assert.rejects(createResidentForecastSession(corrupt), /source binding/);
   console.log(
@@ -544,7 +571,11 @@ test("joint survey forecast replays flight and actual survey task observations w
     residentBytes: bytes("public/living-atlas/og_sim.wasm"),
     componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
   };
-  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const root = {
+    bytes: a.sim.save(),
+    tick: a.timeline.tick,
+    hash: a.timeline.hash,
+  };
   const input = {
     root,
     journal: a.timeline.serialize(),
@@ -604,7 +635,11 @@ test("joint survey refuses changed root and forged flight receipt before dispatc
     gridBytes: bytes("public/living-atlas/grid.bin"),
     residentBytes: bytes("public/living-atlas/og_sim.wasm"),
   };
-  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const root = {
+    bytes: a.sim.save(),
+    tick: a.timeline.tick,
+    hash: a.timeline.hash,
+  };
   const input = {
     root,
     journal: a.timeline.serialize(),
@@ -620,7 +655,10 @@ test("joint survey refuses changed root and forged flight receipt before dispatc
     /root mismatch/,
   );
   await assert.rejects(
-    forecastSurvey(source, { ...input, plan: { ...p, end: "0000000000000000" } }),
+    forecastSurvey(source, {
+      ...input,
+      plan: { ...p, end: "0000000000000000" },
+    }),
     /flight preview mismatch/,
   );
   const corrupt = source.residentBytes.slice(0);
@@ -631,4 +669,65 @@ test("joint survey refuses changed root and forged flight receipt before dispatc
   );
   assert.deepEqual(a.sim.save(), root.bytes);
   assert.equal(a.flight.pose().digest, p.start);
+});
+
+test("reusable forecast fork is parent-bound and resets tasks and exact state", async () => {
+  const parent = await setup(),
+    branch = await setup(),
+    unrelated = await setup();
+  const actor = parent.sim.snapshot().agents.find((v) => v.kind === "villager")!;
+  const fork = parent.timeline.forkForecast(branch.sim);
+  fork.call(actor.id, parent.destinations[0].id);
+  fork.idle(120);
+  assert.notDeepEqual(fork.history(), parent.timeline.history());
+  const before = parent.sim.save();
+  assert.throws(() => parent.timeline.rebaseForecastFork(unrelated.timeline), /fork unavailable/);
+  assert.throws(() => unrelated.timeline.rebaseForecastFork(fork), /fork unavailable/);
+  parent.timeline.idle(7);
+  parent.timeline.rebaseForecastFork(fork);
+  assert.deepEqual(fork.serialize(), parent.timeline.serialize());
+  assert.deepEqual(fork.history(), parent.timeline.history());
+  assert.deepEqual(branch.sim.save(), parent.sim.save());
+  assert.notDeepEqual(parent.sim.save(), before);
+  // A failed exact restore must not leave the fork usable.
+  branch.sim.restore = () => false;
+  assert.throws(() => parent.timeline.rebaseForecastFork(fork), /fork state mismatch/);
+  assert.throws(() => fork.idle(1), /faulted/);
+  parent.timeline.idle(1);
+});
+
+test("prepared survey session binds copied sources and isolates successive requests", async () => {
+  const { createSurveyForecastSession } = await import("./survey-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const session = await createSurveyForecastSession(source);
+  const plan = a.flight.preview([{ id: "barn", dwell: 1 }]);
+  const capture = () => ({
+    root: { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash },
+    journal: a.timeline.serialize(),
+    flightHistory: a.flight.serialize(),
+    plan,
+    flightBytes: bytes("src/lib/authority/warp_core.wasm"),
+    pack: bytes("public/living-atlas/world.wfa"),
+  });
+  const first = capture(),
+    result = await session(first);
+  new Uint8Array(source.residentBytes)[0] ^= 1;
+  new Uint8Array(source.componentBytes)[0] ^= 1;
+  new Uint8Array(source.gridBytes)[0] ^= 1;
+  a.timeline.idle(7);
+  const second = capture(),
+    next = await session(second);
+  assert.equal(next.rootTick, 7);
+  assert.notEqual(next.rootHash, result.rootHash);
+  assert.deepEqual(await session(first), result);
+  assert.deepEqual(a.sim.save(), second.root.bytes);
+  assert.deepEqual(a.timeline.serialize(), second.journal);
 });
