@@ -6,6 +6,7 @@ type ABI = {
   wf_atlas_load_begin(n: number): number;
   wf_atlas_load_byte(i: number, b: number): number;
   wf_atlas_install(): number;
+  wf_atlas_enable_catalog(): number;
   wf_atlas_count(): number;
   wf_atlas_destination(i: number, f: number): bigint;
   wf_atlas_program_begin(): number;
@@ -30,6 +31,7 @@ const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532
 const acceptedFlightSha = (sha: unknown) =>
   sha === atlasPin.flightSha256 ||
   sha === LEGACY_FLIGHT_SHA ||
+  sha === "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb" ||
   sha === "abce931e9e0f7164470480c95d2ca5d439595b1c08ed98ccb1efc62e2dd4014c" ||
   sha === "73be408084d0683ba9e70afc268001c5d2bbdd6371f6005eb20591fa3b0c6f04" ||
   sha === "1247e0b06c5a75fb0c8f257b1ab8acc5e5ae5f952c47be2c732ca8a7ea48aebb" ||
@@ -101,6 +103,14 @@ export class AtlasFlight {
       }),
     );
     return new AtlasFlight(a, assets.destinations);
+  }
+  // Immutable published proofs are bound to exact pack bytes inside WASM.
+  // They do not import commands or approvals from browser storage.
+  enablePublishedCatalog(): number {
+    if (this.active || this.pending || this.faulted) return 0;
+    return typeof this.a.wf_atlas_enable_catalog === "function"
+      ? this.a.wf_atlas_enable_catalog()
+      : 0;
   }
   pose() {
     return {

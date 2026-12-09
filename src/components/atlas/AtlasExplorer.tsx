@@ -150,6 +150,7 @@ export function AtlasExplorer() {
         });
         if (disposed) return;
         const flight = await AtlasFlight.create(a);
+        flight.enablePublishedCatalog();
         const ownsWriter = await acquireWriter();
         if (disposed) {
           releaseWriter();

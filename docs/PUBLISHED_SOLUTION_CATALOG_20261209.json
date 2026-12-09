@@ -1,0 +1,75 @@
+{
+  "schema": "warpfield.published-solution-catalog/v1",
+  "base_commit": "d8b1de512545082840a634057c0446a9e961feb8",
+  "base_tree": "3f5bfcd531439e16df7b0eba92765963e2788487",
+  "catalog": {
+    "format": "WFC3",
+    "records": 81,
+    "initial_destinations": 38,
+    "retained_ticks": 8403,
+    "bytes": 101278,
+    "sha256": "edb5574eb0801eae9a43f50776dce171b2b0dc783ce29371fa3c47def761a800",
+    "regeneration": "WARP_REGENERATE_CATALOG=1 cargo test -p warp-wasm --release published_catalog_regenerates_exactly_and_replays; then rerun without env"
+  },
+  "wasm_sha256": "f73a1d4879dc1feb9519d6b60857b9f0505766aa76837e8d71c5bcc7f45373e7",
+  "wasm_bytes": 403153,
+  "benchmark": {
+    "catalogRecords": 81,
+    "initialDestinations": 38,
+    "comparisons": 243,
+    "execution": 81,
+    "logical": 319392,
+    "oldFresh": 319392,
+    "newFresh": 0,
+    "medianMs": [
+      37.116056499999786,
+      8.817722000000003
+    ],
+    "timings": [
+      [
+        37.19758000000047,
+        38.95446900000161,
+        35.66865200000075,
+        37.0345329999991,
+        35.82842600000049,
+        37.53513800000064,
+        33.7399360000004,
+        39.1316490000022
+      ],
+      [
+        9.389941000000817,
+        8.45306600000049,
+        8.650340999999571,
+        8.83476500000097,
+        9.971432000000732,
+        8.800678999999036,
+        8.429461000002902,
+        8.87950299999875
+      ]
+    ],
+    "oldSha": "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb",
+    "newSha": "f73a1d4879dc1feb9519d6b60857b9f0505766aa76837e8d71c5bcc7f45373e7",
+    "scope": "81 published exact physical states \u00d7 three dwell values; timing 38 fresh instances, catalog admission included"
+  },
+  "qualification": {
+    "rust": 77,
+    "script_tests": 210,
+    "ts_tests": 120,
+    "failures": 0,
+    "typecheck": "pass",
+    "changed_source_lint": "pass",
+    "production_build": "pass local config",
+    "authority_test_legacy_v4": "pass",
+    "browser": "pending at this source receipt"
+  },
+  "logs": {
+    "warp-v5-rust.log": "4247a23eb7a9b9615c26a6646f370f4872c85b8c28073b3c87dac3a28b772e2f",
+    "warp-v5-npm.log": "39d267b1060505e097ad4b44f1d5675d976f64adceab39b1fdf77509f6e0f46b",
+    "warp-v5-typecheck.log": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f",
+    "warp-v5-production-build.log": "891830bc60ccb0a7f69cf0b5473e33f356165726af954c14173952a432a526f7",
+    "warp-v5-build-wasm.log": "5fd6cca837e6421cf6a54ee3152691a59353187425a958505355ddfdca59b3c0",
+    "warp-v5-authority-test.log": "4a0b6a440758ab96fe06bcf114090bb83499372229c161ec28f725d55ad90165",
+    "warp-v5-bench.json": "37ad553ed4ed779ce371aad31bb993968e73dc09b119ff2ec25d8657e7ed99d3"
+  },
+  "limits": "Immutable release catalog only, exact original pack bytes and physical pose except absolute tick; no imported arbitrary user proof, no general coordinate equivalence, no GENOME model integration. Never an approval transfer. Fresh cold fallback for unmatched poses; all movement and dwell replayed. Candidate compilation time excludes pack loading (same in both arms), includes catalog indexing and replay. Native-generated canonical records independently matched previous production WASM in 243 cases and 81 actual flights."
+}
