@@ -13,3 +13,6 @@ Related owner changes landed:
 - GENOME/Conductor and SAMPO existing merged capabilities remain available; no new direct GENOME/Conductor dispatch integration or all-engine shared execution claim.
 
 Reproduce: node --experimental-strip-types --test src/lib/atlas/timeline.test.ts; node --test scripts/atlas-causal-reality.test.mjs; npm run typecheck; env -u DATABASE_URL -u DIRECT_URL -u VERCEL -u VERCEL_ENV npm run build; start local preview and ATLAS_BROWSER_CHANNEL=chrome node scripts/atlas-survey-e2e.mjs http://127.0.0.1:19297/atlas. Raw focused receipts adjacent.
+
+## Concurrent catalog convergence
+Combined executable source `28665cc38b1a7f480bc1c62ac9b76040d1ad7293`, incorporates main `1622dcea5835b6b7c8a8196ed1d5a990fd690a5c` (#33). New flight WASM SHA256 `f73a1d4879dc1feb9519d6b60857b9f0505766aa76837e8d71c5bcc7f45373e7`. Authority + timeline tests 25/25, typecheck and production build exit 0. Actual combined Chrome loopback passed: unchanged flight digest, 0 live commands, no page errors, frames continued; 23 exact boundaries and 120 shared waiting ticks. Raw combined browser and focused test receipts retained. Database migration not run.
