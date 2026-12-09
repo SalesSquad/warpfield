@@ -214,7 +214,7 @@ export class AtlasView {
     this.snapshotValue = frame.snapshot;
     this.sceneDirty ||= frame.changed;
   }
-  async previewResident(agent: number, poiId: string): Promise<ResidentForecast> {
+  async previewResident(agent: number, poiId: string, adaptive = false): Promise<ResidentForecast> {
     if (!this.sim || !this.timeline || this.flight.running || this.disposed)
       throw Error("Resident forecast unavailable");
     const destination = this.assets.destinations.find((d) => d.id === poiId);
@@ -232,6 +232,7 @@ export class AtlasView {
     };
     const forecast = await this.requestForecast({
       kind: "resident",
+      adaptive,
       root,
       agent,
       destination: { id: poiId, pos: destination.poi.pos },

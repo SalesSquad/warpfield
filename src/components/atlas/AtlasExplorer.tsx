@@ -65,6 +65,7 @@ export function AtlasExplorer() {
     [groundTasks, setGroundTasks] = useState<GroundTask[]>([]);
   const [forecast, setForecast] = useState<ResidentForecast | null>(null);
   const [forecastBusy, setForecastBusy] = useState(false);
+  const [adaptiveKernels, setAdaptiveKernels] = useState(false);
   const [forecastError, setForecastError] = useState("");
   const [surveyForecast, setSurveyForecast] = useState<SurveyForecast | null>(null);
   const [surveyBusy, setSurveyBusy] = useState(false);
@@ -406,7 +407,7 @@ export function AtlasExplorer() {
     setForecastError("");
     setForecastBusy(true);
     try {
-      const result = await s.view.previewResident(resident, selected);
+      const result = await s.view.previewResident(resident, selected, adaptiveKernels);
       if (session.current === s) setForecast(result);
     } catch (e) {
       if (session.current === s) setForecastError(msg(e));
@@ -881,6 +882,19 @@ export function AtlasExplorer() {
                     >
                       Call to {label(selected)}
                     </button>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={adaptiveKernels}
+                        disabled={forecastBusy || surveyBusy}
+                        onChange={(e) => {
+                          setAdaptiveKernels(e.target.checked);
+                          setForecast(null);
+                          setForecastError("");
+                        }}
+                      />{" "}
+                      Tune compute kernels (extra comparison work)
+                    </label>
                     <button
                       data-testid="atlas-resident-forecast"
                       onClick={() => void compareResidentFutures()}
@@ -916,6 +930,13 @@ export function AtlasExplorer() {
                       {forecast.predictionEngine === "component-path"
                         ? ` · ${forecast.pathsReused} path searches reused`
                         : ""}
+                      {forecast.kernelSelection?.status === "calibrating"
+                        ? " · comparing compute kernels"
+                        : forecast.kernelSelection?.status === "selected"
+                          ? " · measured kernel selected"
+                          : forecast.kernelSelection?.status === "inconclusive"
+                            ? " · existing kernel retained"
+                            : ""}
                       {forecast.rootReused ? " · exact prior state reused" : ""}
                       {forecast.verificationReusedTicks > 0
                         ? ` · ${forecast.verificationReusedTicks} previously verified ticks`

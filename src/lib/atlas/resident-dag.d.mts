@@ -76,6 +76,7 @@ export class ResidentDag {
     root: ResidentRoot,
     branches: ResidentEvent[][],
   ): { results: { trace: ResidentStep[]; completed: boolean }[]; work: ResidentWork };
+  finishCalibration(): void;
   get componentStats(): { pathsFresh: number; pathsReused: number };
   genesis(): ResidentRoot;
   clear(): void;

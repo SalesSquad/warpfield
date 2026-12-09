@@ -1,0 +1,1578 @@
+{
+  "base": "e090e6c2e4f320f59b5a1be5916505c70f37cef6",
+  "requests": 12,
+  "alternatives": 48,
+  "pairedTrials": 6,
+  "exact": true,
+  "medianMs": {
+    "fixed": 1211.6917914999997,
+    "adaptive": 1451.4427289999985,
+    "fixedInit": 51.72350000000006,
+    "adaptiveInit": 71.0118335000002
+  },
+  "selected": [
+    {
+      "status": "inconclusive",
+      "next": "component-path",
+      "samples": 3,
+      "probes": 3
+    },
+    {
+      "status": "inconclusive",
+      "next": "component-path",
+      "samples": 3,
+      "probes": 3
+    },
+    {
+      "status": "inconclusive",
+      "next": "component-path",
+      "samples": 3,
+      "probes": 3
+    },
+    {
+      "status": "inconclusive",
+      "next": "component-path",
+      "samples": 3,
+      "probes": 3
+    },
+    {
+      "status": "inconclusive",
+      "next": "component-path",
+      "samples": 3,
+      "probes": 3
+    },
+    {
+      "status": "inconclusive",
+      "next": "component-path",
+      "samples": 3,
+      "probes": 3
+    }
+  ],
+  "trials": [
+    {
+      "fixed": {
+        "initMs": 57.168959000000086,
+        "ms": 1215.637083,
+        "rows": [
+          {
+            "ms": 171.44066599999996,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 190.9630830000001,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 101.92262500000015,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 106.78304200000002,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 170.34229200000027,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 114.61716699999988,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 47.038125000000036,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 77.11458299999958,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.929041000000325,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 48.63062499999978,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 83.01970900000015,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 53.75166700000045,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          }
+        ]
+      },
+      "adaptive": {
+        "initMs": 72.02350000000024,
+        "ms": 1464.1090409999997,
+        "rows": [
+          {
+            "ms": 233.04845900000055,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 1,
+              "probes": 1
+            },
+            "pair": {
+              "originalMs": 70.02408300000025,
+              "componentMs": 78.45016699999996,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 282.96287500000017,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 2,
+              "probes": 2
+            },
+            "pair": {
+              "originalMs": 92.42537500000071,
+              "componentMs": 84.50370800000019,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 196.57866699999977,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": {
+              "originalMs": 66.55533300000025,
+              "componentMs": 53.854457999999795,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 108.60516699999971,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 179.5233330000001,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 118.293541,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 38.67320799999925,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 61.581874999999854,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 50.04600000000028,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 54.41554199999973,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 84.79374999999982,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 55.49420800000007,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          }
+        ]
+      }
+    },
+    {
+      "adaptive": {
+        "initMs": 72.63100000000031,
+        "ms": 1460.4292079999996,
+        "rows": [
+          {
+            "ms": 261.07366699999966,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 1,
+              "probes": 1
+            },
+            "pair": {
+              "originalMs": 85.99924999999985,
+              "componentMs": 79.33387500000026,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 282.65179199999966,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 2,
+              "probes": 2
+            },
+            "pair": {
+              "originalMs": 93.86566700000003,
+              "componentMs": 84.08712500000001,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 168.68729200000053,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": {
+              "originalMs": 38.837916999999834,
+              "componentMs": 54.333458000000064,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 106.74537500000042,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 168.97945900000013,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 112.14775000000009,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 46.37970899999982,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 77.03191599999991,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 49.6309169999995,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 47.92695800000001,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 84.00958399999945,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 55.08325000000059,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          }
+        ]
+      },
+      "fixed": {
+        "initMs": 51.311916999999994,
+        "ms": 1176.8201669999999,
+        "rows": [
+          {
+            "ms": 147.65158299999985,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 187.39995799999997,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 129.960916,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 103.1890000000003,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 169.86391699999967,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 112.81479099999888,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 47.992041999999856,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 78.39345800000046,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.410374999999476,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 46.22070799999892,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 54.67645799999991,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.160499999999956,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          }
+        ]
+      }
+    },
+    {
+      "fixed": {
+        "initMs": 54.15754200000083,
+        "ms": 1222.346791,
+        "rows": [
+          {
+            "ms": 175.5966669999998,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 187.61679100000038,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 129.6974169999994,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 106.9711669999997,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 169.82437500000015,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 105.6200829999998,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 30.096666999999798,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 77.32612499999959,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 51.47704200000044,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.450542000000496,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 83.47158300000046,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 55.12404100000094,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          }
+        ]
+      },
+      "adaptive": {
+        "initMs": 70.00016700000015,
+        "ms": 1453.6182499999995,
+        "rows": [
+          {
+            "ms": 257.61366700000144,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 1,
+              "probes": 1
+            },
+            "pair": {
+              "originalMs": 83.27574999999888,
+              "componentMs": 78.1160830000008,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 282.4405000000006,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 2,
+              "probes": 2
+            },
+            "pair": {
+              "originalMs": 91.05308400000104,
+              "componentMs": 86.40687500000058,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 163.6910000000007,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": {
+              "originalMs": 47.445082999998704,
+              "componentMs": 42.739042000001064,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 107.92637500000092,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 170.78637499999968,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 111.90383400000064,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 46.72737500000039,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 77.73966699999983,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 49.963457999998354,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 49.81904199999917,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 87.43924999999945,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 47.477750000000015,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          }
+        ]
+      }
+    },
+    {
+      "adaptive": {
+        "initMs": 44.485499999998865,
+        "ms": 1354.3070829999997,
+        "rows": [
+          {
+            "ms": 237.6039579999997,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 1,
+              "probes": 1
+            },
+            "pair": {
+              "originalMs": 84.94045800000094,
+              "componentMs": 71.60325000000012,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 213.29154200000085,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 2,
+              "probes": 2
+            },
+            "pair": {
+              "originalMs": 32.02104099999997,
+              "componentMs": 78.68624999999884,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 185.2299579999999,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": {
+              "originalMs": 66.26787499999955,
+              "componentMs": 42.17670799999905,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 108.5236670000013,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 172.75429199999962,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 113.74616700000115,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 43.445958000000246,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 49.33262500000092,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 46.96516700000029,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 44.74287499999991,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 84.76395800000137,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 53.84287500000028,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          }
+        ]
+      },
+      "fixed": {
+        "initMs": 52.058375000000524,
+        "ms": 1231.6643330000006,
+        "rows": [
+          {
+            "ms": 173.2006249999995,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 202.251166,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 129.51158300000134,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 107.85179199999948,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 145.25116700000035,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 112.88579199999913,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 46.37095899999986,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 77.43562500000007,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.5535830000008,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 47.44666700000016,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 85.07200000000012,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 54.75475000000006,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          }
+        ]
+      }
+    },
+    {
+      "fixed": {
+        "initMs": 51.38862499999959,
+        "ms": 1207.7464999999993,
+        "rows": [
+          {
+            "ms": 173.14341699999932,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 187.9947919999995,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 104.19612499999857,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 103.82550000000083,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 167.74487500000032,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 112.65825000000041,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 46.72454199999993,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 76.71116699999948,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.19758399999955,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 47.940082999999504,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 83.4775410000002,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 54.07483300000058,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          }
+        ]
+      },
+      "adaptive": {
+        "initMs": 74.98304100000132,
+        "ms": 1433.7930829999987,
+        "rows": [
+          {
+            "ms": 236.77479099999982,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 1,
+              "probes": 1
+            },
+            "pair": {
+              "originalMs": 87.42170799999985,
+              "componentMs": 54.00704200000109,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 283.40779099999963,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 2,
+              "probes": 2
+            },
+            "pair": {
+              "originalMs": 92.65837500000089,
+              "componentMs": 87.31487500000003,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 194.97799999999916,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": {
+              "originalMs": 65.70416699999987,
+              "componentMs": 53.90095800000017,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 103.6955420000013,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 170.76612500000192,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 111.97416599999997,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 23.532999999999447,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 73.55683400000271,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 49.80374999999913,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 47.585000000002765,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 83.27520800000275,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 54.371250000000146,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          }
+        ]
+      }
+    },
+    {
+      "adaptive": {
+        "initMs": 69.08641700000226,
+        "ms": 1449.2672079999975,
+        "rows": [
+          {
+            "ms": 255.69137500000215,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 1,
+              "probes": 1
+            },
+            "pair": {
+              "originalMs": 84.65462499999921,
+              "componentMs": 76.30195800000001,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 281.36175000000003,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "calibrating",
+              "next": "component-path",
+              "samples": 2,
+              "probes": 2
+            },
+            "pair": {
+              "originalMs": 91.23070899999948,
+              "componentMs": 85.61533299999792,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 164.60191699999996,
+            "tick": 0,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": {
+              "originalMs": 36.19945899999948,
+              "componentMs": 53.89429200000086,
+              "comparable": true
+            }
+          },
+          {
+            "ms": 106.12541699999929,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 173.97445900000093,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 111.24954199999775,
+            "tick": 7,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 46.78629100000035,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 76.31179200000042,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 49.11399999999776,
+            "tick": 120,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 46.66374999999971,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 82.55266699999993,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          },
+          {
+            "ms": 54.78220899999724,
+            "tick": 240,
+            "route": "component-path",
+            "selection": {
+              "status": "inconclusive",
+              "next": "component-path",
+              "samples": 3,
+              "probes": 3
+            },
+            "pair": null
+          }
+        ]
+      },
+      "fixed": {
+        "initMs": 51.15375000000131,
+        "ms": 1181.2355829999979,
+        "rows": [
+          {
+            "ms": 142.37612499999886,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 187.09112500000265,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 128.91420800000196,
+            "tick": 0,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 106.16254199999821,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 170.5655829999996,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 113.33400000000256,
+            "tick": 7,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 46.604458999998315,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 78.18691699999908,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 49.12687499999811,
+            "tick": 120,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 48.166332999997394,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 56.21570799999972,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          },
+          {
+            "ms": 54.422333999998955,
+            "tick": 240,
+            "route": "component-path",
+            "selection": null,
+            "pair": null
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "actual pinned CPU WASM, 12 authored requests per session, alternating paired trials, includes predictor calibration, verification and terminal projection, excludes setup (separately measured), rendering and network; no GPU or generalization claim"
+}

@@ -780,3 +780,135 @@ test("Rust survey schedule extends the existing forecast and preserves independe
   assert.deepEqual(a.timeline.serialize(), input.journal);
   assert.equal(a.flight.serialize(), input.flightHistory);
 });
+
+test("adaptive kernel policy requires three material matched wins and bounds exploration", async () => {
+  const { KernelSelector, assertKernelParity, comparableKernelWork } =
+    await import("./kernel-selection.ts");
+  for (const [a, b, next] of [
+    [70, 100, "original"],
+    [100, 70, "component-path"],
+  ] as const) {
+    const k = new KernelSelector();
+    assert.equal(k.observe(a, b, true).status, "calibrating");
+    assert.equal(k.observe(a, b, true).status, "calibrating");
+    assert.deepEqual(k.observe(a, b, true), { status: "selected", next, samples: 3, probes: 3 });
+    assert.throws(() => k.observe(a, b, true), /closed/);
+  }
+  const tie = new KernelSelector();
+  tie.observe(100, 100, true);
+  tie.observe(75, 100, true);
+  assert.equal(tie.observe(120, 100, true).status, "inconclusive");
+  assert.equal(tie.selection.next, "component-path");
+  const invalid = new KernelSelector();
+  invalid.observe(NaN, 100, true);
+  invalid.observe(0.1, 100, true);
+  invalid.observe(100, 100, false);
+  assert.deepEqual(invalid.observe(100, 100, true), {
+    status: "inconclusive",
+    next: "component-path",
+    samples: 1,
+    probes: 4,
+  });
+  const work = {
+    ticks: 120,
+    commands: 1,
+    restores: 1,
+    cacheHits: 1,
+    reusedTicks: 120,
+    reusedCommands: 0,
+    reset: false,
+    stateJoins: 0,
+    rootReused: false,
+  };
+  assert.ok(comparableKernelWork(work, { ...work }));
+  assert.ok(!comparableKernelWork({ ...work, ticks: 0 }, { ...work, ticks: 0 }));
+  assert.ok(!comparableKernelWork(work, { ...work, restores: 2 }));
+  const left = [
+    {
+      completed: true,
+      trace: [
+        {
+          receipt: {
+            kind: "ticks" as const,
+            code: null,
+            refused: false,
+            reason: null,
+            tick: 120,
+            hash: "1234567890abcdef",
+          },
+          bytes: new Uint8Array([0, 1, 2]),
+        },
+      ],
+    },
+  ];
+  const right = structuredClone(left);
+  assert.doesNotThrow(() => assertKernelParity(left, right));
+  right[0].trace[0].bytes[1] ^= 1;
+  assert.throws(() => assertKernelParity(left, right), /parity/);
+  right[0].trace[0].bytes[1] ^= 1;
+  right[0].trace[0].receipt.tick++;
+  assert.throws(() => assertKernelParity(left, right), /parity/);
+});
+test("adaptive resident forecast selects only verified routes, bounds probes and preserves warm exact roots", async () => {
+  const { createResidentForecastSession } = await import("./resident-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const fixed = await createResidentForecastSession(source),
+    adaptive = await createResidentForecastSession(source, { adaptive: true });
+  const actor = a.sim.snapshot().agents.find((v) => v.kind === "villager")!,
+    dest = a.destinations[0],
+    target = { id: dest.id, pos: dest.poi.pos };
+  const rows = [];
+  let last: ReturnType<typeof adaptive> | undefined;
+  for (const dt of [0, 7, 113, 120, 7, 0]) {
+    a.timeline.idle(dt);
+    const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+    const expected = fixed(root, actor.id, target),
+      actual = adaptive(root, actor.id, target);
+    assert.deepEqual(actual.alternatives, expected.alternatives);
+    assert.ok(actual.kernelSelection);
+    assert.ok(actual.kernelSelection.probes <= 4);
+    if (last?.kernelSelection?.status !== "calibrating" && last) {
+      assert.equal(actual.predictionEngine, last.kernelSelection?.next);
+      assert.deepEqual(actual.kernelSelection, last.kernelSelection);
+    }
+    if (dt === 0 && last) {
+      assert.equal(actual.freshTicks, 0);
+      assert.equal(actual.verificationFreshTicks, 0);
+    }
+    rows.push({
+      tick: root.tick,
+      route: actual.predictionEngine,
+      selection: actual.kernelSelection,
+      pair: actual.pairedTiming ?? null,
+      freshTicks: actual.freshTicks,
+      verifiedFreshTicks: actual.verificationFreshTicks,
+    });
+    assert.deepEqual(a.sim.save(), root.bytes);
+    assert.deepEqual(a.timeline.history(), []);
+    last = actual;
+  }
+  assert.notEqual(last?.kernelSelection?.status, "calibrating");
+  const original = await createResidentForecastSession(
+    { ...source, componentBytes: undefined },
+    { adaptive: true },
+  );
+  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  assert.deepEqual(original(root, actor.id, target).kernelSelection, {
+    status: "single-route",
+    next: "original",
+    samples: 0,
+    probes: 0,
+  });
+  console.log(
+    "ADAPTIVE_KERNEL_PRODUCT",
+    JSON.stringify({ rows, exactAlternatives: rows.length * 4, unchangedLive: true }),
+  );
+});
