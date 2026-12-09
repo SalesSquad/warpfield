@@ -41,6 +41,39 @@ try {
   }
   assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
   assert.equal(await page.getByTestId("resident-command").count(), 0);
+  const memoryTrials = [];
+  if (process.env.ATLAS_SURVEY_MEMORY === "1") {
+    assert.ok(!extended, "start with three alternatives");
+    const captured = text.match(/Captured tick (\d+)/)?.[1];
+    assert.ok(captured);
+    for (const [label, reused, fresh] of [
+      ["Wait 12 s", 3, null],
+      ["Dispatch immediately", 3, 0],
+      ["Wait 12 s", 4, 0],
+    ]) {
+      await page.getByTestId("atlas-survey-recompare").click();
+      await page.waitForFunction(
+        ({ label, reused, fresh }) => {
+          const text =
+            document.querySelector('[data-testid="atlas-survey-forecast-result"]')?.textContent ??
+            "";
+          return (
+            text.includes(label) &&
+            text.includes(reused + " previously verified alternatives") &&
+            (fresh === null || text.includes(fresh + " fresh comparisons")) &&
+            (label === "Wait 12 s" || !text.includes("Wait 12 s"))
+          );
+        },
+        { label, reused, fresh },
+        { timeout: 35000 },
+      );
+      const detail = await result.innerText();
+      assert.equal(detail.match(/Captured tick (\d+)/)?.[1], captured);
+      memoryTrials.push(detail);
+    }
+    assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
+    assert.equal(await page.getByTestId("resident-command").count(), 0);
+  }
   // Same worker must still support the previously existing resident feature.
   await page.getByLabel("Resident", { exact: true }).selectOption({ index: 1 });
   await page.getByTestId("atlas-resident-forecast").click();
@@ -93,6 +126,7 @@ try {
       joint: text,
       individual: await individual.innerText(),
       kernelTrials,
+      memoryTrials,
       flightDigest: digest,
       liveCommands: 0,
       pageErrors: errors,

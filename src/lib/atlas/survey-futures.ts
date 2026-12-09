@@ -50,8 +50,57 @@ export type SurveyForecast = {
   exactBoundaries: number;
   sharedResidentTicks: number;
   predictionEngine: "original" | "component-path";
+  memory?: { reusedAlternatives: number; freshBoundaries: number };
 };
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const MAX_MEMO_TEXT = 512 * 1024;
+// Only plain, losslessly JSON-encodable values qualify for memoization.
+// Unsupported values take the existing full validation/replay path.
+function memoText(value: unknown): string | null {
+  let nodes = 0,
+    chars = 0;
+  // Validate before stringify: Date.toJSON and other nonplain objects must
+  // not alias their JSON projections. Bound traversal, including cycles.
+  const stack: unknown[] = [value];
+  try {
+    while (stack.length) {
+      const v = stack.pop();
+      if (++nodes > 50000) return null;
+      if (typeof v === "string") {
+        chars += v.length;
+      } else if (typeof v === "number") {
+        if (!Number.isFinite(v) || Object.is(v, -0)) return null;
+      } else if (v !== null && typeof v === "object") {
+        const keys = Object.keys(v);
+        if (Array.isArray(v)) {
+          if (
+            keys.length !== v.length ||
+            keys.length > 50000 ||
+            keys.some((k, i) => k !== String(i))
+          )
+            return null;
+        } else if (Object.getPrototypeOf(v) !== Object.prototype) return null;
+        if (keys.length + stack.length + nodes > 50000) return null;
+        for (const k of keys) {
+          chars += k.length;
+          stack.push((v as Record<string, unknown>)[k]);
+        }
+      } else if (v !== null && typeof v !== "boolean") return null;
+      if (chars > MAX_MEMO_TEXT) return null;
+    }
+    const result = JSON.stringify(value);
+    return result.length <= MAX_MEMO_TEXT ? result : null;
+  } catch {
+    return null;
+  }
+}
+type SurveyMemory = {
+  root: ResidentRoot;
+  key: string;
+  history: string;
+  flightBoundaries: number;
+  alternatives: SurveyAlternative[];
+};
 async function pin(bytes: ArrayBuffer, expected: string, max: number) {
   if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 1 || bytes.byteLength > max)
     throw Error("Forecast asset size");
@@ -78,7 +127,12 @@ export async function forecastSurvey(
 export async function createSurveyForecastSession(assets: FutureSource) {
   return createPreparedSurveyForecastSession(await prepareResidentExecution(assets));
 }
-export function createPreparedSurveyForecastSession(prepared: PreparedResidentExecution) {
+export function createPreparedSurveyForecastSession(
+  prepared: PreparedResidentExecution,
+  options: { reportMemory?: boolean } = {},
+) {
+  const reportMemory = options.reportMemory === true;
+  let memory: SurveyMemory | null = null;
   const world = JSON.parse(prepared.worldText) as AtlasWorld;
   const mode = prepared.hasComponent ? 4 : 0;
   const destinations = atlasPin.destinations.map((d) => {
@@ -105,6 +159,7 @@ export function createPreparedSurveyForecastSession(prepared: PreparedResidentEx
       throw Error("Invalid survey schedule");
     const delays = structuredClone(input.delays ?? [0, 120, 240]);
     if (
+      !(root.bytes instanceof Uint8Array) ||
       root.bytes.length < 1 ||
       root.bytes.length > MAX_SAVE ||
       root.tick !== journal.tick ||
@@ -142,6 +197,63 @@ export function createPreparedSurveyForecastSession(prepared: PreparedResidentEx
       throw Error("Forecast asset binding");
     const flight = preparedFlight.instantiate();
     const schedule = flight.surveySchedule(HORIZON, 120, delays);
+    const key = memoText([journal, plan]);
+    const priorMemory =
+      key !== null &&
+      memory &&
+      memory.key === key &&
+      memory.history === history &&
+      memory.root.tick === root.tick &&
+      memory.root.hash === root.hash &&
+      equalStateBytes(memory.root.bytes, root.bytes)
+        ? memory
+        : null;
+    const known = new Map(priorMemory?.alternatives.map((a) => [a.delayTicks, a]) ?? []);
+    const missing = schedule.branches.filter((b) => !known.has(b.delay)).map((b) => b.delay);
+    const reusedAlternatives = schedule.branches.length - missing.length;
+    const finish = (flightBoundaries: number, freshBoundaries: number): SurveyForecast => {
+      const alternatives = schedule.branches.map((b) => structuredClone(known.get(b.delay)!));
+      const first = alternatives[0];
+      // Logical coverage of the requested schedule, not a count of fresh
+      // executions. Fresh comparisons are reported separately.
+      const exactBoundaries =
+        flightBoundaries +
+        schedule.branches.reduce((n, b) => n + b.sharedSteps, 0) +
+        alternatives.reduce((n, r) => n + r.exactBoundaries, 0);
+      if (key !== null) {
+        const retained = [...known.values()];
+        if (memoText(retained) !== null)
+          memory = {
+            root: { ...root, bytes: root.bytes.slice() },
+            key,
+            history,
+            flightBoundaries,
+            alternatives: structuredClone(retained),
+          };
+        else memory = null;
+      } else memory = null;
+      return {
+        planId: plan.id,
+        flightStart: plan.start,
+        flightEnd: plan.end,
+        flightTicks: plan.ticks,
+        rootTick: root.tick,
+        rootHash: root.hash,
+        dispatchTick: first.dispatchTick,
+        dispatchHash: first.dispatchHash,
+        endTick: first.endTick,
+        endHash: first.endHash,
+        horizon: HORIZON,
+        assignments: first.assignments,
+        alternatives,
+        exactBoundaries,
+        sharedResidentTicks: schedule.reusedTicks,
+        predictionEngine: mode === 4 ? "component-path" : "original",
+        ...(reportMemory ? { memory: { reusedAlternatives, freshBoundaries } } : {}),
+      };
+    };
+    if (missing.length === 0 && priorMemory) return finish(priorMemory.flightBoundaries, 0);
+    const pending = flight.surveySchedule(HORIZON, 120, missing);
     const [original, optimized] = await Promise.all([sourceInstance(), candidateInstance()]);
     flight.restore(history);
     const prior = flight.history();
@@ -196,15 +308,18 @@ export function createPreparedSurveyForecastSession(prepared: PreparedResidentEx
     a.endFlight(receipt);
     b.endFlight(receipt);
     check();
+    const flightBoundaries = exactBoundaries;
+    if (priorMemory && priorMemory.flightBoundaries !== flightBoundaries)
+      throw Error("Joint survey memory mismatch");
     // Three alternatives share the exact private flight endpoint, including
     // earlier active task observations. Every fork restores exact source bytes
     // and metadata. No historical replay per alternative, no live commit.
     const baseTick = a.tick;
-    const alternatives: SurveyAlternative[] = [];
+    let alternativeBoundaries = 0;
     const [left, right] = await Promise.all([sourceInstance(), candidateInstance()]);
     const x = a.forkForecast(left),
       y = b.forkForecast(right);
-    for (const [index, branch] of schedule.branches.entries()) {
+    for (const [index, branch] of pending.branches.entries()) {
       const delayTicks = branch.delay;
       // Execute the compiler's shared prefix exactly once, with original parity.
       for (let step = 0; step < branch.sharedSteps; step++) {
@@ -246,7 +361,8 @@ export function createPreparedSurveyForecastSession(prepared: PreparedResidentEx
         if (!task) throw Error("Joint task observation missing");
         return { assignment: item.assignment, task };
       });
-      alternatives.push({
+      alternativeBoundaries += boundaries;
+      known.set(delayTicks, {
         delayTicks,
         dispatchTick,
         dispatchHash,
@@ -258,24 +374,6 @@ export function createPreparedSurveyForecastSession(prepared: PreparedResidentEx
         exactBoundaries: boundaries,
       });
     }
-    const first = alternatives[0];
-    return {
-      planId: plan.id,
-      flightStart: plan.start,
-      flightEnd: plan.end,
-      flightTicks: p.ticks,
-      rootTick: root.tick,
-      rootHash: root.hash,
-      dispatchTick: first.dispatchTick,
-      dispatchHash: first.dispatchHash,
-      endTick: first.endTick,
-      endHash: first.endHash,
-      horizon: HORIZON,
-      assignments: first.assignments,
-      alternatives,
-      exactBoundaries: exactBoundaries + alternatives.reduce((n, r) => n + r.exactBoundaries, 0),
-      sharedResidentTicks: schedule.reusedTicks,
-      predictionEngine: mode === 4 ? "component-path" : "original",
-    };
+    return finish(flightBoundaries, exactBoundaries + alternativeBoundaries);
   };
 }

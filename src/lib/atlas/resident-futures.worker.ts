@@ -83,7 +83,7 @@ channel.onmessage = async ({ data }) => {
       });
     } else if (data.assets) throw Error("Forecast source already bound");
     if (data.kind === "survey") {
-      surveySession ??= createPreparedSurveyForecastSession(source);
+      surveySession ??= createPreparedSurveyForecastSession(source, { reportMemory: true });
       const forecast = await surveySession(data.input);
       channel.postMessage({ ok: true, kind: "survey", forecast });
     } else if (data.kind === "resident") {

@@ -11,7 +11,7 @@ import { AtlasFlight, type MissionPreview, type MissionReceipt } from "./authori
 import { ResidentTimeline } from "./timeline";
 import { ResidentProjection } from "./projection";
 import type { ResidentForecast } from "./resident-futures";
-import type { SurveyForecast } from "./survey-futures";
+import type { SurveyForecast, SurveyInput } from "./survey-futures";
 import type { ForecastRequest, ForecastResponse } from "./resident-futures.worker";
 export type { ResidentSnapshot };
 const AIR_VIEW = { eye: [70, 82, 106] as Vec3, target: [0, 14, 0] as Vec3, fov: 36 };
@@ -53,6 +53,7 @@ export class AtlasView {
   private sceneDirty = false;
   private stopForecast: (() => void) | null = null;
   private forecastWorker: Worker | null = null;
+  private capturedSurvey: SurveyInput | null = null;
   private fixedResident = 0;
   private fixedFlight = 0;
   private last = 0;
@@ -244,6 +245,7 @@ export class AtlasView {
   async previewSurvey(
     plan: MissionPreview,
     delays: number[] = [0, 120, 240],
+    sameCapture = false,
   ): Promise<SurveyForecast> {
     if (
       !this.sim ||
@@ -253,32 +255,42 @@ export class AtlasView {
       this.flight.pose().digest !== plan.start
     )
       throw Error("Joint forecast unavailable or stale flight");
-    const root = {
-      bytes: this.sim.save().slice(),
-      tick: this.sim.tickCount(),
-      hash: this.sim.hash(),
-    };
     const { id, visits, start, end, ticks, arrivals } = plan;
-    const forecast = await this.requestForecast({
-      kind: "survey",
-      input: {
+    const binding = structuredClone({ id, visits, start, end, ticks, arrivals });
+    let input: SurveyInput;
+    if (sameCapture) {
+      const prior = this.capturedSurvey;
+      if (!prior || JSON.stringify(prior.plan) !== JSON.stringify(binding))
+        throw Error("Captured survey no longer available");
+      input = { ...prior, delays: [...delays] };
+    } else {
+      const root = {
+        bytes: this.sim.save().slice(),
+        tick: this.sim.tickCount(),
+        hash: this.sim.hash(),
+      };
+      input = {
         root,
         journal: this.timeline.serialize(),
         flightHistory: this.flight.serialize(),
-        plan: { id, visits, start, end, ticks, arrivals },
+        plan: binding,
         delays: [...delays],
         flightBytes: this.assets.flightBytes,
         pack: this.assets.pack,
-      },
-    });
+      };
+    }
+    const forecast = await this.requestForecast({ kind: "survey", input });
     if (
       !("planId" in forecast) ||
       forecast.planId !== plan.id ||
       forecast.flightEnd !== plan.end ||
+      forecast.rootTick !== input.root.tick ||
+      forecast.rootHash !== input.root.hash ||
       forecast.alternatives.length !== delays.length ||
       forecast.alternatives.some((a, i) => a.delayTicks !== delays[i])
     )
       throw Error("Joint forecast response mismatch");
+    this.capturedSurvey = input;
     return forecast;
   }
   private requestForecast(request: ForecastRequest): Promise<ResidentForecast | SurveyForecast> {
@@ -446,6 +458,7 @@ export class AtlasView {
   }
   dispose() {
     this.disposed = true;
+    this.capturedSurvey = null;
     this.stopForecast?.();
     this.forecastWorker?.terminate();
     this.forecastWorker = null;

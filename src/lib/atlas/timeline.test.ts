@@ -986,3 +986,81 @@ test("shared prepared resident sources compile once across survey and resident m
     WebAssembly.compile = compile;
   }
 });
+
+test("verified survey memory reuses only exact captured roots, plans and journals", async () => {
+  const { prepareResidentExecution } = await import("./resident-futures.ts");
+  const { createPreparedSurveyForecastSession } = await import("./survey-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const prepared = await prepareResidentExecution(source);
+  const session = createPreparedSurveyForecastSession(prepared, { reportMemory: true });
+  const { id, visits, start, end, ticks, arrivals } = a.flight.preview([{ id: "barn", dwell: 1 }]);
+  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const input = {
+    root,
+    journal: a.timeline.serialize(),
+    flightHistory: a.flight.serialize(),
+    plan: { id, visits, start, end, ticks, arrivals },
+    flightBytes: bytes("src/lib/authority/warp_core.wasm"),
+    pack: bytes("public/living-atlas/world.wfa"),
+  };
+  const cold = await session(input);
+  assert.equal(cold.memory?.reusedAlternatives, 0);
+  assert.equal(cold.memory?.freshBoundaries, cold.exactBoundaries);
+  const original = structuredClone(cold.alternatives);
+  cold.alternatives[0].endHash = "tampered";
+  const extended = await session({ ...input, delays: [0, 120, 240, 360] });
+  assert.equal(extended.memory?.reusedAlternatives, 3);
+  assert.deepEqual(extended.alternatives.slice(0, 3), original);
+  const independent = await createPreparedSurveyForecastSession(prepared)({
+    ...input,
+    delays: [0, 120, 240, 360],
+  });
+  const { memory, ...plain } = extended;
+  assert.deepEqual(plain, independent);
+  assert.ok(memory!.freshBoundaries < extended.exactBoundaries);
+  const warm = await session(input);
+  assert.deepEqual(warm.memory, { reusedAlternatives: 3, freshBoundaries: 0 });
+  assert.deepEqual(warm.alternatives, original);
+  const corrupted = root.bytes.slice();
+  corrupted[corrupted.length - 1] ^= 1;
+  await assert.rejects(session({ ...input, root: { ...root, bytes: corrupted } }), /root mismatch/);
+  await assert.rejects(
+    session({ ...input, plan: { ...input.plan, end: "0000000000000000" } }),
+    /flight preview mismatch/,
+  );
+  await assert.rejects(
+    session({ ...input, journal: { ...input.journal, hash: "0000000000000000" } }),
+    /root or itinerary binding/,
+  );
+  const badFlight = input.flightBytes.slice(0);
+  new Uint8Array(badFlight)[0] ^= 1;
+  await assert.rejects(session({ ...input, flightBytes: badFlight }), /asset binding/);
+  await assert.rejects(session({ ...input, delays: [0, 0] }), /Invalid survey schedule/);
+  assert.deepEqual(a.sim.save(), root.bytes);
+  assert.deepEqual(a.timeline.serialize(), input.journal);
+  a.timeline.idle(7);
+  const changed = {
+    ...input,
+    root: { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash },
+    journal: a.timeline.serialize(),
+  };
+  assert.equal((await session(changed)).memory?.reusedAlternatives, 0);
+  assert.equal((await session(input)).memory?.reusedAlternatives, 0);
+  console.log(
+    "SURVEY_MEMORY",
+    JSON.stringify({
+      cold: cold.memory,
+      extended: extended.memory,
+      warm: warm.memory,
+      extendedBoundaries: extended.exactBoundaries,
+    }),
+  );
+});

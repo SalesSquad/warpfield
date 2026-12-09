@@ -381,17 +381,22 @@ export function AtlasExplorer() {
     setVisited(0);
     setReload((n) => n + 1);
   }
-  async function compareSurveyFutures() {
+  async function compareSurveyFutures(sameCapture = false) {
     const s = session.current,
       p = pending;
     if (!s || !p || forecastBusy || surveyBusy || !editable) return;
+    const extended = sameCapture
+      ? !surveyForecast?.alternatives.some((a) => a.delayTicks === 360)
+      : extendedSurvey;
+    if (sameCapture) setExtendedSurvey(extended);
     setSurveyForecast(null);
     setSurveyError(null);
     setSurveyBusy(true);
     try {
       const result = await s.view.previewSurvey(
         p,
-        extendedSurvey ? [0, 120, 240, 360] : [0, 120, 240],
+        extended ? [0, 120, 240, 360] : [0, 120, 240],
+        sameCapture,
       );
       if (session.current === s) setSurveyForecast(result);
     } catch (e) {
@@ -821,9 +826,23 @@ export function AtlasExplorer() {
                       </div>
                     ))}
                     <small>
-                      {surveyForecast.exactBoundaries} exact state boundaries compared ·{" "}
+                      {surveyForecast.exactBoundaries} exact state boundaries{" "}
+                      {surveyForecast.memory?.reusedAlternatives ? "covered" : "compared"} ·{" "}
                       {surveyForecast.sharedResidentTicks} shared waiting ticks reused.
+                      {surveyForecast.memory?.reusedAlternatives
+                        ? ` · ${surveyForecast.memory.reusedAlternatives} previously verified alternatives · ${surveyForecast.memory.freshBoundaries} fresh comparisons`
+                        : ""}
                     </small>
+                    <button
+                      data-testid="atlas-survey-recompare"
+                      disabled={surveyBusy || forecastBusy}
+                      onClick={() => void compareSurveyFutures(true)}
+                    >
+                      {surveyForecast.alternatives.some((a) => a.delayTicks === 360)
+                        ? "Remove 12-second delay"
+                        : "Add 12-second delay"}{" "}
+                      on same captured state
+                    </button>
                   </div>
                 ) : null}
               </div>
