@@ -20,6 +20,8 @@ try {
   await page.getByRole("button", { name: "Preview expedition", exact: true }).click();
   await page.getByTestId("atlas-preview").waitFor();
   const button = page.getByTestId("atlas-survey-forecast");
+  const extended = process.env.ATLAS_EXTENDED_SURVEY === "1";
+  if (extended) await page.getByLabel("Include 12-second dispatch delay").check();
   assert.ok(await button.isEnabled());
   await button.click();
   const result = page.getByTestId("atlas-survey-forecast-result");
@@ -33,6 +35,10 @@ try {
     "shared waiting ticks reused",
   ])
     assert.ok(text.includes(label), text);
+  if (extended) {
+    assert.ok(text.includes("Wait 12 s"), text);
+    assert.ok(text.includes("360 shared waiting ticks reused"), text);
+  }
   assert.equal(await page.getByTestId("atlas-digest").innerText(), digest);
   assert.equal(await page.getByTestId("resident-command").count(), 0);
   // Same worker must still support the previously existing resident feature.

@@ -68,6 +68,7 @@ export function AtlasExplorer() {
   const [forecastError, setForecastError] = useState("");
   const [surveyForecast, setSurveyForecast] = useState<SurveyForecast | null>(null);
   const [surveyBusy, setSurveyBusy] = useState(false);
+  const [extendedSurvey, setExtendedSurvey] = useState(false);
   const [surveyError, setSurveyError] = useState<{ planId: string; message: string } | null>(null);
   const [savedPlans, setSavedPlans] = useState<Visit[][]>([]);
   const [planNotice, setPlanNotice] = useState("");
@@ -387,7 +388,10 @@ export function AtlasExplorer() {
     setSurveyError(null);
     setSurveyBusy(true);
     try {
-      const result = await s.view.previewSurvey(p);
+      const result = await s.view.previewSurvey(
+        p,
+        extendedSurvey ? [0, 120, 240, 360] : [0, 120, 240],
+      );
       if (session.current === s) setSurveyForecast(result);
     } catch (e) {
       if (session.current === s) setSurveyError({ planId: p.id, message: msg(e) });
@@ -757,13 +761,28 @@ export function AtlasExplorer() {
                   Expected end <code>{pending.end}</code>
                 </span>
                 {snap && editable ? (
-                  <button
-                    data-testid="atlas-survey-forecast"
-                    disabled={surveyBusy || forecastBusy}
-                    onClick={() => void compareSurveyFutures()}
-                  >
-                    {surveyBusy ? "Comparing joint survey…" : "Compare flight and ground survey"}
-                  </button>
+                  <>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={extendedSurvey}
+                        disabled={surveyBusy || forecastBusy}
+                        onChange={(e) => {
+                          setExtendedSurvey(e.target.checked);
+                          setSurveyForecast(null);
+                          setSurveyError(null);
+                        }}
+                      />{" "}
+                      Include 12-second dispatch delay
+                    </label>
+                    <button
+                      data-testid="atlas-survey-forecast"
+                      disabled={surveyBusy || forecastBusy}
+                      onClick={() => void compareSurveyFutures()}
+                    >
+                      {surveyBusy ? "Comparing joint survey…" : "Compare flight and ground survey"}
+                    </button>
+                  </>
                 ) : null}
                 {editable && surveyError?.planId === pending.id ? (
                   <p role="alert">{surveyError.message}</p>

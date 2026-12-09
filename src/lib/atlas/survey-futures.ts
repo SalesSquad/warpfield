@@ -19,6 +19,7 @@ export type SurveyInput = {
   plan: Plan;
   flightBytes: ArrayBuffer;
   pack: ArrayBuffer;
+  delays?: number[];
 };
 export type SurveyAlternative = {
   delayTicks: number;
@@ -101,11 +102,22 @@ export async function createSurveyForecastSession(assets: FutureSource) {
   const pkg = { world, worldText, gridBytes };
   const sourceInstance = () => sourceFactory(pkg, { seed: world.seed });
   const candidateInstance = () => candidateFactory(pkg, { seed: world.seed, componentMode: mode });
+  let preparedFlight: {
+    bytes: ArrayBuffer;
+    pack: ArrayBuffer;
+    instantiate: Awaited<ReturnType<typeof AtlasFlight.prepare>>;
+  } | null = null;
   return async function run(input: SurveyInput): Promise<SurveyForecast> {
     const root = { ...input.root, bytes: input.root.bytes.slice() };
     const journal = structuredClone(input.journal),
       plan = structuredClone(input.plan);
     const history = input.flightHistory;
+    if (
+      input.delays !== undefined &&
+      (!Array.isArray(input.delays) || input.delays.length < 1 || input.delays.length > 8)
+    )
+      throw Error("Invalid survey schedule");
+    const delays = structuredClone(input.delays ?? [0, 120, 240]);
     if (
       root.bytes.length < 1 ||
       root.bytes.length > MAX_SAVE ||
@@ -128,15 +140,23 @@ export async function createSurveyForecastSession(assets: FutureSource) {
       plan.arrivals.length !== plan.visits.length
     )
       throw Error("Forecast root or itinerary binding");
-    const [flightBytes, pack] = await Promise.all([
-      pin(input.flightBytes, atlasPin.flightSha256, 16 * 1024 * 1024),
-      pin(input.pack, atlasPin.packSha256, 32 * 1024 * 1024),
-    ]);
-    const [flight, original, optimized] = await Promise.all([
-      AtlasFlight.create({ flightBytes, pack, destinations }),
-      sourceInstance(),
-      candidateInstance(),
-    ]);
+    if (!preparedFlight) {
+      const [flightBytes, pack] = await Promise.all([
+        pin(input.flightBytes, atlasPin.flightSha256, 16 * 1024 * 1024),
+        pin(input.pack, atlasPin.packSha256, 32 * 1024 * 1024),
+      ]);
+      const instantiate = await AtlasFlight.prepare({ flightBytes, pack, destinations });
+      preparedFlight = { bytes: flightBytes, pack, instantiate };
+    } else if (
+      !(input.flightBytes instanceof ArrayBuffer) ||
+      !(input.pack instanceof ArrayBuffer) ||
+      !equalStateBytes(new Uint8Array(input.flightBytes), new Uint8Array(preparedFlight.bytes)) ||
+      !equalStateBytes(new Uint8Array(input.pack), new Uint8Array(preparedFlight.pack))
+    )
+      throw Error("Forecast asset binding");
+    const flight = preparedFlight.instantiate();
+    const schedule = flight.surveySchedule(HORIZON, 120, delays);
+    const [original, optimized] = await Promise.all([sourceInstance(), candidateInstance()]);
     flight.restore(history);
     const prior = flight.history();
     const a = new ResidentTimeline(original, destinations),
@@ -198,14 +218,15 @@ export async function createSurveyForecastSession(assets: FutureSource) {
     const [left, right] = await Promise.all([sourceInstance(), candidateInstance()]);
     const x = a.forkForecast(left),
       y = b.forkForecast(right);
-    for (const delayTicks of [0, 120, 240]) {
-      // Advance the no-dispatch prefix once across the three alternatives.
-      if (delayTicks > 0) {
-        a.idle(120);
-        b.idle(120);
+    for (const [index, branch] of schedule.branches.entries()) {
+      const delayTicks = branch.delay;
+      // Execute the compiler's shared prefix exactly once, with original parity.
+      for (let step = 0; step < branch.sharedSteps; step++) {
+        a.idle(schedule.quantum);
+        b.idle(schedule.quantum);
         check();
       }
-      if (delayTicks > 0) {
+      if (index > 0 || branch.sharedSteps > 0) {
         a.rebaseForecastFork(x);
         b.rebaseForecastFork(y);
       }
@@ -227,9 +248,9 @@ export async function createSurveyForecastSession(assets: FutureSource) {
         bb = y.dispatchSurvey(receipt);
       if (!equal(aa, bb)) throw Error("Joint assignment mismatch");
       match();
-      for (let n = delayTicks; n < HORIZON; n += 120) {
-        x.idle(120);
-        y.idle(120);
+      for (let n = 0; n < branch.branchSteps; n++) {
+        x.idle(schedule.quantum);
+        y.idle(schedule.quantum);
         match();
       }
       if (x.tick !== baseTick + HORIZON) throw Error("Joint alternative horizon mismatch");
@@ -267,7 +288,7 @@ export async function createSurveyForecastSession(assets: FutureSource) {
       assignments: first.assignments,
       alternatives,
       exactBoundaries: exactBoundaries + alternatives.reduce((n, r) => n + r.exactBoundaries, 0),
-      sharedResidentTicks: 120,
+      sharedResidentTicks: schedule.reusedTicks,
       predictionEngine: mode === 4 ? "component-path" : "original",
     };
   };

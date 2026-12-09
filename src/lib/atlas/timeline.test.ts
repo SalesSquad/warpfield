@@ -731,3 +731,52 @@ test("prepared survey session binds copied sources and isolates successive reque
   assert.deepEqual(a.sim.save(), second.root.bytes);
   assert.deepEqual(a.timeline.serialize(), second.journal);
 });
+
+test("Rust survey schedule extends the existing forecast and preserves independent branches", async () => {
+  const { createSurveyForecastSession } = await import("./survey-futures.ts");
+  const a = await setup();
+  const worldText = new TextDecoder().decode(bytes("public/living-atlas/world.json"));
+  const source = {
+    worldText,
+    world: JSON.parse(worldText) as AtlasWorld,
+    gridBytes: bytes("public/living-atlas/grid.bin"),
+    residentBytes: bytes("public/living-atlas/og_sim.wasm"),
+    componentBytes: bytes("src/lib/atlas/og_sim_component_candidate.wasm"),
+  };
+  const plan = a.flight.preview([{ id: "barn", dwell: 1 }]);
+  const root = { bytes: a.sim.save(), tick: a.timeline.tick, hash: a.timeline.hash };
+  const input = {
+    root,
+    journal: a.timeline.serialize(),
+    flightHistory: a.flight.serialize(),
+    plan,
+    flightBytes: bytes("src/lib/authority/warp_core.wasm"),
+    pack: bytes("public/living-atlas/world.wfa"),
+  };
+  const session = await createSurveyForecastSession(source);
+  const schedule = a.flight.surveySchedule(480, 120, [360, 0, 240, 120]);
+  assert.deepEqual(
+    schedule.branches.map((b) => b.delay),
+    [0, 120, 240, 360],
+  );
+  assert.equal(schedule.denseTicks, 1920);
+  assert.equal(schedule.actualTicks, 1560);
+  assert.equal(schedule.reusedTicks, 360);
+  const extended = await session({ ...input, delays: [0, 120, 240, 360] });
+  assert.equal(extended.sharedResidentTicks, 360);
+  assert.deepEqual(
+    extended.alternatives.map((b) => b.delayTicks),
+    [0, 120, 240, 360],
+  );
+  const standalone = await session({ ...input, delays: [360] });
+  assert.equal(standalone.sharedResidentTicks, 0);
+  assert.deepEqual(standalone.alternatives[0], extended.alternatives[3]);
+  for (const delays of [[], [0, 0], [1], [480], [-120], [NaN]])
+    await assert.rejects(session({ ...input, delays }), /Invalid survey schedule/);
+  const corrupt = input.flightBytes.slice(0);
+  new Uint8Array(corrupt)[0] ^= 1;
+  await assert.rejects(session({ ...input, flightBytes: corrupt }), /asset binding/);
+  assert.deepEqual(a.sim.save(), root.bytes);
+  assert.deepEqual(a.timeline.serialize(), input.journal);
+  assert.equal(a.flight.serialize(), input.flightHistory);
+});

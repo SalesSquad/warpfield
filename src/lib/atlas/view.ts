@@ -240,7 +240,10 @@ export class AtlasView {
       throw Error("Resident forecast response mismatch");
     return forecast;
   }
-  async previewSurvey(plan: MissionPreview): Promise<SurveyForecast> {
+  async previewSurvey(
+    plan: MissionPreview,
+    delays: number[] = [0, 120, 240],
+  ): Promise<SurveyForecast> {
     if (
       !this.sim ||
       !this.timeline ||
@@ -262,11 +265,18 @@ export class AtlasView {
         journal: this.timeline.serialize(),
         flightHistory: this.flight.serialize(),
         plan: { id, visits, start, end, ticks, arrivals },
+        delays: [...delays],
         flightBytes: this.assets.flightBytes,
         pack: this.assets.pack,
       },
     });
-    if (!("planId" in forecast) || forecast.planId !== plan.id || forecast.flightEnd !== plan.end)
+    if (
+      !("planId" in forecast) ||
+      forecast.planId !== plan.id ||
+      forecast.flightEnd !== plan.end ||
+      forecast.alternatives.length !== delays.length ||
+      forecast.alternatives.some((a, i) => a.delayTicks !== delays[i])
+    )
       throw Error("Joint forecast response mismatch");
     return forecast;
   }

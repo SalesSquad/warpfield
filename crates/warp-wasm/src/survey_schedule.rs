@@ -1,0 +1,231 @@
+//! Bounded survey computation lowering, not a simulator or approval route.
+//! World Engine's exact reverse CSR index maps wait stages to their consumers;
+//! SAMPO independently checks the integer work ledger. The existing original
+//! and candidate resident engines still execute and verify every chosen step.
+use crate::survey_dependency::{DependencyIndex, DependencyScratch};
+use std::cell::RefCell;
+
+const MAX_BATCHES: u32 = 16;
+const MAX_ALTERNATIVES: usize = 8;
+const MAX_TICKS: u32 = 1920;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Branch {
+    pub delay: u32,
+    pub shared_steps: u32,
+    pub branch_steps: u32,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Schedule {
+    pub horizon: u32,
+    pub quantum: u32,
+    pub branches: Vec<Branch>,
+    pub dense_ticks: u32,
+    pub actual_ticks: u32,
+    pub reused_ticks: u32,
+    pub shared_prefix_steps: u32,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    Shape,
+    Budget,
+    Accounting,
+}
+pub fn compile(horizon: u32, quantum: u32, mask: u32) -> Result<Schedule, Error> {
+    if horizon == 0
+        || horizon > MAX_TICKS
+        || quantum == 0
+        || quantum > 120
+        || horizon % quantum != 0
+    {
+        return Err(Error::Shape);
+    }
+    let steps = horizon / quantum;
+    if steps == 0 || steps > MAX_BATCHES || mask == 0 || mask >> steps != 0 {
+        return Err(Error::Shape);
+    }
+    if mask.count_ones() as usize > MAX_ALTERNATIVES {
+        return Err(Error::Budget);
+    }
+    let delays: Vec<u32> = (0..steps).filter(|i| mask & (1 << i) != 0).collect();
+    // Row=alternative, column=pre-dispatch wait stage. Each branch reads
+    // all earlier shared stages. No inferred independence of resident state.
+    let mut ptr = vec![0usize];
+    let mut refs = Vec::new();
+    for &d in &delays {
+        refs.extend((0..d).map(|v| v as usize));
+        ptr.push(refs.len());
+    }
+    let graph = DependencyIndex::from_csr(steps as usize, &ptr, &refs).map_err(|_| Error::Shape)?;
+    if graph.outputs() != delays.len() || graph.references() != refs.len() {
+        return Err(Error::Accounting);
+    }
+    let mut scratch = DependencyScratch::default();
+    let mut demand = Vec::new();
+    for i in 0..steps as usize {
+        let users = graph
+            .affected(&[i], &mut scratch)
+            .map_err(|_| Error::Shape)?;
+        // A consumer is present exactly when its delay includes this stage.
+        // The separate scalar predicate also guards the CSR lowering.
+        if users.len() != delays.iter().filter(|&&d| d as usize > i).count()
+            || users
+                .iter()
+                .any(|&b| delays.get(b).is_none_or(|&d| d as usize <= i))
+        {
+            return Err(Error::Accounting);
+        }
+        demand.push(users.len() as i32);
+    }
+    let mut previous = 0;
+    let branches: Vec<_> = delays
+        .iter()
+        .map(|&d| {
+            let branch = Branch {
+                delay: d * quantum,
+                shared_steps: d - previous,
+                branch_steps: steps - d,
+            };
+            previous = d;
+            branch
+        })
+        .collect();
+    // Independent exact ledger: avoided work = demand minus one execution
+    // of each demanded prefix stage. Check it against actual scheduled work.
+    let weight = vec![quantum as i32; demand.len()];
+    let unique: Vec<i32> = demand.iter().map(|&n| i32::from(n > 0)).collect();
+    let dense_wait =
+        sampo_math::integer::dot_i32(&demand, &weight).map_err(|_| Error::Accounting)?;
+    let shared_wait =
+        sampo_math::integer::dot_i32(&unique, &weight).map_err(|_| Error::Accounting)?;
+    let dense_ticks = horizon
+        .checked_mul(branches.len() as u32)
+        .ok_or(Error::Budget)?;
+    let actual_ticks = branches
+        .iter()
+        .try_fold(0u32, |acc, b| {
+            acc.checked_add((b.shared_steps + b.branch_steps) * quantum)
+        })
+        .ok_or(Error::Budget)?;
+    let reused_ticks = dense_ticks
+        .checked_sub(actual_ticks)
+        .ok_or(Error::Accounting)?;
+    if dense_wait - shared_wait != i128::from(reused_ticks)
+        || shared_wait != i128::from(previous * quantum)
+    {
+        return Err(Error::Accounting);
+    }
+    Ok(Schedule {
+        horizon,
+        quantum,
+        branches,
+        dense_ticks,
+        actual_ticks,
+        reused_ticks,
+        shared_prefix_steps: previous,
+    })
+}
+thread_local! {static SCHEDULE:RefCell<Option<Schedule>>=const{RefCell::new(None)};}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_survey_schedule_compile(horizon: u32, quantum: u32, mask: u32) -> i32 {
+    SCHEDULE.with(|cell| {
+        let mut slot = cell.borrow_mut();
+        *slot = compile(horizon, quantum, mask).ok();
+        slot.as_ref().map_or(0, |p| p.branches.len() as i32)
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn wf_survey_schedule_get(index: i32, field: i32) -> i32 {
+    SCHEDULE.with(|cell| {
+        let plan = cell.borrow();
+        let Some(p) = plan.as_ref() else { return -1 };
+        if index == -1 {
+            return match field {
+                0 => p.horizon as i32,
+                1 => p.quantum as i32,
+                2 => p.dense_ticks as i32,
+                3 => p.actual_ticks as i32,
+                4 => p.reused_ticks as i32,
+                5 => p.shared_prefix_steps as i32,
+                _ => -1,
+            };
+        }
+        let Ok(i) = usize::try_from(index) else {
+            return -1;
+        };
+        let Some(b) = p.branches.get(i) else {
+            return -1;
+        };
+        match field {
+            0 => b.delay as i32,
+            1 => b.shared_steps as i32,
+            2 => b.branch_steps as i32,
+            _ => -1,
+        }
+    })
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn every_small_schedule_matches_independent_dense_accounting() {
+        let mut tested = 0;
+        for steps in 1..=12 {
+            for mask in 1u32..(1 << steps) {
+                if mask.count_ones() > 8 {
+                    continue;
+                }
+                let p = compile(steps * 120, 120, mask).unwrap();
+                let mut prev = 0;
+                let mut ticks = 0;
+                for b in &p.branches {
+                    assert_eq!(prev + b.shared_steps * 120, b.delay);
+                    assert_eq!(b.delay + b.branch_steps * 120, p.horizon);
+                    assert!(mask & (1 << (b.delay / 120)) != 0);
+                    prev = b.delay;
+                    ticks += (b.shared_steps + b.branch_steps) * 120;
+                }
+                let saved = (0..steps)
+                    .filter(|i| mask & (1 << i) != 0)
+                    .map(|i| i * 120)
+                    .sum::<u32>()
+                    - prev;
+                assert_eq!(p.actual_ticks, ticks);
+                assert_eq!(p.dense_ticks, p.horizon * mask.count_ones());
+                assert_eq!(p.reused_ticks, saved);
+                tested += 1;
+            }
+        }
+        println!("SURVEY_SCHEDULE_EXHAUSTIVE={tested}");
+    }
+    #[test]
+    fn product_and_extended_routes() {
+        let p = compile(480, 120, 7).unwrap();
+        assert_eq!(
+            (p.dense_ticks, p.actual_ticks, p.reused_ticks),
+            (1440, 1320, 120)
+        );
+        let p = compile(480, 120, 15).unwrap();
+        assert_eq!(
+            (p.dense_ticks, p.actual_ticks, p.reused_ticks),
+            (1920, 1560, 360)
+        );
+        let p = compile(480, 120, 4).unwrap();
+        assert_eq!(p.reused_ticks, 0);
+    }
+    #[test]
+    fn refusal_clears_previous_schedule() {
+        assert_eq!(wf_survey_schedule_compile(480, 120, 7), 3);
+        assert_eq!(wf_survey_schedule_get(-1, 4), 120);
+        for (h, q, m) in [
+            (0, 120, 7),
+            (480, 0, 7),
+            (480, 120, 0),
+            (480, 120, 16),
+            (481, 120, 1),
+            (1920, 120, 511),
+        ] {
+            assert_eq!(wf_survey_schedule_compile(h, q, m), 0);
+            assert_eq!(wf_survey_schedule_get(-1, 4), -1);
+        }
+    }
+}

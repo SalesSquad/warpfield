@@ -18,6 +18,8 @@ type ABI = {
   wf_atlas_commit(start: bigint, end: bigint): number;
   wf_atlas_step(): number;
   wf_atlas_cancel(): void;
+  wf_survey_schedule_compile(horizon: number, quantum: number, mask: number): number;
+  wf_survey_schedule_get(index: number, field: number): number;
 };
 const ok = (v: number, why: string) => {
   if (v !== 1) throw Error(why);
@@ -31,6 +33,7 @@ const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532
 const acceptedFlightSha = (sha: unknown) =>
   sha === atlasPin.flightSha256 ||
   sha === LEGACY_FLIGHT_SHA ||
+  sha === "f73a1d4879dc1feb9519d6b60857b9f0505766aa76837e8d71c5bcc7f45373e7" ||
   sha === "ba6253fc8b40e87860bebda76870dd9decbe0699ffdee6f8aeaf53a4bc029ceb" ||
   sha === "abce931e9e0f7164470480c95d2ca5d439595b1c08ed98ccb1efc62e2dd4014c" ||
   sha === "73be408084d0683ba9e70afc268001c5d2bbdd6371f6005eb20591fa3b0c6f04" ||
@@ -41,6 +44,14 @@ const acceptedFlightSha = (sha: unknown) =>
 export const STORE_KEY =
   "warpfield.atlas.experience.v1." + atlasPin.packageId + "." + LEGACY_FLIGHT_SHA;
 export type Visit = { id: string; dwell: number };
+export type SurveySchedule = {
+  horizon: number;
+  quantum: number;
+  denseTicks: number;
+  actualTicks: number;
+  reusedTicks: number;
+  branches: { delay: number; sharedSteps: number; branchSteps: number }[];
+};
 // Saved itinerary requests are recompiled at the current authority root.
 const MAX_HINT_ROUTES = 4;
 
@@ -87,22 +98,85 @@ export class AtlasFlight {
     this.destinations = structuredClone(destinations);
   }
   static async create(assets: Pick<AtlasAssets, "flightBytes" | "pack" | "destinations">) {
-    const module = await WebAssembly.compile(assets.flightBytes);
+    return (await AtlasFlight.prepare(assets))();
+  }
+  /** Immutable compiled code can be shared; every call owns a fresh authority. */
+  static async prepare(assets: Pick<AtlasAssets, "flightBytes" | "pack" | "destinations">) {
+    const bytes = assets.flightBytes.slice(0),
+      pack = assets.pack.slice(0),
+      destinations = structuredClone(assets.destinations);
+    const module = await WebAssembly.compile(bytes);
     if (WebAssembly.Module.imports(module).length) throw Error("Unexpected flight imports");
-    const a = new WebAssembly.Instance(module, {}).exports as unknown as ABI;
-    ok(a.wf_init(), "Authority initialization failed");
-    const b = new Uint8Array(assets.pack);
-    ok(a.wf_atlas_load_begin(b.length), "Pack length rejected");
-    for (let i = 0; i < b.length; i++) ok(a.wf_atlas_load_byte(i, b[i]), "Pack byte rejected");
-    ok(a.wf_atlas_install(), "Pack admission failed");
-    if (a.wf_atlas_count() !== assets.destinations.length)
-      throw Error("Destination count mismatch");
-    assets.destinations.forEach((d, i) =>
-      d.position.forEach((v, j) => {
-        if (a.wf_atlas_destination(i, j) !== BigInt(v)) throw Error("Destination table mismatch");
-      }),
-    );
-    return new AtlasFlight(a, assets.destinations);
+    return () => {
+      const a = new WebAssembly.Instance(module, {}).exports as unknown as ABI;
+      ok(a.wf_init(), "Authority initialization failed");
+      const b = new Uint8Array(pack);
+      ok(a.wf_atlas_load_begin(b.length), "Pack length rejected");
+      for (let i = 0; i < b.length; i++) ok(a.wf_atlas_load_byte(i, b[i]), "Pack byte rejected");
+      ok(a.wf_atlas_install(), "Pack admission failed");
+      if (a.wf_atlas_count() !== destinations.length) throw Error("Destination count mismatch");
+      destinations.forEach((d, i) =>
+        d.position.forEach((v, j) => {
+          if (a.wf_atlas_destination(i, j) !== BigInt(v)) throw Error("Destination table mismatch");
+        }),
+      );
+      return new AtlasFlight(a, destinations);
+    };
+  }
+  /** Advisory schedule only. No flight/ground commands are executed here. */
+  surveySchedule(horizon: number, quantum: number, delays: readonly number[]): SurveySchedule {
+    if (
+      !Number.isSafeInteger(horizon) ||
+      horizon < 1 ||
+      horizon > 1920 ||
+      !Number.isSafeInteger(quantum) ||
+      quantum < 1 ||
+      quantum > 120 ||
+      horizon % quantum ||
+      horizon / quantum > 16 ||
+      !Array.isArray(delays) ||
+      delays.length < 1 ||
+      delays.length > 8 ||
+      delays.some((d) => !Number.isSafeInteger(d) || d < 0 || d >= horizon || d % quantum !== 0) ||
+      new Set(delays).size !== delays.length
+    )
+      throw Error("Invalid survey schedule");
+    const mask = delays.reduce((m, d) => m | (1 << (d / quantum)), 0);
+    const n = this.a.wf_survey_schedule_compile(horizon, quantum, mask);
+    if (n !== delays.length) throw Error("Survey schedule refused");
+    const get = (i: number, f: number) => this.a.wf_survey_schedule_get(i, f);
+    const denseTicks = get(-1, 2),
+      actualTicks = get(-1, 3),
+      reusedTicks = get(-1, 4);
+    const branches = Array.from({ length: n }, (_, i) => ({
+      delay: get(i, 0),
+      sharedSteps: get(i, 1),
+      branchSteps: get(i, 2),
+    }));
+    // Independently validate the ABI shape and demand accounting before running it.
+    let previous = 0,
+      work = 0;
+    const sorted = [...delays].sort((a, b) => a - b);
+    for (const [i, b] of branches.entries()) {
+      if (
+        b.delay !== sorted[i] ||
+        b.sharedSteps !== (b.delay - previous) / quantum ||
+        b.branchSteps !== (horizon - b.delay) / quantum
+      )
+        throw Error("Survey schedule binding");
+      previous = b.delay;
+      work += (b.sharedSteps + b.branchSteps) * quantum;
+    }
+    if (
+      get(-1, 0) !== horizon ||
+      get(-1, 1) !== quantum ||
+      denseTicks !== horizon * n ||
+      actualTicks !== work ||
+      reusedTicks !== denseTicks - work ||
+      get(-1, 5) !== previous / quantum
+    )
+      throw Error("Survey schedule accounting");
+    return { horizon, quantum, denseTicks, actualTicks, reusedTicks, branches };
   }
   // Immutable published proofs are bound to exact pack bytes inside WASM.
   // They do not import commands or approvals from browser storage.
