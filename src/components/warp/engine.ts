@@ -155,9 +155,26 @@ void main() {
 `;
 
 const bgVert = /* glsl */ `
+// Purely decorative frame constants: evaluate once per background vertex.
+uniform float uYaw;
+uniform float uPitch;
+uniform float uTime;
+uniform float uMood;
 varying vec2 vUv;
+varying vec2 vCenter1;
+varying vec2 vCenter2;
+varying vec2 vCenter3;
+varying vec3 vLobe;
 void main() {
   vUv = uv;
+  float yaw = uYaw;
+  float pitch = uPitch;
+  vCenter1 = vec2(0.28 + sin(yaw * 0.55) * 0.28, 0.66 + sin(pitch * 0.7 + uTime * 0.03) * 0.12);
+  vCenter2 = vec2(0.74 + cos(yaw * 0.42) * 0.22, 0.32 + cos(pitch * 0.5) * 0.16);
+  vCenter3 = vec2(0.5 + sin(yaw * 0.21 + 1.7) * 0.18, 0.48);
+  float m = clamp(uMood, 0.0, 2.0);
+  vLobe = mix(vec3(0.11, 0.055, 0.016), vec3(0.05, 0.10, 0.18), smoothstep(0.0, 1.0, m));
+  vLobe = mix(vLobe, vec3(0.12, 0.045, 0.16), smoothstep(1.0, 2.0, m));
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
@@ -165,27 +182,22 @@ void main() {
 const bgFrag = /* glsl */ `
 varying vec2 vUv;
 uniform float uAlpha;
-uniform float uYaw;
-uniform float uPitch;
 uniform float uBoost;
-uniform float uTime;
-uniform float uMood;
+varying vec2 vCenter1;
+varying vec2 vCenter2;
+varying vec2 vCenter3;
+varying vec3 vLobe;
 void main() {
   vec2 uv = vUv;
-  float yaw = uYaw;
-  float pitch = uPitch;
-  vec2 c1 = vec2(0.28 + sin(yaw * 0.55) * 0.28, 0.66 + sin(pitch * 0.7 + uTime * 0.03) * 0.12);
-  vec2 c2 = vec2(0.74 + cos(yaw * 0.42) * 0.22, 0.32 + cos(pitch * 0.5) * 0.16);
-  vec2 c3 = vec2(0.5 + sin(yaw * 0.21 + 1.7) * 0.18, 0.48);
+  vec2 c1 = vCenter1;
+  vec2 c2 = vCenter2;
+  vec2 c3 = vCenter3;
   float n1 = exp(-dot(uv - c1, uv - c1) * 3.6);
   float n2 = exp(-dot(uv - c2, uv - c2) * 4.4);
   float n3 = exp(-dot(uv - c3, uv - c3) * 2.2);
   vec3 col = vec3(0.012, 0.014, 0.028);
   col += vec3(0.03, 0.05, 0.11) * n1;
-  float m = clamp(uMood, 0.0, 2.0);
-  vec3 lobe = mix(vec3(0.11, 0.055, 0.016), vec3(0.05, 0.10, 0.18), smoothstep(0.0, 1.0, m));
-  lobe = mix(lobe, vec3(0.12, 0.045, 0.16), smoothstep(1.0, 2.0, m));
-  col += lobe * n2 * (0.55 + uBoost * 0.75);
+  col += vLobe * n2 * (0.55 + uBoost * 0.75);
   col += vec3(0.02, 0.025, 0.05) * n3;
   vec2 q = (uv - 0.5) * vec2(1.2, 1.05);
   float vig = smoothstep(0.28, 1.15, length(q));
