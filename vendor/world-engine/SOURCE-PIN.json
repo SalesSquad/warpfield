@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/SalesSquad/computational-world-engine",
-  "revision": "7d9bb061d0425b0c4a906971eb2077c2ab3e5580",
+  "revision": "53f714de01c1769e9431bcddeb1066d7fcf914c4",
   "source": "engines/ode/src/dependency.rs",
-  "blob": "2a5b5b2f6c06ef7be494747a82dd24477d746d70",
-  "sha256": "8e02ec4acb88624a732373ac4fa58b9a6bb16867c29d3996b94a9a4cf76a3829",
+  "blob": "66d4024db0e1fda890d0746a847b8b4a8790794a",
+  "sha256": "dce0f2c3ea17f2f39128044eeeeab91191f8cb8aee4162e43d6f4a04166a1a23",
   "adaptation": "none"
 }
