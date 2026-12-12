@@ -32,6 +32,7 @@ const MAX_JOURNAL = 24,
 const LEGACY_FLIGHT_SHA = "b529a8e66c8b4cc65785bdf79a7d6af5b5c2a8e2968159db2a532ce50bfc6f5f";
 const acceptedFlightSha = (sha: unknown) =>
   sha === atlasPin.flightSha256 ||
+  sha === "ba1ff2c933137ba4433bbb57c909bd5b9142598d74bd7fe67766bd504f8b3a54" ||
   sha === "77cdd01fb8d576f22a6e0ff68c936c5c49256e96e5ae6371fb076c09a69c9f10" ||
   sha === LEGACY_FLIGHT_SHA ||
   sha === "f73a1d4879dc1feb9519d6b60857b9f0505766aa76837e8d71c5bcc7f45373e7" ||

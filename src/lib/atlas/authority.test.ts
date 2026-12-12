@@ -140,6 +140,13 @@ test("replay-compatible WASM upgrade preserves append-only legacy receipts", asy
   previousRestored.restore(JSON.stringify(previous));
   assert.deepEqual(previousRestored.history(), previous.receipts);
   assert.deepEqual(previousRestored.pose(), f.pose());
+  const residentPrevious = structuredClone(old);
+  residentPrevious.flightSha256 = "ba1ff2c933137ba4433bbb57c909bd5b9142598d74bd7fe67766bd504f8b3a54";
+  residentPrevious.receipts[0].flightSha256 = residentPrevious.flightSha256;
+  const residentRestored = await create();
+  residentRestored.restore(JSON.stringify(residentPrevious));
+  assert.deepEqual(residentRestored.history(), residentPrevious.receipts);
+  assert.deepEqual(residentRestored.pose(), f.pose());
   const data = new Map<string, string>();
   const storage = {
     getItem: (k: string) => data.get(k) ?? null,
