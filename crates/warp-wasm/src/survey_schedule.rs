@@ -314,3 +314,82 @@ mod tests {
         assert_eq!(wf_survey_schedule_get(-1, 1), -1);
     }
 }
+
+#[cfg(test)]
+mod full_domain_replay_tests {
+    use super::*;
+
+    // Independent synthetic transition receiver: a changing state, not just
+    // an arithmetic identity. This qualifies schedule execution accounting,
+    // not Warpfield's physical simulator or recipient production behavior.
+    fn advance(mut state: u64, tick: u32, quantum: u32, action: u32) -> u64 {
+        state ^= (u64::from(tick) << 32) | u64::from(action);
+        state = state.rotate_left(17).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        state.wrapping_add(u64::from(quantum))
+    }
+
+    #[test]
+    fn every_admitted_mask_replays_exactly_at_both_quantum_bounds() {
+        let mut schedules = 0u64;
+        let mut comparisons = 0u64;
+        let mut dense_calls = 0u64;
+        let mut fused_calls = 0u64;
+        let mut rejected = 0u64;
+        for steps in 1..=16u32 {
+            for quantum in [1u32, 120] {
+                for mask in 1u32..(1 << steps) {
+                    if mask.count_ones() > 8 {
+                        assert_eq!(compile(steps * quantum, quantum, mask), Err(Error::Budget));
+                        rejected += 1;
+                        continue;
+                    }
+                    let plan = compile(steps * quantum, quantum, mask).unwrap();
+                    let initial = (u64::from(mask) << 32) | u64::from(steps);
+                    let delays: Vec<_> = (0..steps).filter(|&d| mask & (1 << d) != 0).collect();
+                    assert_eq!(plan.branches.len(), delays.len());
+                    let mut prefix = initial;
+                    let mut previous = 0;
+                    let mut actual = 0u32;
+                    for (branch, delay) in plan.branches.iter().zip(delays) {
+                        assert_eq!(branch.delay, delay * quantum);
+                        assert_eq!(previous + branch.shared_steps, delay);
+                        let action = delay + 1;
+                        let mut reference = initial;
+                        for tick in 0..steps {
+                            reference = advance(
+                                reference,
+                                tick,
+                                quantum,
+                                if tick < delay { 0 } else { action },
+                            );
+                        }
+                        for tick in previous..delay {
+                            prefix = advance(prefix, tick, quantum, 0);
+                            actual += 1;
+                        }
+                        let mut candidate = prefix;
+                        for tick in delay..delay + branch.branch_steps {
+                            candidate = advance(candidate, tick, quantum, action);
+                            actual += 1;
+                        }
+                        assert_eq!(
+                            candidate, reference,
+                            "steps={steps} q={quantum} mask={mask} delay={delay}"
+                        );
+                        previous = delay;
+                        comparisons += 1;
+                        dense_calls += u64::from(steps);
+                    }
+                    assert_eq!(actual * quantum, plan.actual_ticks);
+                    assert_eq!(plan.dense_ticks - plan.actual_ticks, plan.reused_ticks);
+                    fused_calls += u64::from(actual);
+                    schedules += 1;
+                }
+            }
+        }
+        println!(
+            "FULL_DOMAIN schedules={schedules} branch_comparisons={comparisons} dense_calls={dense_calls} fused_calls={fused_calls} overbudget_rejections={rejected}"
+        );
+        assert_eq!(schedules + rejected, 2 * ((1u64 << 17) - 2 - 16));
+    }
+}
