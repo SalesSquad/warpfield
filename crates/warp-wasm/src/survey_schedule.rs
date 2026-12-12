@@ -124,20 +124,33 @@ pub fn compile(horizon: u32, quantum: u32, mask: u32) -> Result<Schedule, Error>
         shared_prefix_steps: previous,
     })
 }
-thread_local! {static SCHEDULE:RefCell<Option<Schedule>>=const{RefCell::new(None)};}
+// Retain only the last successfully verified request on this thread. The
+// schedule is pure in these three arguments; no physical state or owner data
+// is cached. An invalid or changed request still takes the authoritative path.
+type RequestKey = (u32, u32, u32);
+thread_local! {static SCHEDULE:RefCell<Option<(RequestKey, Schedule)>>=const{RefCell::new(None)};}
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_survey_schedule_compile(horizon: u32, quantum: u32, mask: u32) -> i32 {
     SCHEDULE.with(|cell| {
         let mut slot = cell.borrow_mut();
-        *slot = compile(horizon, quantum, mask).ok();
-        slot.as_ref().map_or(0, |p| p.branches.len() as i32)
+        let key = (horizon, quantum, mask);
+        if let Some((previous, plan)) = slot.as_ref() {
+            if *previous == key {
+                return plan.branches.len() as i32;
+            }
+        }
+        *slot = compile(horizon, quantum, mask).ok().map(|plan| (key, plan));
+        slot.as_ref()
+            .map_or(0, |(_, plan)| plan.branches.len() as i32)
     })
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_survey_schedule_get(index: i32, field: i32) -> i32 {
     SCHEDULE.with(|cell| {
         let plan = cell.borrow();
-        let Some(p) = plan.as_ref() else { return -1 };
+        let Some((_, p)) = plan.as_ref() else {
+            return -1;
+        };
         if index == -1 {
             return match field {
                 0 => p.horizon as i32,
@@ -227,5 +240,77 @@ mod tests {
             assert_eq!(wf_survey_schedule_compile(h, q, m), 0);
             assert_eq!(wf_survey_schedule_get(-1, 4), -1);
         }
+    }
+    #[test]
+    fn cached_abi_matches_fresh_for_every_valid_mask_and_rejects_stale_requests() {
+        let mut compared = 0;
+        for steps in 1..=16 {
+            for mask in 1u32..(1 << steps) {
+                if mask.count_ones() > 8 {
+                    continue;
+                }
+                let quantum = [1, 7, 120][(steps as usize + mask as usize) % 3];
+                let horizon = steps * quantum;
+                let fresh = compile(horizon, quantum, mask).unwrap();
+                for _ in 0..2 {
+                    assert_eq!(
+                        wf_survey_schedule_compile(horizon, quantum, mask),
+                        fresh.branches.len() as i32
+                    );
+                    for (field, expected) in [
+                        fresh.horizon,
+                        fresh.quantum,
+                        fresh.dense_ticks,
+                        fresh.actual_ticks,
+                        fresh.reused_ticks,
+                        fresh.shared_prefix_steps,
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        assert_eq!(wf_survey_schedule_get(-1, field as i32), expected as i32);
+                    }
+                    for (index, branch) in fresh.branches.iter().enumerate() {
+                        for (field, expected) in
+                            [branch.delay, branch.shared_steps, branch.branch_steps]
+                                .into_iter()
+                                .enumerate()
+                        {
+                            assert_eq!(
+                                wf_survey_schedule_get(index as i32, field as i32),
+                                expected as i32
+                            );
+                        }
+                    }
+                    assert_eq!(wf_survey_schedule_get(fresh.branches.len() as i32, 0), -1);
+                    compared += 1;
+                }
+                assert_eq!(wf_survey_schedule_compile(horizon, 0, mask), 0);
+                assert_eq!(wf_survey_schedule_get(-1, 0), -1);
+            }
+        }
+        println!("RESIDENT_ABI_COMPARISONS={compared}");
+    }
+
+    #[test]
+    fn cache_is_thread_local_and_complete_key_is_required() {
+        assert_eq!(wf_survey_schedule_compile(16, 1, 0x5555), 8);
+        assert_eq!(wf_survey_schedule_get(-1, 4), 42);
+        std::thread::spawn(|| {
+            assert_eq!(wf_survey_schedule_get(-1, 0), -1);
+            assert_eq!(wf_survey_schedule_compile(480, 120, 7), 3);
+            assert_eq!(wf_survey_schedule_get(-1, 4), 120);
+        })
+        .join()
+        .unwrap();
+        assert_eq!(wf_survey_schedule_get(-1, 4), 42);
+        assert_eq!(wf_survey_schedule_compile(32, 2, 0x5555), 8);
+        assert_eq!(wf_survey_schedule_get(-1, 4), 84);
+        assert_eq!(wf_survey_schedule_compile(32, 2, 1), 1);
+        assert_eq!(wf_survey_schedule_get(-1, 4), 0);
+        assert_eq!(wf_survey_schedule_compile(32, 4, 1), 1);
+        assert_eq!(wf_survey_schedule_get(-1, 1), 4);
+        assert_eq!(wf_survey_schedule_compile(0, 4, 1), 0);
+        assert_eq!(wf_survey_schedule_get(-1, 1), -1);
     }
 }
