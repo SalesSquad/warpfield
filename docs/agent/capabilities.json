@@ -33,6 +33,18 @@
       ],
       "accepts": [],
       "produces": []
+    },
+    {
+      "id": "warpfield.warpfusion-shared-schedule",
+      "summary": "WarpFusion: reuse exact shared-prefix survey schedules for equivalent branches",
+      "module": "crates/warp-wasm/src/survey_schedule.rs",
+      "operation": "Use the resident ABI/shared-prefix schedule for exactly equivalent branches; compare the fresh-branch result and preserve bounds/errors. Provenance c8ce3677a843b0efadd16842c7aa3428eae1657a (warpfield PR #40). Verified 2026-12-13 on conductor-rust-ci-05 (cargo/rustc 1.100.1): cargo test --locked --workspace --all-features --release 92 passed, 0 failed at 6a26e299 and at main 80032f0a with this capability declaration added. Earlier reported claim: 90/90 at c8ce3677 (CI01), per Taskupankki-Notes wiki/projects/warpfield/state.md.",
+      "evidence": [
+        "docs/BRANCH_RECONCILIATION_20261212.md",
+        "docs/SURVEY_FULL_DOMAIN_20261212.md"
+      ],
+      "accepts": [],
+      "produces": []
     }
   ]
 }
