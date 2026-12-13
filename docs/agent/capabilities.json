@@ -1,0 +1,38 @@
+{
+  "schema": "agents.capabilities/v1",
+  "capabilities": [
+    {
+      "id": "warpfield.deterministic-authority",
+      "summary": "Advance the bounded single-ship integer world",
+      "module": "crates/warp-core/src/lib.rs",
+      "operation": "Replay exact command and rollback fixtures; renderer remains presentation-only.",
+      "evidence": [
+        "crates/warp-core/README.md"
+      ],
+      "accepts": [],
+      "produces": []
+    },
+    {
+      "id": "warpfield.atlas",
+      "summary": "Evaluate local reproducible atlas scenarios",
+      "module": "crates/warp-atlas/src/lib.rs",
+      "operation": "Use owner-pinned local fixtures, not a neural model deployment.",
+      "evidence": [
+        "crates/warp-atlas/tests/qualification.rs"
+      ],
+      "accepts": [],
+      "produces": []
+    },
+    {
+      "id": "warpfield.wasm-bridge",
+      "summary": "Expose the source-defined portable authority bridge",
+      "module": "crates/warp-wasm/src/lib.rs",
+      "operation": "Host Rust tests are not a browser or Wasm runtime proof.",
+      "evidence": [
+        "Cargo.toml"
+      ],
+      "accepts": [],
+      "produces": []
+    }
+  ]
+}
