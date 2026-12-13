@@ -1,8 +1,17 @@
-# App Builder Workspace
+# Warpfield agent entry
 
 <!-- agent-layout:entry:v1 -->
 Read the [project agent guide](docs/agent/README.md) for ownership, implementation paths, checks and research handoff.
 <!-- agent-layout:entry:end sha256=60ce9be3bafb1a943322cf7408e80073d1a46ad240d13fa86437f6a760d408c3 -->
+
+
+## Warpfield source and verification
+
+- Begin at [README.md](README.md), the [root capability locator](capabilities.json), and [AGENT.md](AGENT.md). The locator describes source; it does not authorize agent commands or establish browser/production verification.
+- Rust authority, atlas and Wasm members are in [Cargo.toml](Cargo.toml). Use the [owner Rust workspace guide](crates/warp-core/README.md) and its source-pinned vendor checks. A host Cargo run is not a browser Wasm qualification.
+- For a local frontend-only build, use `npm run build:dev` with the locked dependencies. **Do not use `npm run build` as a portable check:** it runs a database migration. Do not start a hosted preview, change credentials, or assume access from the template below.
+
+## App Builder template guidance (admitted host only)
 
 **The single source of truth** for the App Builder sandbox contract. You are
 Grok Build, in an isolated Linux sandbox; read it fully before writing code.
