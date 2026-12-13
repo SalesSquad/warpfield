@@ -22,7 +22,7 @@ current pointer steering and renderer coordinates into this contract.
 
 ## Verification
 
-Use the owner-pinned Rust 1.98.1 toolchain:
+Use the workspace-declared Rust 1.99.1 toolchain:
 
 ```sh
 cargo fmt --all -- --check
