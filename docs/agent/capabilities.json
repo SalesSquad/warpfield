@@ -43,8 +43,13 @@
         "docs/BRANCH_RECONCILIATION_20261212.md",
         "docs/SURVEY_FULL_DOMAIN_20261212.md"
       ],
-      "accepts": [],
-      "produces": []
+      "accepts": [
+        "survey_schedule request for survey_schedule::compile(horizon, quantum, mask): horizon: u32, 1..=1920, horizon % quantum == 0; quantum: u32, 1..=120; mask: u32, nonzero, mask >> (horizon/quantum) == 0, popcount(mask) <= 8 (steps = horizon/quantum <= 16)"
+      ],
+      "produces": [
+        "survey_schedule::Schedule { horizon: u32, quantum: u32, branches: Vec<Branch { delay: u32, shared_steps: u32, branch_steps: u32 }>, dense_ticks: u32, actual_ticks: u32, reused_ticks: u32, shared_prefix_steps: u32 }",
+        "survey_schedule::Error { Shape | Budget | Accounting } for invalid shape, over-budget or ledger-mismatch requests"
+      ]
     }
   ]
 }
