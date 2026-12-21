@@ -5,7 +5,7 @@
       "id": "warpfield.deterministic-authority",
       "summary": "Advance the bounded single-ship integer world",
       "module": "crates/warp-core/src/lib.rs",
-      "operation": "Replay exact command and rollback fixtures; renderer remains presentation-only.",
+      "operation": "Replay exact command and rollback fixtures; renderer remains presentation-only. Command: cargo test -p warp-core.",
       "evidence": [
         "crates/warp-core/README.md"
       ],
@@ -16,7 +16,7 @@
       "id": "warpfield.atlas",
       "summary": "Evaluate local reproducible atlas scenarios",
       "module": "crates/warp-atlas/src/lib.rs",
-      "operation": "Use owner-pinned local fixtures, not a neural model deployment.",
+      "operation": "Use owner-pinned local fixtures, not a neural model deployment. Command: cargo test -p warp-atlas --test qualification.",
       "evidence": [
         "crates/warp-atlas/tests/qualification.rs"
       ],
@@ -27,7 +27,7 @@
       "id": "warpfield.wasm-bridge",
       "summary": "Expose the source-defined portable authority bridge",
       "module": "crates/warp-wasm/src/lib.rs",
-      "operation": "Host Rust tests are not a browser or Wasm runtime proof.",
+      "operation": "Host Rust tests are not a browser or Wasm runtime proof. Command: cargo test -p warp-wasm.",
       "evidence": [
         "Cargo.toml"
       ],
@@ -38,7 +38,7 @@
       "id": "warpfield.warpfusion-shared-schedule",
       "summary": "WarpFusion: reuse exact shared-prefix survey schedules for equivalent branches",
       "module": "crates/warp-wasm/src/survey_schedule.rs",
-      "operation": "Use the resident ABI/shared-prefix schedule for exactly equivalent branches; compare the fresh-branch result and preserve bounds/errors. Provenance c8ce3677a843b0efadd16842c7aa3428eae1657a (warpfield PR #40). Verified 2026-12-13 on conductor-rust-ci-05 (cargo/rustc 1.100.1): cargo test --locked --workspace --all-features --release 92 passed, 0 failed at 6a26e299 and at main 80032f0a with this capability declaration added. Earlier reported claim: 90/90 at c8ce3677 (CI01), per Taskupankki-Notes wiki/projects/warpfield/state.md.",
+      "operation": "Use the resident ABI/shared-prefix schedule for exactly equivalent branches; compare the fresh-branch result and preserve bounds/errors. Provenance c8ce3677a843b0efadd16842c7aa3428eae1657a (warpfield PR #40). Verified 2026-12-13 on conductor-rust-ci-05 (cargo/rustc 1.100.1): cargo test --locked --workspace --all-features --release 92 passed, 0 failed at 6a26e299 and at main 80032f0a with this capability declaration added. Earlier reported claim: 90/90 at c8ce3677 (CI01), per Taskupankki-Notes wiki/projects/warpfield/state.md. Command: cargo test --locked --workspace --all-features --release.",
       "evidence": [
         "docs/BRANCH_RECONCILIATION_20261212.md",
         "docs/SURVEY_FULL_DOMAIN_20261212.md"
