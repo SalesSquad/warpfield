@@ -16,7 +16,7 @@
       "id": "warpfield.atlas",
       "summary": "Evaluate local reproducible atlas scenarios",
       "module": "crates/warp-atlas/src/lib.rs",
-      "operation": "Use owner-pinned local fixtures, not a neural model deployment.",
+      "operation": "Use owner-pinned local fixtures, not a neural model deployment. Command: cargo test -p warp-atlas --test qualification.",
       "evidence": [
         "crates/warp-atlas/tests/qualification.rs"
       ],
