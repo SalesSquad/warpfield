@@ -2,7 +2,7 @@
 
 A warp-speed starfield you steer with the pointer. A Rust core compiled to WASM owns the ship's motion, a small neural model trained here answers navigation requests in the browser, and other agents can fly the ship through a receipt protocol. Atlas adds destination planning on top of the same authority.
 
-It started as a Grok App Builder workspace: React 19, TanStack Start, Vite and Nitro, deployed with the Vercel preset. `package.json` still calls it `app-builder-workspace`.
+It started as a Grok App Builder workspace: React 19, TanStack Start, Vite and Nitro, built for Vercel. `package.json` still calls it `app-builder-workspace`.
 
 ## Check
 
@@ -19,6 +19,8 @@ for d in neural neural/atlas/scripts neural/v3 research/living-atlas-overlay-202
 ```
 
 Some GPU tests skip on a host without one. Not covered: browser end-to-end scripts (`scripts/*-e2e.mjs`), Core ML export and verification (Mac) and model training.
+
+The portfolio check (`.dot/check.json`) runs these commands and takes a few minutes.
 
 ## Where things are
 
@@ -43,7 +45,7 @@ Some GPU tests skip on a host without one. Not covered: browser end-to-end scrip
 
 The builder's skills and reference files are mostly not in Git, and working here does not need them. These rules still hold.
 
-1. `npm run dev` serves on `0.0.0.0:8080`; the builder's preview and `startup.sh` (written for `/workspace`) expect that. Start Vite through the npm scripts, which load `.grok/app-env.json`, which turns sign-in off locally.
+1. `npm run dev` serves on `0.0.0.0:8080`; the builder's preview and `startup.sh` expect that port. Start Vite through the npm scripts, which load `.grok/app-env.json` (it turns sign-in off locally).
 2. `public/__grok/`, `server/` and `scripts/grok-pwa-*` are the platform's install page and page-head injector, which adds the "Created with Grok" pill. Hiding the pill is a Grok project setting, not a code change.
 3. Keep `<PreviewHostBridge />` in `src/routes/__root.tsx`; the builder drives its preview through it and it does nothing elsewhere.
 4. The share title and card come from `src/lib/og/site.json` and `public/og.jpg`. Do not add `og:*` tags to `__root.tsx`; the injector overwrites them.
