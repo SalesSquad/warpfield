@@ -35,7 +35,7 @@ def prepare(repo,head):
     check('pub fn goal_control(' in counter.read_text() and 'predict_pose' in core.read_text(),'V6 exact planning API not found')
     new_s=s.rstrip()+'\n\nmod atlas_binding;\npub use atlas_binding::*;\n'
     d=repo/'crates/warp-atlas';b=repo/'crates/warp-wasm/src/atlas_binding.rs';check(not d.exists() and not b.exists(),'overlay already exists')
-    changes={cargo:new_w,wasm_cargo:new_dep,wasm:new_s,b:(ROOT/'integration/atlas_binding.rs').read_text()}
+    changes={cargo:new_w,wasm_cargo:new_dep,wasm:new_s,b:(ROOT.parents[1]/'research/living-atlas-overlay-20261202/integration/atlas_binding.rs').read_text()}
     return d,changes
 
 def main():

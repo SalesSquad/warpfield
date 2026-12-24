@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "id": "app",
+      "command": "npm ci --no-audit --no-fund && npm test && npm run typecheck && npm run build:dev",
+      "needs": [
+        "node",
+        "npm"
+      ]
+    },
+    {
+      "id": "crates",
+      "command": "cargo test --locked --workspace --all-features --release",
+      "needs": [
+        "cargo"
+      ]
+    },
+    {
+      "id": "python",
+      "command": "python3 -m venv \"$TMPDIR/venv\" && \"$TMPDIR/venv/bin/pip\" install -q -r neural/requirements.txt && for d in neural neural/atlas/scripts neural/v3 research/living-atlas-overlay-20261202/scripts; do \"$TMPDIR/venv/bin/python\" -B -m unittest discover -s \"$d\" -p 'test_*.py' || exit 1; done",
+      "needs": [
+        "python3"
+      ]
+    }
+  ]
+}

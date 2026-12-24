@@ -38,18 +38,13 @@
       "id": "warpfield.warpfusion-shared-schedule",
       "summary": "WarpFusion: reuse exact shared-prefix survey schedules for equivalent branches",
       "module": "crates/warp-wasm/src/survey_schedule.rs",
-      "operation": "Use the resident ABI/shared-prefix schedule for exactly equivalent branches; compare the fresh-branch result and preserve bounds/errors. Provenance c8ce3677a843b0efadd16842c7aa3428eae1657a (warpfield PR #40). Verified 2026-12-13 on conductor-rust-ci-05 (cargo/rustc 1.100.1): cargo test --locked --workspace --all-features --release 92 passed, 0 failed at 6a26e299 and at main 80032f0a with this capability declaration added. Earlier reported claim: 90/90 at c8ce3677 (CI01), per Taskupankki-Notes wiki/projects/warpfield/state.md. Command: cargo test --locked --workspace --all-features --release.",
+      "operation": "Call survey_schedule::compile(horizon, quantum, mask) for exactly equivalent branches: horizon 1..=1920 and a multiple of quantum 1..=120, at most 16 steps and 8 set mask bits. Returns a Schedule or a Shape, Budget or Accounting error. Command: cargo test --locked --workspace --all-features --release.",
       "evidence": [
         "docs/BRANCH_RECONCILIATION_20261212.md",
         "docs/SURVEY_FULL_DOMAIN_20261212.md"
       ],
-      "accepts": [
-        "survey_schedule request for survey_schedule::compile(horizon, quantum, mask): horizon: u32, 1..=1920, horizon % quantum == 0; quantum: u32, 1..=120; mask: u32, nonzero, mask >> (horizon/quantum) == 0, popcount(mask) <= 8 (steps = horizon/quantum <= 16)"
-      ],
-      "produces": [
-        "survey_schedule::Schedule { horizon: u32, quantum: u32, branches: Vec<Branch { delay: u32, shared_steps: u32, branch_steps: u32 }>, dense_ticks: u32, actual_ticks: u32, reused_ticks: u32, shared_prefix_steps: u32 }",
-        "survey_schedule::Error { Shape | Budget | Accounting } for invalid shape, over-budget or ledger-mismatch requests"
-      ]
+      "accepts": [],
+      "produces": []
     }
   ]
 }
