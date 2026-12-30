@@ -6,7 +6,8 @@ Run owning Cargo/WASM/browser tests after applying; this script does not claim i
 from __future__ import annotations
 import argparse,json,re,shutil,subprocess,tomllib
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
+# The original recovered overlay payload is retained once in research.
+ROOT=Path(__file__).resolve().parents[3]/'research/living-atlas-overlay-20261202'
 
 def check(ok,msg):
     if not ok:raise ValueError(msg)

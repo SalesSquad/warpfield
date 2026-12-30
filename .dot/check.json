@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {
+      "id": "cargo:.",
+      "command": "set -o pipefail; cargo test --locked --workspace 2>&1 | tail -n 80",
+      "needs": [
+        "cargo"
+      ]
+    },
+    {
+      "id": "node:.",
+      "command": "set -o pipefail; { export CI=1; npm ci --no-audit --no-fund && npm test; } 2>&1 | tail -n 80",
+      "needs": [
+        "node",
+        "npm"
+      ]
+    },
+    {
+      "id": "python:.",
+      "command": "set -euo pipefail; printf '%s  %s\\n' 53528a95d5536e1a3887e0559ec325473a81d90bcd0de49004212bf7e87ddbb5 .dot/vendor/with-test-overlay.sh | sha256sum --check; bash .dot/vendor/with-test-overlay.sh numpy -- bash .dot/python-check.sh",
+      "needs": [
+        "git",
+        "python3"
+      ]
+    }
+  ]
+}

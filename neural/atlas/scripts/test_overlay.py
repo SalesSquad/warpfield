@@ -1,7 +1,7 @@
 """Tests installer edits/lease only; no claim to compile a mock Warpfield."""
 import tempfile,unittest,subprocess,tomllib
 from pathlib import Path
-from apply_overlay import prepare
+from apply_overlay import ROOT, prepare
 
 class OverlayTest(unittest.TestCase):
     def test_exact_head_and_dry_run(self):
@@ -24,6 +24,9 @@ class OverlayTest(unittest.TestCase):
             self.assertIn('crates/warp-atlas',tomllib.loads(changes[repo/'Cargo.toml'])['workspace']['members'])
             self.assertEqual(tomllib.loads(changes[repo/'crates/warp-wasm/Cargo.toml'])['dependencies']['warp-atlas']['path'],'../warp-atlas')
             self.assertIn('mod atlas_binding;',changes[repo/'crates/warp-wasm/src/lib.rs'])
+            self.assertEqual(changes[repo/'crates/warp-wasm/src/atlas_binding.rs'],
+                             (ROOT/'integration/atlas_binding.rs').read_text())
+            self.assertTrue((ROOT/'crates/warp-atlas/Cargo.toml').is_file())
             with self.assertRaisesRegex(ValueError,'HEAD differs'):prepare(repo,'0'*40)
             (repo/'dirty.txt').write_text('must not modify')
             with self.assertRaisesRegex(ValueError,'clean'):prepare(repo,head)

@@ -39,3 +39,16 @@ Check prior issues, pull requests, source material and verified results before r
 - Exercise real browser steering, chart history, and manual takeover. Do not equate scaffold smoke with product acceptance.
 
 Start with offline controls and existing local operations. Provider-dependent requests are separate from routine flight testing.
+
+### Portable CI
+
+The declared UpCloud check retains the locked root Rust and Node checks
+and all four previously detected Python discovery groups. The copied
+Conductor overlay helper is pinned by SHA-256 and supplies NumPy 1.26.4
+only within an isolated Ubuntu Noble CPython 3.12 environment. The helper
+is the same owner-reviewed implementation as the existing AJO60 and
+forge-cvw declarations. Metal-only tests retain their existing environment
+skips; this portable check does not qualify Apple MLX/Metal or native browser
+semantics. The atlas compatibility installer points to the original
+source-owned overlay payload retained under research, not a second copy of
+the integrated runtime binding.
