@@ -1,0 +1,108 @@
+{
+  "schema": "warpfusion.warp-service-native-donor-qualification/v1",
+  "scope": "Synthetic-only test; prior owner Python retained as independent oracle. Ephemeral loopback only; not live service, no release.",
+  "source": {
+    "warp_service_revision": "f01b03a1ae44ed9b91033f6b66ab5b1e092aa629",
+    "original_build_pin_blob": "bc5f933c8b61e21c5411e6fddebf44e3f01df278",
+    "original_donor_revision": "d988247d4e9cf706fb2af41f5742aa91dc53f5d6",
+    "original_donor_blob": "87adcf035a1c49f545def6c36ef1b727c4f2c836",
+    "current_donor_revision": "206c6e1dd9c983578e5744782fc1e5c749def9ff",
+    "current_donor_blob": "de12eff79647a64ee0c75b1bc119f67d3e334248",
+    "dependency_blobs": [
+      "66d4024db0e1fda890d0746a847b8b4a8790794a",
+      "ddf0ada5f14f5ff6e079c7a575410e38c95391e1",
+      "f0b5c87cdf7d79f1894d9086c133c4e9b302adcd",
+      "8f034b9203b8616e8de2e084d2c28a25972fa171"
+    ],
+    "retained": [
+      {
+        "path": "research/warp-service-current-native/warp_service.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "864f04ba03a15a7038585f2c6ea1c0690c5cb2a9"
+      },
+      {
+        "path": "research/warp-service-current-native/native/adapter.rs",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "314c2124f5a0876ed1de5a3e976760d7f6aae230"
+      },
+      {
+        "path": "research/warp-service-current-native/native/parity.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b7e3a2bed5a8e6f6874c6fbf6debda56b7baeeea"
+      },
+      {
+        "path": "research/warp-service-current-native/native/build-adapter.sh",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d8b993a2a6b10b89f12baa50ac912287d69b762d"
+      },
+      {
+        "path": "research/warp-service-current-native/native/http_parity.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "87c3ebec42f25b31bd10c65d9579cb3712d9eddc"
+      }
+    ],
+    "candidate": {
+      "tree": "7f226d9365501c1fef8630f1759ab57e2880e5ae",
+      "sha": "2a3853004a5f41106fe8b9ac2a7cdd1bf739c751"
+    },
+    "qualification_only": "ff4f37c66eea5ac11263cff2df514d4091f7c29e"
+  },
+  "execution": {
+    "first_attempt": {
+      "commit": "eea6485555b652d0776635cec0476e993a48c78d",
+      "exit": 1,
+      "observed": "No compile/test output; previous scratch had test-only appended schedule bytes, failing exact donor pin."
+    },
+    "host": "conductor-rust-ci-02",
+    "job": "6ecccfc6c63c7be0",
+    "exit": 0,
+    "toolchain": "rustc 1.100.1, Python3",
+    "gate": {
+      "digest": "7eb7462b7231054c72cfe3cf8d5ae3dc62175fb6fecd70820f855846d7a2ccbc",
+      "plan_digest": "85b6c53feedcb79d766661f4e69002b8f2d6f46c7a6953f603b2bddbbfdd31db",
+      "receipts": [
+        {
+          "key": "631475f16b4e180ee6bf1920c5618d1a7024cf478ddf53e017e59528974c3210",
+          "receipt_digest": "5570a4cd7c550936e8aae72be6da8ab217ac02100783d7b08404df8a4f3fe2ab",
+          "step": "warpfusion:warp-service-current-donor"
+        }
+      ],
+      "repo": "SalesSquad/warpfield",
+      "schema": "nexus.upcloud-check-evidence/v1",
+      "sha": "ff4f37c66eea5ac11263cff2df514d4091f7c29e",
+      "trust": "unsigned_local_cache"
+    },
+    "coverage": "step scanner does not know reads for custom command; inspect native logs and source readback instead."
+  },
+  "pure_parity": {
+    "records": 310724,
+    "valid": 179656,
+    "invalid": 131068,
+    "transcript_sha256": "41e3fc4bdba3a8ed00a32526eb37c5d931f2ff6ee6107a73aa40258e60da5f3e",
+    "restart": 2,
+    "bounds": 2
+  },
+  "http_parity": {
+    "records": 528,
+    "byte_equal": 528,
+    "native_compiler_calls": 520,
+    "status_counts": {
+      "200": 482,
+      "400": 5,
+      "404": 2,
+      "422": 39
+    },
+    "transcript_sha256": "b50227c6f1178454fcde21d5d359f9f3380b81e3b1493084fdaf92945cdc3035"
+  },
+  "limits": [
+    "Current raw native adapter still calls compile, not ScheduleMemo; memo already separately qualified on compound worlds.",
+    "HTTP exact incumbent handler loaded without its fixed-port startup; temporary synthetic transport injects native subprocess solely to replace compute. The health field still identifies original historical SHA; no actual native receiver health contract.",
+    "Qualification HTTP domain u32 after incumbent parsing. Python int coercion accepts broader types/range than Rust line adapter; no compatibility or replacement claim for unsupported input domain.",
+    "No concurrency/load, native HTTP, lifecycle/timeout/availability, production path, source removal or deployed recipient acceptance. Do not remove independent Python oracle on this result."
+  ]
+}
