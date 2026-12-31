@@ -128,6 +128,39 @@ pub fn compile(horizon: u32, quantum: u32, mask: u32) -> Result<Schedule, Error>
 // schedule is pure in these three arguments; no physical state or owner data
 // is cached. An invalid or changed request still takes the authoritative path.
 type RequestKey = (u32, u32, u32);
+// Explicit caller-owned cache for a bounded batch of independent integer
+// schedules. The existing scalar ABI continues to use its last-request slot.
+// Only verified successful results for the complete immutable input tuple are
+// retained. Capacity is fixed; a new distinct key after saturation takes the
+// authoritative compile path without allocation or eviction.
+const SCHEDULE_MEMO_CAPACITY: usize = 32;
+
+#[derive(Default)]
+pub struct ScheduleMemo {
+    plans: std::collections::BTreeMap<RequestKey, Schedule>,
+    hits: usize,
+    misses: usize,
+}
+
+impl ScheduleMemo {
+    pub fn compile(&mut self, horizon: u32, quantum: u32, mask: u32) -> Result<Schedule, Error> {
+        let key = (horizon, quantum, mask);
+        if let Some(plan) = self.plans.get(&key) {
+            self.hits += 1;
+            return Ok(plan.clone());
+        }
+        self.misses += 1;
+        let plan = compile(horizon, quantum, mask)?;
+        if self.plans.len() < SCHEDULE_MEMO_CAPACITY {
+            self.plans.insert(key, plan.clone());
+        }
+        Ok(plan)
+    }
+
+    pub fn stats(&self) -> (usize, usize, usize) {
+        (self.hits, self.misses, self.plans.len())
+    }
+}
 thread_local! {static SCHEDULE:RefCell<Option<(RequestKey, Schedule)>>=const{RefCell::new(None)};}
 #[unsafe(no_mangle)]
 pub extern "C" fn wf_survey_schedule_compile(horizon: u32, quantum: u32, mask: u32) -> i32 {
