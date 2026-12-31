@@ -1,0 +1,151 @@
+{
+  "schema": "warpfusion.compound-neutral-resource-worlds/v1",
+  "source": {
+    "repository": "SalesSquad/warpfield",
+    "default": "206c6e1dd9c983578e5744782fc1e5c749def9ff",
+    "parent_prior_scratch": "a6156ec7e5988958276dc21c2148180a09c97d9f",
+    "test_candidate": "9434a87af58ee72f09f58c96196e401a616b14bf",
+    "test_candidate_tree": "a0fb189efb437f8a43851d48f919aafc0531e5a1",
+    "test_blob": "e6938b8f82259cb7195dd8de653dca432ca3244d",
+    "schedule_blob": "de12eff79647a64ee0c75b1bc119f67d3e334248",
+    "sampo_integer_blob": "f0b5c87cdf7d79f1894d9086c133c4e9b302adcd",
+    "qualification_commit": "f2d7cfb0de53d868e2fe46ee1c628047a33588a3"
+  },
+  "execution": {
+    "host": "conductor-rust-ci-03",
+    "job": "2443172e61949660",
+    "exit_code": 0,
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "toolchain": "rustc 1.100.1 / cargo 1.100.1",
+    "compile_seconds": 5.28,
+    "test_seconds": 0.23,
+    "command": "cargo test --offline --locked --release -p warp-wasm --test compound_resource_worlds -- --nocapture",
+    "gate": {
+      "digest": "121b044d83967aa119618c73ec9aff26929d879907f563c5e8ba1dfd4258ebc0",
+      "plan_digest": "535d6ad35735f39ab3fea301d676bd1ef2811c25690bcd71c21bc3e272a60920",
+      "receipts": [
+        {
+          "key": "1d1fd9a7ae2b9f4219d136792039eb325166a8c1b826d7acf22d14bbb9917741",
+          "receipt_digest": "7a12587d89b4cdc55257f92f15e992a93df6622a90b3fd465f454d8cc148fe4b",
+          "step": "warpfusion:compound-neutral-resource-worlds"
+        }
+      ],
+      "repo": "SalesSquad/warpfield",
+      "schema": "nexus.upcloud-check-evidence/v1",
+      "sha": "f2d7cfb0de53d868e2fe46ee1c628047a33588a3",
+      "trust": "unsigned_local_cache"
+    }
+  },
+  "cohort": {
+    "worlds": 12288,
+    "exact_branch_terminals": 56884,
+    "ties": 17,
+    "control_cases": 8,
+    "dense_ticks": 6282400,
+    "fused_ticks": 4252822,
+    "avoided_ticks": 2029578,
+    "stable_noncryptographic_digest": "61cd1f40190d6555",
+    "rows": [
+      {
+        "regime": "sparse",
+        "worlds": 3072,
+        "branches": 3072,
+        "dense_ticks": 344064,
+        "fused_ticks": 344064,
+        "hits": 3064,
+        "misses": 8,
+        "retained": 8,
+        "ties": 0,
+        "dense_p50_p95_ns": [
+          1582,
+          1653
+        ],
+        "cold_p50_p95_ns": [
+          1892,
+          2133
+        ],
+        "warm_p50_p95_ns": [
+          1622,
+          1713
+        ]
+      },
+      {
+        "regime": "medium",
+        "worlds": 3072,
+        "branches": 12288,
+        "dense_ticks": 1376256,
+        "fused_ticks": 1263360,
+        "hits": 3056,
+        "misses": 16,
+        "retained": 16,
+        "ties": 6,
+        "dense_p50_p95_ns": [
+          6179,
+          6449
+        ],
+        "cold_p50_p95_ns": [
+          6249,
+          6729
+        ],
+        "warm_p50_p95_ns": [
+          5878,
+          6199
+        ]
+      },
+      {
+        "regime": "dense",
+        "worlds": 3072,
+        "branches": 24576,
+        "dense_ticks": 2752512,
+        "fused_ticks": 1229088,
+        "hits": 3040,
+        "misses": 32,
+        "retained": 32,
+        "ties": 8,
+        "dense_p50_p95_ns": [
+          12407,
+          12928
+        ],
+        "cold_p50_p95_ns": [
+          6669,
+          7240
+        ],
+        "warm_p50_p95_ns": [
+          5949,
+          6409
+        ]
+      },
+      {
+        "regime": "unique",
+        "worlds": 3072,
+        "branches": 16948,
+        "dense_ticks": 1809568,
+        "fused_ticks": 1416310,
+        "hits": 0,
+        "misses": 3072,
+        "retained": 32,
+        "ties": 3,
+        "dense_p50_p95_ns": [
+          7961,
+          18786
+        ],
+        "cold_p50_p95_ns": [
+          7440,
+          15802
+        ],
+        "warm_p50_p95_ns": [
+          7350,
+          15882
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Synthetic neutral 16-pool recurrence; 32-element signed objective; no physical model or financial/production action.",
+    "Native direct recurrence scalar scoring; candidate SAMPO dot_i16 checked against dot_i32, includes assertion overhead. Rotated order; one host, observed timings only.",
+    "Prior scratch contains earlier test-only long temporal qualification; no main/default change; supplemental check JSON never landed.",
+    "Gate unread only qualification check config and earlier preserved receipt; no full workspace CI run. Existing unused from_edges warning.",
+    "Not empirical accuracy, universal performance, automatic adoption or consumer runtime evidence."
+  ]
+}
