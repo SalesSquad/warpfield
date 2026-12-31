@@ -1,0 +1,64 @@
+{
+  "schema": "warpfusion.long-neutral-temporal-qualification/v1",
+  "observed_at_unix": 1798722026,
+  "source": {
+    "repository": "SalesSquad/warpfield",
+    "base": "206c6e1dd9c983578e5744782fc1e5c749def9ff",
+    "candidate": "08a9edb9c9fc7042a2e327ad116c6b4c1b57626a",
+    "candidate_tree": "be7c1e19f152fa3f9244f674a4d0b62aefe5af8a",
+    "incumbent_schedule_blob": "de12eff79647a64ee0c75b1bc119f67d3e334248",
+    "candidate_schedule_blob": "1b48064bf48ad553ede939652bcf3a90d7a1fa30",
+    "lock_blob": "0d8958ea89ab51185711b6cb7a0581e9612f0b8c",
+    "qualification_only_commit": "6555ba8120512e2ac5bf7eb1fc5f71244d66f402",
+    "cwe_reference": {
+      "repository": "SalesSquad/computational-world-engine",
+      "revision": "11d0eae2381428128fc1148fc52a9edd170f1dd5",
+      "adapter_blob": "3d83d21a979d01f489924c7f63eb752881417347",
+      "pinned_schedule_blob": "87adcf035a1c49f545def6c36ef1b727c4f2c836",
+      "compile_function_source_prefix_equal": true,
+      "current_schedule_memo_absent_in_pinned_donor": true
+    }
+  },
+  "execution": {
+    "host": "conductor-rust-ci-04",
+    "job": "6a563ec239dcbde5",
+    "exit_code": 0,
+    "toolchain": "rustc 1.100.1 / cargo 1.100.1",
+    "command": "cargo test --offline --locked --release -p warp-wasm --lib long_temporal_resource_replay_matches_independent_dense_and_checkpoints -- --nocapture",
+    "compile_seconds": 6.99,
+    "test_seconds": 0.01,
+    "scoped_tests": 1,
+    "gate_state": "passed",
+    "gate_evidence_digest": "ac40fb959eb4702af2a1f2fc538e1c2718c80144d4081e97d399324616dbb585",
+    "gate_receipt_digest": "658921e2cb24971b8ef7005bcefeb186d396ff6f2ea0a3ec10e6285bef002f78",
+    "gate_trust": "unsigned_local_cache",
+    "unread": [
+      ".dot/check.json"
+    ]
+  },
+  "summary": {
+    "seeds": 3,
+    "stages": 768,
+    "selected_state_ticks": 485376,
+    "exact_branch_terminals": 3120,
+    "dense_ticks": 1971840,
+    "fused_ticks": 1289280,
+    "saved_ticks": 682560,
+    "memo_hits": 288,
+    "memo_misses": 480,
+    "checkpoint_restarts": 12,
+    "checkpoint_replayed_stages": 96,
+    "invalid_controls": 18
+  },
+  "native_output_lines": [
+    "WARP_TEMPORAL seed=0 seed_value=2125216285115263489 stages=256 distinct_keys=64 branches=1040 memo_hits=96 memo_misses=160 dense_ticks=657280 fused_ticks=429760 selected_ticks=161792 resets=4 replayed_stages=32 invalid_controls=6 final=State { stored: 2416, entered: 5885545, released: 1679856, spilled: 4206762, integral: 791115792, ticks: 161792 } miss_fused_p50_p95_max_ns=(2413, 14310, 17955) miss_dense_p50_p95_max_ns=(1833, 14210, 15802) hit_fused_p50_p95_max_ns=(230, 1001, 1221) hit_dense_p50_p95_max_ns=(210, 1011, 1051)",
+    "WARP_TEMPORAL seed=1 seed_value=3245810565248100337 stages=256 distinct_keys=64 branches=1040 memo_hits=96 memo_misses=160 dense_ticks=657280 fused_ticks=429760 selected_ticks=161792 resets=4 replayed_stages=32 invalid_controls=6 final=State { stored: 4981, entered: 5892931, released: 1574628, spilled: 4313659, integral: 794658234, ticks: 161792 } miss_fused_p50_p95_max_ns=(2173, 13789, 18985) miss_dense_p50_p95_max_ns=(1832, 14120, 16012) hit_fused_p50_p95_max_ns=(230, 982, 1222) hit_dense_p50_p95_max_ns=(230, 981, 1222)",
+    "WARP_TEMPORAL seed=2 seed_value=10723151780598845931 stages=256 distinct_keys=64 branches=1040 memo_hits=96 memo_misses=160 dense_ticks=657280 fused_ticks=429760 selected_ticks=161792 resets=4 replayed_stages=32 invalid_controls=6 final=State { stored: 2951, entered: 5900093, released: 1629928, spilled: 4268145, integral: 791606540, ticks: 161792 } miss_fused_p50_p95_max_ns=(2263, 14230, 19057) miss_dense_p50_p95_max_ns=(1833, 14119, 17645) hit_fused_p50_p95_max_ns=(221, 982, 1182) hit_dense_p50_p95_max_ns=(201, 1011, 1231)"
+  ],
+  "limitations": [
+    "Existing native schedule compiler and bounded memo only. Test-specific abstract integer recurrence and independent dense execution, not physical hydrology, actual site model, real control or financial plan.",
+    "CWE site adapter pins a prior file whose compile prefix is byte-identical; current memo did not exist in that donor. Full receiver/donor build and physical model not run.",
+    "Temporal branch work savings do not imply wall-clock savings. Cheap recurrence median is slower in cold/miss and not faster in warm/hit; one host/one run per seed, no universal speed claim.",
+    "Scoped test only, no full crate test, source behavior change, production, release, real-world effects or default branch adoption."
+  ]
+}
